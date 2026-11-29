@@ -472,7 +472,8 @@ export function buildUndercroft(): MapBuilder {
   m.fixture('fixture/sacred/altar', ax, A.y, { name: L('A bare altar', '一座光秃秃的祭坛') })
   for (const x of [A.x + 1, A.x + 6]) m.fixture('fixture/light/candles', x, A.y, lit)
   // the channels: from the altar's foot down the hall's middle, and three branches west to the drains in the wall
-  for (let y = A.y + 1; y <= H.y + 8; y++) if (m.free(ax - 1, y)) m.fixture(RED_CHANNEL, ax - 1, y)
+  // (none in the doorway from the apse into the hall: the floor's picture draws the channel through it)
+  for (let y = A.y + 1; y <= H.y + 8; y++) if (y !== H.y - 1 && m.free(ax - 1, y)) m.fixture(RED_CHANNEL, ax - 1, y)
   for (const y of [H.y + 1, H.y + 4, H.y + 8]) for (let x = H.x; x < ax - 1; x++) if (m.free(x, y)) m.fixture(RED_CHANNEL, x, y)
   // the font of blood, the amphora, the tombstone of the scourge
   m.scenery('scundercroft_font', ax + 1, H.y + 1)
