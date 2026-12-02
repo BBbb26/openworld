@@ -26,6 +26,8 @@ import FIRST_DAWN_JSON from './first-dawn-chapel.json'
 import REST_CHAPEL_JSON from './rest-chapel.json'
 import SCOURGE_CHAPEL_JSON from './scourge-chapel.json'
 import SCOURGE_UNDERCROFT_JSON from './scourge-undercroft.json'
+import ABBEY_CRYPT_JSON from './abbey-crypt.json'
+import ABBEY_TOMB_JSON from './abbey-tomb.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -237,8 +239,14 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   // reliquary by nothing (the altar's tabernacle its picture)
   for (const [key, piece] of [['organ', 'organ'], ['high_altar', 'high_altar'], ['pew', 'pew'], ['lectern', 'lectern'], ['pulpit', 'pulpit'], ['plant', 'lilies'], ['reliquary', 'nothing']] as const)
     (looks[`fixture:${key}`] ??= {}).sunwell = { sprite: packPiece(SUNWELL_NAVE_JSON, piece), scale: SUNWELL_NAVE_JSON.scale }
+  // the Abbey Crypt (tools/src/art/abbey-crypt.py): Firstlight's chapel's candles on its floor; its priors' niches
+  // their pictures the wall's, the readable things on the wall's cells under them drawn by nothing
+  looks['fixture:candles'].abcrypt = looks['fixture:candles'].chapel
+  // the Priors' Tomb's candle by its dais, the same (tools/src/art/abbey-tomb.py)
+  looks['fixture:candles'].abtomb = looks['fixture:candles'].chapel
+  ;(looks['fixture:gravestone'] ??= {}).abcrypt = { sprite: packPiece(ABBEY_CRYPT_JSON, 'nothing'), scale: ABBEY_CRYPT_JSON.scale }
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -377,6 +385,16 @@ export const BUILDINGS: typeof generatedBuildings = {
   // the Scourging House's undercroft's walls with their niches, torches and the Order's banner
   // (tools/src/art/scourge-undercroft.py)
   scundercroft_shell: { ...generatedBuildings.scundercroft_shell, ...SCOURGE_UNDERCROFT_JSON.walls },
+  // the Abbey Crypt's walls in the crypts' kit — brick, coping, plinth, pilasters — with the priors' niches, the candles
+  // and the arch of thorns; its pedestals, the thorns set into its aisle, a rusted flag (tools/src/art/abbey-crypt.py)
+  abcrypt_shell: { ...generatedBuildings.abcrypt_shell, ...ABBEY_CRYPT_JSON.walls },
+  abcrypt_pedestal: ABBEY_CRYPT_JSON.pedestal,
+  abcrypt_thorns: ABBEY_CRYPT_JSON.thorns,
+  abcrypt_rust: ABBEY_CRYPT_JSON.rust,
+  // the Priors' Tomb's walls in the crypts' kit — the bone niches and the closed arch over the dais, the Order's banners,
+  // the priors' niches, the torches — its dais, its old runner and the priors' sarcophagi (tools/src/art/abbey-tomb.py)
+  abtomb_shell: { ...generatedBuildings.abtomb_shell, ...ABBEY_TOMB_JSON.walls },
+  ...Object.fromEntries(Object.entries(ABBEY_TOMB_JSON.buildings).map(([k, b]) => [`abtomb_${k}`, b])),
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
@@ -482,6 +500,8 @@ export const CATALOG: Catalog = {
     [WATCH_SHELTER.chair.id]: { pose: 'sit', x: -8, y: -8 },
   },
   placedSprites: {
+    // the keeper's fog in the Abbey Crypt's arch, drawn taller to fill its opening (tools/src/art/abbey-crypt.py)
+    ...Object.fromEntries(Object.entries(ABBEY_CRYPT_JSON.fogs).map(([piece, [x, y]]) => [`abbey.crypt.${piece}`, { map: 'abbey.crypt', x, y, sprite: packPiece(ABBEY_CRYPT_JSON, piece), scale: ABBEY_CRYPT_JSON.scale }])),
     'foot.hut~4': { map: 'foot.hut', x: 6, y: 11, sprite: px('lsw/Fixtures/HunterInterior.png', 0, 0, 32, 48, 16, 37) },
     'foot.hut~5': { map: 'foot.hut', x: 5, y: 11, sprite: px('lsw/Fixtures/HunterInterior.png', 32, 0, 32, 48, 20, 37) },
     'foot~il': { map: 'foot', x: 9, y: 18, sprite: px('lsw/Fixtures/HunterYard.png', 160, 32, 32, 32, 9, 26) },
@@ -705,6 +725,10 @@ export const CATALOG: Catalog = {
     runner: { img: FLOORS, col: 11, row: 0 },
     plaza: { img: FLOORS, col: 22, row: 0 },
     flowerbed: { img: FLOORS, col: 33, row: 0 },
+    // the crypts' kit (tools/src/art/crypt_kit.py): whole cells of flagstones that lie against anything (their joints
+    // along each cell's top and west), so laid with no edge (`edgeOn: []`): a cell one of five, each as often
+    crypt_floor: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_floor[0], row: ABBEY_CRYPT_JSON.floors.crypt_floor[1], edgeOn: [], fills: 4 },
+    crypt_aisle: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_aisle[0], row: ABBEY_CRYPT_JSON.floors.crypt_aisle[1], edgeOn: [], fills: 4 },
     // White snow drifts. Outside: TRANSPARENT — whatever the renderer draws under the tile
     // (grass, dirt…) shows around the drift edges.
     snow: { img: FLOORB, col: 0, row: 0 },
@@ -829,6 +853,10 @@ export const CATALOG: Catalog = {
   // the river under the dead tree's trunk once it is felled across it (the trunk is drawn over: terrainObjectLooks.ford)
   groundLooks: {
     ford: Object.fromEntries([29, 30, 31, 32, 33, 34].map((x) => [`${x},10`, { terrain: 'bridge', as: 'water', when: FELLED }])),
+    // the way down under the Abbey Crypt's arch of thorns: its aisle's flags (tools/src/art/abbey-crypt.py)
+    'abbey.crypt': Object.fromEntries([13, 14].map((x) => [`${x},11`, { terrain: 'door', as: 'crypt_aisle' }])),
+    // the door back down from the Priors' Tomb under its fog: the tomb's flags (tools/src/art/abbey-tomb.py)
+    'abbey.tomb': { '11,19': { terrain: 'door', as: 'crypt_floor' } },
   },
   // a room's furniture by its map's theme (tools/src/art/interior-furniture.py)
   fixtureThemes: INTERIOR_THEMES,

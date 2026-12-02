@@ -111,6 +111,9 @@ export const TERRAIN_CHARS: Record<string, string> = {
   j: 'runner',
   // the Vale's salt pans (docs/chapter-3.md §11)
   v: 'salt',
+  // the crypts' kit (tools/src/art/crypt_kit.py): the dark flags of a vault, the pale ones of its aisle
+  x: 'crypt_floor',
+  '&': 'crypt_aisle',
 }
 export const CHAR_OF: Record<string, string> = Object.fromEntries(Object.entries(TERRAIN_CHARS).map(([c, t]) => [t, c]))
 
@@ -207,6 +210,9 @@ export const TERRAINS: TerrainDef[] = [
   T('parquet', '人字拼木地板', 'parquet', ['floor', 'wooden', 'flammable', 'indoor'], { color: '#a3754e' }),
   T('carpet_royal', '金边红毯', 'crimson carpet', ['floor', 'cloth', 'flammable', 'indoor'], { color: '#a72f39' }),
   T('runner', '蓝色长毯', 'blue runner', ['floor', 'cloth', 'flammable', 'indoor'], { color: '#2f5aa6' }),
+  // the crypts' kit (tools/src/art/crypt_kit.py): a vault's dark flags, and the pale ones of the aisle down its middle
+  T('crypt_floor', '墓室石板地', 'crypt flags', ['floor', 'stone', 'indoor'], { color: '#5e4e47' }),
+  T('crypt_aisle', '墓室甬道', 'crypt aisle', ['floor', 'stone', 'indoor'], { color: '#a3836c' }),
   T('sand', '沙地', 'sand', ['ground', 'diggable'], { color: '#e3cf8f' }),
   T('snow', '雪地', 'snow', ['ground', 'cold', 'diggable'], { color: '#eef3f6' }),
   // ice that froze from water (thin: `chilled`) thaws back to water when that runs out; the ice a map is made with does not
