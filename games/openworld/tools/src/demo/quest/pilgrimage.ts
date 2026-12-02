@@ -397,6 +397,18 @@ const TOMB_ARCH = (() => {
 const TOMB_DOOR = HALLS.abtomb.doors[0]
 
 /**
+ * The torches on a crypt's walls lit (their flames where the wall's picture has them, cells): drawn over the wall's
+ * picture, which a light at a wall's cell is under otherwise, and taken back half a cell, the renderer putting a light at
+ * its cell's middle; a warm glow about each flame, a little brighter at its heart.
+ */
+function torchLight(m: MapBuilder, torches: number[][]): void {
+  for (const [x, y] of torches) {
+    m.lights.push({ x: x - 0.5, y: y - 0.5, w: 2.5, h: 2.3, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.38, aboveScenery: true })
+    m.lights.push({ x: x - 0.5, y: y - 0.5, w: 0.9, h: 1.1, color: '#ffd59a', shape: 'glow', when: 'always', strength: 0.35, aboveScenery: true })
+  }
+}
+
+/**
  * The crypt under the abbey church (the user's sheet and mock-up of 2026-12-01; tools/src/art/abbey-crypt.py), the first
  * map of the crypts' kit: its vault in dark flags, the pale aisle from the stair up to the arch at its head, the thorns
  * set into it; four pedestals either side; the abbey's priors in their niches along the north wall, between pilasters,
@@ -434,9 +446,9 @@ export function buildAbbeyCrypt(): MapBuilder {
     m.fixture('fixture/fog', x, y, { id: `abbey.crypt.fog_${i ? 'e' : 'w'}`, name: L("The keeper's fog", '看守的雾门'), props: { boss: 'wendel', interior: 'abbey.tomb', interiorX: TOMB_DOOR[0], interiorY: TOMB_DOOR[1] - 1 } })
   }
   // the light: the braziers' fire, the torches on the pilasters, the fog's pale glow in the arch
-  for (const [x, y] of [[V.x, N], [V.x + V.w - 1, N], [V.x, S], [V.x + V.w - 1, S]] as const) m.lights.push({ x: x + 0.5, y: y + 0.5, w: 3, h: 2.25, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.35 })
-  for (const [x, y] of ABBEY_CRYPT.torches) m.lights.push({ x, y, w: 2.5, h: 2, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.3 })
-  m.lights.push({ x: TOMB_ARCH[0][0] + 1, y: V.y + 0.5, w: 3, h: 2.25, color: '#fff0c8', shape: 'glow', when: 'always', strength: 0.35 })
+  for (const [x, y] of [[V.x, N], [V.x + V.w - 1, N], [V.x, S], [V.x + V.w - 1, S]] as const) m.lights.push({ x, y: y - 0.2, w: 3, h: 2.25, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.35 })
+  torchLight(m, ABBEY_CRYPT.torches)
+  m.lights.push({ x: TOMB_ARCH[0][0] + 0.5, y: V.y, w: 3, h: 2.25, color: '#fff0c8', shape: 'glow', when: 'always', strength: 0.35 })
   return m
 }
 
@@ -477,9 +489,9 @@ export function buildAbbeyTomb(): MapBuilder {
   for (const [x, y] of [[T.x + 14, T.y], [T.x + 1, S], [T.x + T.w - 2, S]] as const) m.building('decor_stones', x, y)
   for (const [i, [x, y]] of ([[T.x + 4, T.y + 2], [T.x + 12, T.y], [T.x + 1, T.y + 4], [T.x + 13, T.y + 7]] as const).entries()) m.building(`abtomb_bones_${i}`, x, y)
   // the light: the braziers' fire, the torches on the runs' pilasters, a little before the empty altar
-  for (const [x, y] of BRAZIERS) m.lights.push({ x: x + 0.5, y: y + 0.5, w: 3, h: 2.25, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.4 })
-  for (const [x, y] of ABBEY_TOMB.torches) m.lights.push({ x, y, w: 2.5, h: 2, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.3 })
-  m.lights.push({ x: T.x + 9, y: D.y, w: 4, h: 3, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.3 })
+  for (const [x, y] of BRAZIERS) m.lights.push({ x, y: y - 0.2, w: 3, h: 2.25, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.4 })
+  torchLight(m, ABBEY_TOMB.torches)
+  m.lights.push({ x: T.x + 8.5, y: D.y - 0.5, w: 4, h: 3, color: '#ff9a4a', shape: 'glow', when: 'always', strength: 0.3 })
   return m
 }
 

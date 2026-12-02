@@ -385,9 +385,10 @@ export function buildReliquary(): MapBuilder {
   for (const [x, y] of [[N.x, N.y], [N.x + 15, N.y], [N.x, N.y + 9], [N.x + 15, N.y + 9]] as Cell[]) m.fixture('fixture/remains/bones', x, y)
   for (const [x, y] of [[N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) m.fixture('fixture/light/candles', x, y, lit)
   // the light: the Shroud's violet over the apse, the candelabra and the candles, the candles on the walls
-  glow(m, A.x + 3, A.y + 1.5, 8, 4, '#b8a0ff', 0.35)
-  glow(m, A.x + 3, A.y, 5, 4, '#c9a8ff', 0.3)
-  for (const [x, y] of [[A.x, A.y], [A.x + 5, A.y], [N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) glow(m, x + 0.5, y + 0.3, 2.5, 2, '#ffc070', 0.3)
+  // (a light is drawn at its cell's middle: the apse's middle, x 11.0, is A.x + 2.5)
+  glow(m, A.x + 2.5, A.y + 1, 8, 4, '#b8a0ff', 0.35)
+  glow(m, A.x + 2.5, A.y - 0.5, 5, 4, '#c9a8ff', 0.3)
+  for (const [x, y] of [[A.x, A.y], [A.x + 5, A.y], [N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) glow(m, x, y - 0.2, 2.5, 2, '#ffc070', 0.3)
   // the candles on the walls, warm about their flames: drawn over the wall's picture (a light at a wall's cell is under
   // it otherwise; the renderer puts a light at its cell's middle, so the flame's place is taken back half a cell)
   for (const [x, y] of RELIQUARY.sconces) {
