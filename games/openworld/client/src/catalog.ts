@@ -28,6 +28,7 @@ import SCOURGE_CHAPEL_JSON from './scourge-chapel.json'
 import SCOURGE_UNDERCROFT_JSON from './scourge-undercroft.json'
 import ABBEY_CRYPT_JSON from './abbey-crypt.json'
 import ABBEY_TOMB_JSON from './abbey-tomb.json'
+import RELIQUARY_JSON from './boneisle-reliquary.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -245,8 +246,18 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   // the Priors' Tomb's candle by its dais, the same (tools/src/art/abbey-tomb.py)
   looks['fixture:candles'].abtomb = looks['fixture:candles'].chapel
   ;(looks['fixture:gravestone'] ??= {}).abcrypt = { sprite: packPiece(ABBEY_CRYPT_JSON, 'nothing'), scale: ABBEY_CRYPT_JSON.scale }
+  // the Reliquary on the Isle of Bones (tools/src/art/boneisle-reliquary.py): the Most Holy Hall's candelabra and
+  // candles, lit; the Shroud under glass on its altar (the altar's cell under it drawn by nothing), the effigies on the
+  // sarcophagi, skulls and bones in the corners (the keepers' bones and their chest by their ids: placedSprites)
+  const reliq = (piece: string) => ({ sprite: packPiece(RELIQUARY_JSON, piece), lit: packPiece(RELIQUARY_JSON, piece), scale: RELIQUARY_JSON.scale })
+  looks['fixture:candelabrum'].fenreliq = reliq('candelabrum')
+  looks['fixture:candles'].fenreliq = reliq('candles')
+  ;(looks['fixture:shroud'] ??= {}).fenreliq = reliq('shroud')
+  ;(looks['fixture:altar'] ??= {}).fenreliq = reliq('nothing')
+  ;(looks['fixture:sarcophagus'] ??= {}).fenreliq = reliq('sarcophagus')
+  ;(looks['fixture:bones'] ??= {}).fenreliq = reliq('skulls')
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -395,6 +406,10 @@ export const BUILDINGS: typeof generatedBuildings = {
   // the priors' niches, the torches — its dais, its old runner and the priors' sarcophagi (tools/src/art/abbey-tomb.py)
   abtomb_shell: { ...generatedBuildings.abtomb_shell, ...ABBEY_TOMB_JSON.walls },
   ...Object.fromEntries(Object.entries(ABBEY_TOMB_JSON.buildings).map(([k, b]) => [`abtomb_${k}`, b])),
+  // the Reliquary's walls in the crypts' kit, in the Fens' grey — the pointed niche with its cloth, the skull and bone
+  // niches, the frieze, the wall candles — and its runner in its channel of steps (tools/src/art/boneisle-reliquary.py)
+  fenreliq_shell: { ...generatedBuildings.fenreliq_shell, ...RELIQUARY_JSON.walls },
+  fenreliq_runner: RELIQUARY_JSON.runner,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
@@ -501,6 +516,8 @@ export const CATALOG: Catalog = {
   },
   placedSprites: {
     // the keeper's fog in the Abbey Crypt's arch, drawn taller to fill its opening (tools/src/art/abbey-crypt.py)
+    // the Reliquary's keepers lying where they fell and their chest (tools/src/art/boneisle-reliquary.py)
+    ...Object.fromEntries(Object.entries(RELIQUARY_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'boneisle.reliquary', x: x as number, y: y as number, sprite: packPiece(RELIQUARY_JSON, piece as string), scale: RELIQUARY_JSON.scale }])),
     ...Object.fromEntries(Object.entries(ABBEY_CRYPT_JSON.fogs).map(([piece, [x, y]]) => [`abbey.crypt.${piece}`, { map: 'abbey.crypt', x, y, sprite: packPiece(ABBEY_CRYPT_JSON, piece), scale: ABBEY_CRYPT_JSON.scale }])),
     'foot.hut~4': { map: 'foot.hut', x: 6, y: 11, sprite: px('lsw/Fixtures/HunterInterior.png', 0, 0, 32, 48, 16, 37) },
     'foot.hut~5': { map: 'foot.hut', x: 5, y: 11, sprite: px('lsw/Fixtures/HunterInterior.png', 32, 0, 32, 48, 20, 37) },
@@ -729,6 +746,9 @@ export const CATALOG: Catalog = {
     // along each cell's top and west), so laid with no edge (`edgeOn: []`): a cell one of five, each as often
     crypt_floor: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_floor[0], row: ABBEY_CRYPT_JSON.floors.crypt_floor[1], edgeOn: [], fills: 4 },
     crypt_aisle: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_aisle[0], row: ABBEY_CRYPT_JSON.floors.crypt_aisle[1], edgeOn: [], fills: 4 },
+    // the Reliquary's slate and marble, laid the same way (tools/src/art/boneisle-reliquary.py)
+    crypt_slate: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_slate[0], row: RELIQUARY_JSON.floors.crypt_slate[1], edgeOn: [], fills: 4 },
+    crypt_marble: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_marble[0], row: RELIQUARY_JSON.floors.crypt_marble[1], edgeOn: [], fills: 4 },
     // White snow drifts. Outside: TRANSPARENT — whatever the renderer draws under the tile
     // (grass, dirt…) shows around the drift edges.
     snow: { img: FLOORB, col: 0, row: 0 },

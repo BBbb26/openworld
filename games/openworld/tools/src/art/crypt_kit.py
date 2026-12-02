@@ -214,14 +214,18 @@ def masonry(bank: list[np.ndarray], mortar: np.ndarray, x0: int, y0: int, w: int
     return out
 
 
-def band(bank: list[np.ndarray], mortar: np.ndarray, x0: int, y0: int, w: int, h: int, seed: int, tone: float) -> np.ndarray:
-    """A band of long dressed stones `h` high (a coping, a plinth): the user's bricks made long, lit along the top, a dark
-    line under them."""
+COPING_LIT = rgb('#d6b696')
+
+
+def band(bank: list[np.ndarray], mortar: np.ndarray, x0: int, y0: int, w: int, h: int, seed: int, tone: float,
+         lit: np.ndarray = COPING_LIT, dark: np.ndarray = COPING_DARK) -> np.ndarray:
+    """A band of long dressed stones `h` high (a coping, a plinth): the user's bricks made long, lit along the top (`lit`),
+    a dark line under them (`dark`)."""
     out = masonry(bank, mortar, x0, y0 - (y0 % (h + 1)), w, h + (y0 % (h + 1)), seed, course=h + 1, stretch=2.2, tone=tone)
     out = out[-h:] if out.shape[0] > h else out
     out = out.copy()
-    out[:2] = out[:2] * 0.55 + np.array([214, 182, 150]) * 0.45
-    out[-MORTAR_W:] = COPING_DARK
+    out[:2] = out[:2] * 0.55 + lit * 0.45
+    out[-MORTAR_W:] = dark
     return out
 
 
@@ -233,29 +237,30 @@ SHELL_TO_KIT = {
 }
 
 
-def recolour(a: np.ndarray) -> np.ndarray:
-    """The bare shell's flat colours turned to the kit's (any it does not know made warm grey by their lightness)."""
+def recolour(a: np.ndarray, table: dict | None = None, tint: tuple[float, float, float] = (1.0, 0.82, 0.7)) -> np.ndarray:
+    """The bare shell's flat colours turned to the kit's, or to `table`'s (any it does not know made grey of `tint` by
+    their lightness)."""
     out = a.copy()
     known = np.zeros(a.shape[:2], bool)
-    for src, dst in SHELL_TO_KIT.items():
+    for src, dst in (table or SHELL_TO_KIT).items():
         m = (a[..., 0] == src[0]) & (a[..., 1] == src[1]) & (a[..., 2] == src[2]) & (a[..., 3] > 0)
         out[m, :3] = rgb(dst).astype(np.uint8)
         known |= m
     rest = (a[..., 3] > 0) & ~known
     lum = a[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
-    out[rest, :3] = (lum[rest, None] * np.array([1.0, 0.82, 0.7])).clip(0, 255).astype(np.uint8)
+    out[rest, :3] = (lum[rest, None] * np.array(tint)).clip(0, 255).astype(np.uint8)
     return out
 
 
 class Shell:
     """A hall's bare shell (client/src/buildings.json, its picture by tools/src/art/arch) to be dressed at K: its strips,
-    each K times as large."""
+    each K times as large; its colours the kit's, or `table`'s (`recolour`)."""
 
-    def __init__(self, key: str):
+    def __init__(self, key: str, table: dict | None = None, tint: tuple[float, float, float] = (1.0, 0.82, 0.7)):
         self.key = key
         self.spec = json.loads((GAME / 'client/src/buildings.json').read_text())['buildings'][key]
         bare = Image.open(LSW / f'Buildings/{key}.png').convert('RGBA')
-        self.out = recolour(np.array(bare.resize((bare.width * K, bare.height * K), Image.NEAREST)))
+        self.out = recolour(np.array(bare.resize((bare.width * K, bare.height * K), Image.NEAREST)), table, tint)
         self.by_row = {s['row']: s for s in self.spec['slices']}
 
     def strip(self, row: int) -> tuple[dict, np.ndarray]:
@@ -312,7 +317,9 @@ class Face:
     row forward) is cleared from it, the kit's own pilasters being in this one."""
 
     def __init__(self, shell: Shell, row: int, left: int, right: int, ceil: int, top: int, foot: int,
-                 bricks: list[np.ndarray], mortar: np.ndarray, cope: int = 5, plinth: int = 6, seed: int = 0):
+                 bricks: list[np.ndarray], mortar: np.ndarray, cope: int = 5, plinth: int = 6, seed: int = 0,
+                 ceiling: np.ndarray = CEILING, ceiling_far: np.ndarray = CEILING_FAR, lit: np.ndarray = COPING_LIT,
+                 dark: np.ndarray = COPING_DARK):
         self.s, self.out = shell.strip(row)
         self.ox, self.oy = Shell.origin(self.s)
         self.left, self.right, self.top, self.foot = left, right, top, foot
@@ -321,11 +328,11 @@ class Face:
         t, ce = top * K - oy, (top + cope) * K - oy
         pt, f, c = (foot - plinth) * K - oy, foot * K - oy, ceil * K - oy
         u8 = lambda a: a.clip(0, 255).astype(np.uint8)
-        out[c:t, L:R, :3] = CEILING.astype(np.uint8)
-        out[c:c + 3 * K, L:R, :3] = CEILING_FAR.astype(np.uint8)
-        out[t:ce, L:R, :3] = u8(band(bricks, mortar, L + ox, t + oy, R - L, ce - t, 1 + seed, 1.08))
+        out[c:t, L:R, :3] = ceiling.astype(np.uint8)
+        out[c:c + 3 * K, L:R, :3] = ceiling_far.astype(np.uint8)
+        out[t:ce, L:R, :3] = u8(band(bricks, mortar, L + ox, t + oy, R - L, ce - t, 1 + seed, 1.08, lit, dark))
         out[ce:pt, L:R, :3] = u8(masonry(bricks, mortar, L + ox, ce + oy, R - L, pt - ce, seed))
-        out[pt:f, L:R, :3] = u8(band(bricks, mortar, L + ox, pt + oy, R - L, f - pt, 2 + seed, 0.92))
+        out[pt:f, L:R, :3] = u8(band(bricks, mortar, L + ox, pt + oy, R - L, f - pt, 2 + seed, 0.92, lit, dark))
         out[c:f, L:R, 3] = 255
         if row + 1 in shell.by_row:
             s2, fore = shell.strip(row + 1)

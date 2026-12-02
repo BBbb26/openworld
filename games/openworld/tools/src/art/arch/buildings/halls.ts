@@ -356,6 +356,8 @@ const STYLES: Record<keyof typeof HALLS, Style> = {
   abcrypt: { wall: 'graniteRough', trim: 'graniteRough', h: 72, windows: 'none', hang: ['niches', 'niches', 'none'], feature: 'none', pilasters: 'graniteRough' },
   abtomb: { wall: 'graniteRough', trim: 'graniteRough', h: 88, windows: 'none', hang: ['niches', 'niches', 'banner'], feature: 'ossuary', pilasters: 'graniteRough' },
   erfarm: { wall: 'charred', trim: 'darkwood', h: 64, windows: 'rect', hang: ['none', 'tools', 'none'], feature: 'hearth' },
+  // the reliquary on the Isle of Bones: bare, its faces dressed in the crypts' kit (tools/src/art/boneisle-reliquary.py)
+  fenreliq: { wall: 'stone', trim: 'stone', h: 80, windows: 'none', hang: ['none'], feature: 'none', bare: true },
   catacombs: { wall: 'whiteStone', trim: 'whiteStone', h: 64, windows: 'none', hang: ['niches', 'niches', 'none'], feature: 'ossuary', pilasters: 'whiteStone' },
 }
 

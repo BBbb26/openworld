@@ -19,6 +19,7 @@ import { houseRow } from '../showcase/street.ts'
 import { FEN_HOUSES } from '../../art/arch/buildings/regions.ts'
 import { noise, seal, ways } from './country.ts'
 import { spot } from './chapter2.ts'
+import RELIQUARY from '../../../../client/src/boneisle-reliquary.json'
 
 /** Edge openings: the fen road in from Fairweight (north), then south to Nailgate and the Drowned Graves, east to the isle. */
 export const FEN = {
@@ -33,7 +34,8 @@ export const FEN = {
 export const CH4_AT = {
   kept: { barnaby: [7, 12] as Cell, piet: [5, 12] as Cell, liese: [6, 11] as Cell },
   quickening: { nessa: [9, 6] as Cell },
-  shroud: { severin: [10, 5] as Cell },
+  // kneeling on the apse's marble before the altar (10,7)
+  shroud: { severin: [10, 8] as Cell },
   // (one comes in out of Nacht's sight)
   ford: { arrive: [14, 26] as Cell, nacht: [14, 13] as Cell, wood: [15, 4] as Cell, severin: [9, 8] as Cell, gate: [[14, 28], [15, 28]] as Cell[] },
   ferry: { klaas: [41, 24] as Cell, hedda: [16, 12] as Cell, piet: [6, 12] as Cell, sanne: [7, 24] as Cell, severin: [24, 18] as Cell },
@@ -365,19 +367,28 @@ export function buildBoneIsle(): MapBuilder {
   return m
 }
 
-/** The reliquary: niches of skulls, the dead in their stone boxes, and on the altar under glass the Shroud. */
+/**
+ * The reliquary: niches of skulls, the dead in their stone boxes, and on the altar under glass the Shroud. In the user's
+ * sheet and mock-up of 2026-12-02 (tools/src/art/boneisle-reliquary.py), the crypts' kit in the Fens' grey: slate flags,
+ * the apse in marble, the violet runner in its channel of steps from the apse to the door; the wall's pictures its own.
+ */
 export function buildReliquary(): MapBuilder {
-  const { m, P } = fenHall('ossuary', 'boneisle.reliquary', 'The Reliquary', '圣髑室', 'floor_stone', { music: 'crypt', light: 'dark', floors: [['apse', 'marble']] })
+  const { m, P } = fenHall('fenreliq', 'boneisle.reliquary', 'The Reliquary', '圣髑室', 'crypt_slate', { music: 'crypt', light: 'dark', floors: [['apse', 'crypt_marble']] })
   const N = P.nave
   const A = P.apse
-  m.rect(N.x + 7, N.y, 2, N.h, 'runner')
+  // the runner, two cells wide down the middle from the apse to the passage, in its channel of steps
+  m.building('fenreliq_runner', N.x + 4, N.y)
   m.fixture('fixture/sacred/altar', A.x + 2, A.y)
   m.fixture(SHROUD, A.x + 3, A.y, { id: 'boneisle.shroud' })
   for (const [x, y] of [[A.x, A.y], [A.x + 5, A.y]] as Cell[]) m.fixture('fixture/light/candelabrum', x, y, lit)
   for (const [x, y] of [[N.x + 2, N.y + 2], [N.x + 2, N.y + 5], [N.x + 13, N.y + 2], [N.x + 13, N.y + 5]] as Cell[]) m.fixture('fixture/sacred/sarcophagus', x, y)
   for (const [x, y] of [[N.x, N.y], [N.x + 15, N.y], [N.x, N.y + 9], [N.x + 15, N.y + 9]] as Cell[]) m.fixture('fixture/remains/bones', x, y)
   for (const [x, y] of [[N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) m.fixture('fixture/light/candles', x, y, lit)
+  // the light: the Shroud's violet over the apse, the candelabra and the candles, the candles on the walls
   glow(m, A.x + 3, A.y + 1.5, 8, 4, '#b8a0ff', 0.35)
+  glow(m, A.x + 3, A.y, 5, 4, '#c9a8ff', 0.3)
+  for (const [x, y] of [[A.x, A.y], [A.x + 5, A.y], [N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) glow(m, x + 0.5, y + 0.3, 2.5, 2, '#ffc070', 0.3)
+  for (const [x, y] of RELIQUARY.sconces) glow(m, x, y, 2, 1.6, '#ffc070', 0.28)
   m.regions.reliquary = [N.x, N.y, N.w, N.h]
   return m
 }
