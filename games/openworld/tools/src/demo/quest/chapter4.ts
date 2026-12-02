@@ -388,13 +388,14 @@ export function buildReliquary(): MapBuilder {
   glow(m, A.x + 3, A.y + 1.5, 8, 4, '#b8a0ff', 0.35)
   glow(m, A.x + 3, A.y, 5, 4, '#c9a8ff', 0.3)
   for (const [x, y] of [[A.x, A.y], [A.x + 5, A.y], [N.x + 4, N.y + 3], [N.x + 11, N.y + 3]] as Cell[]) glow(m, x + 0.5, y + 0.3, 2.5, 2, '#ffc070', 0.3)
-  // the candles on the walls: drawn over the wall's picture (a light at a wall's cell is under it otherwise), the
-  // reliquary's pale violet about each flame, a little of the flame's own warmth at its heart (the renderer puts a
-  // light at its cell's middle, so the flame's place is taken back half a cell)
+  // the candles on the walls, warm about their flames: drawn over the wall's picture (a light at a wall's cell is under
+  // it otherwise; the renderer puts a light at its cell's middle, so the flame's place is taken back half a cell)
   for (const [x, y] of RELIQUARY.sconces) {
-    m.lights.push({ x: x - 0.5, y: y - 0.5, w: 2.6, h: 2.6, color: '#cdb4ff', shape: 'glow', when: 'always', strength: 0.42, aboveScenery: true })
+    m.lights.push({ x: x - 0.5, y: y - 0.5, w: 2.4, h: 2.4, color: '#ffbf6a', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
     m.lights.push({ x: x - 0.5, y: y - 0.5, w: 0.9, h: 1.1, color: '#ffd59a', shape: 'glow', when: 'always', strength: 0.35, aboveScenery: true })
   }
+  // the Shroud's pale violet in the middle, over its glass and up the wall behind it, as the mock-up has it
+  m.lights.push({ x: A.x + 2.5, y: A.y - 0.6, w: 6, h: 4.6, color: '#c3a6ff', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
   m.regions.reliquary = [N.x, N.y, N.w, N.h]
   return m
 }
