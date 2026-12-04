@@ -30,6 +30,7 @@ import ABBEY_CRYPT_JSON from './abbey-crypt.json'
 import ABBEY_TOMB_JSON from './abbey-tomb.json'
 import RELIQUARY_JSON from './boneisle-reliquary.json'
 import BENEATH_JSON from './beneath-altar.json'
+import HOLIEST_JSON from './holiest.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -263,8 +264,16 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   looks['fixture:candelabrum'].beneath = beneath('candelabrum')
   ;(looks['fixture:lance_altar'] ??= {}).beneath = beneath('altar')
   looks['fixture:bones'].beneath = beneath('dead')
+  // the Holiest (tools/src/art/holiest.py): the user's white bier; the instruments' niches and the five channels drawn by
+  // the crypt's picture, their own looks nothing
+  const holiest = (piece: string) => ({ sprite: packPiece(HOLIEST_JSON, piece), scale: HOLIEST_JSON.scale })
+  ;(looks['fixture:bier'] ??= {}).holiest = holiest('bier')
+  for (const k of ['instrument_niche', 'channel_white', 'channel_dust', 'channel_black', 'channel_thorn']) (looks[`fixture:${k}`] ??= {}).holiest = holiest('nothing')
+  looks['fixture:red_channel'].holiest = holiest('nothing')
+  // (its candles the rich room's, as they were before the crypt had a theme of its own)
+  looks['fixture:candles'].holiest = looks['fixture:candles'].rich
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -421,6 +430,9 @@ export const BUILDINGS: typeof generatedBuildings = {
   // floor's curb and its cut lines, the sign in its middle, the rug under the altar, the door's pillars
   // (tools/src/art/beneath-altar.py)
   beneath_vault: BENEATH_JSON.vault,
+  // the Holiest drawn as ground over the whole map: the rock, its walls and their ledge, the north arcade, the niches,
+  // the five channels into the bier, the medallion of the Five, the spandrels (tools/src/art/holiest.py)
+  holiest_crypt: HOLIEST_JSON.crypt,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
