@@ -117,6 +117,8 @@ export const TERRAIN_CHARS: Record<string, string> = {
   // the Reliquary's (tools/src/art/boneisle-reliquary.py): the Fens' cold slate, the apse's white marble
   $: 'crypt_slate',
   '+': 'crypt_marble',
+  // Beneath the Altar's (tools/src/art/beneath-altar.py): the vault's warm white marble
+  '^': 'vault_marble',
 }
 export const CHAR_OF: Record<string, string> = Object.fromEntries(Object.entries(TERRAIN_CHARS).map(([c, t]) => [t, c]))
 
@@ -219,6 +221,8 @@ export const TERRAINS: TerrainDef[] = [
   // the Reliquary's (tools/src/art/boneisle-reliquary.py): its nave's cold slate flags, its apse's veined marble
   T('crypt_slate', '墓室青石板', 'crypt slate', ['floor', 'stone', 'indoor'], { color: '#4a4b5f' }),
   T('crypt_marble', '墓室大理石', 'crypt marble', ['floor', 'stone', 'indoor'], { color: '#dad3de' }),
+  // Beneath the Altar's (tools/src/art/beneath-altar.py): warm white marble veined grey and gold
+  T('vault_marble', '穹室大理石', 'vault marble', ['floor', 'stone', 'indoor'], { color: '#d5c9bd' }),
   T('sand', '沙地', 'sand', ['ground', 'diggable'], { color: '#e3cf8f' }),
   T('snow', '雪地', 'snow', ['ground', 'cold', 'diggable'], { color: '#eef3f6' }),
   // ice that froze from water (thin: `chilled`) thaws back to water when that runs out; the ice a map is made with does not

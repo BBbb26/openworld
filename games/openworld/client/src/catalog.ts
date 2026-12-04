@@ -29,6 +29,7 @@ import SCOURGE_UNDERCROFT_JSON from './scourge-undercroft.json'
 import ABBEY_CRYPT_JSON from './abbey-crypt.json'
 import ABBEY_TOMB_JSON from './abbey-tomb.json'
 import RELIQUARY_JSON from './boneisle-reliquary.json'
+import BENEATH_JSON from './beneath-altar.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -256,8 +257,14 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   ;(looks['fixture:altar'] ??= {}).fenreliq = reliq('nothing')
   ;(looks['fixture:sarcophagus'] ??= {}).fenreliq = reliq('sarcophagus')
   ;(looks['fixture:bones'] ??= {}).fenreliq = reliq('skulls')
+  // Beneath the Altar (tools/src/art/beneath-altar.py): the Most Holy Hall's candelabra, lit; the altar with the Lance in
+  // it under its ring of light; the dead beneath the altar, a robe over bones (the white-robed: their types' own looks)
+  const beneath = (piece: string) => ({ sprite: packPiece(BENEATH_JSON, piece), lit: packPiece(BENEATH_JSON, piece), scale: BENEATH_JSON.scale })
+  looks['fixture:candelabrum'].beneath = beneath('candelabrum')
+  ;(looks['fixture:lance_altar'] ??= {}).beneath = beneath('altar')
+  looks['fixture:bones'].beneath = beneath('dead')
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -410,6 +417,10 @@ export const BUILDINGS: typeof generatedBuildings = {
   // niches, the frieze, the wall candles — and its runner in its channel of steps (tools/src/art/boneisle-reliquary.py)
   fenreliq_shell: { ...generatedBuildings.fenreliq_shell, ...RELIQUARY_JSON.walls },
   fenreliq_runner: RELIQUARY_JSON.runner,
+  // Beneath the Altar's vault, drawn as ground over the whole map: the arcade of the north wall, the rock round it, the
+  // floor's curb and its cut lines, the sign in its middle, the rug under the altar, the door's pillars
+  // (tools/src/art/beneath-altar.py)
+  beneath_vault: BENEATH_JSON.vault,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
@@ -748,6 +759,7 @@ export const CATALOG: Catalog = {
     crypt_aisle: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_aisle[0], row: ABBEY_CRYPT_JSON.floors.crypt_aisle[1], edgeOn: [], fills: 4 },
     // the Reliquary's slate and marble, laid the same way (tools/src/art/boneisle-reliquary.py)
     crypt_slate: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_slate[0], row: RELIQUARY_JSON.floors.crypt_slate[1], edgeOn: [], fills: 4 },
+    vault_marble: { img: BENEATH_JSON.floors.img, col: BENEATH_JSON.floors.vault_marble[0], row: BENEATH_JSON.floors.vault_marble[1], edgeOn: [], fills: 4 },
     crypt_marble: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_marble[0], row: RELIQUARY_JSON.floors.crypt_marble[1], edgeOn: [], fills: 4 },
     // White snow drifts. Outside: TRANSPARENT — whatever the renderer draws under the tile
     // (grass, dirt…) shows around the drift edges.
@@ -1293,8 +1305,9 @@ export const CATALOG: Catalog = {
     'fixture:niche': { base: px('lsw/Fixtures/Niche.png', 0, 0, 16, 16, 8, 15) },
     'fixture:niche_empty': { base: px('lsw/Fixtures/NicheEmpty.png', 0, 0, 16, 16, 8, 15) },
     'fixture:lance_altar': { base: px('lsw/Fixtures/LanceAltar.png', 0, 0, 32, 56, 8, 56) },
-    'fixture:robed_sleeper': { base: px('lsw/Fixtures/RobedSleeper.png', 0, 0, 16, 16, 8, 15) },
-    'fixture:robed_kneeling': { base: px('lsw/Fixtures/RobedKneeling.png', 0, 0, 16, 24, 8, 23) },
+    // the white-robed beneath the altar, as the user drew them (tools/src/art/beneath-altar.py), each turned either way
+    'fixture:robed_sleeper': { base: packPiece(BENEATH_JSON, 'lying_w'), variants: [packPiece(BENEATH_JSON, 'lying_w'), packPiece(BENEATH_JSON, 'lying_e')], scale: BENEATH_JSON.scale },
+    'fixture:robed_kneeling': { base: packPiece(BENEATH_JSON, 'kneeling_w'), variants: [packPiece(BENEATH_JSON, 'kneeling_w'), packPiece(BENEATH_JSON, 'kneeling_e')], scale: BENEATH_JSON.scale },
     'fixture:sewing_frame': { base: px('lsw/Fixtures/SewingFrame.png', 0, 0, 16, 24, 8, 23) },
     // the finale's (tools/src/art/finale.py): Astra's bier (three cells, drawn from its middle one like the great scale), an
     // instrument's niche in the Holiest's wall, the Confluence's other four channels (the red channel recoloured), a

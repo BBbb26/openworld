@@ -19,6 +19,7 @@ import { linkStair } from '../showcase/rooms.ts'
 import { pave } from '../showcase/street.ts'
 import { noise, seal, ways } from './country.ts'
 import { spot } from './chapter2.ts'
+import BENEATH from '../../../../client/src/beneath-altar.json'
 
 /** Edge openings: the road in from Nailgate (east, at the foot), up to the abbey (the stair's north edge, the abbey's south). */
 export const HEIGHTS = {
@@ -307,17 +308,27 @@ export function buildCatacombs(): MapBuilder {
  */
 export function buildBeneathAltar(): MapBuilder {
   const P = HEIGHTS.floor
-  const m = new MapBuilder('beneathaltar', L('Beneath the Altar', '坛下'), 'field', P.w, P.h, 'marble', 'ruins', 'dark', 'altar')
+  const m = new MapBuilder('beneathaltar', L('Beneath the Altar', '坛下'), 'field', P.w, P.h, 'vault_marble', 'ruins', 'dark', 'altar')
   m.gearLevel = 18
+  // (the user's sheet and mock-up of 2026-12-04, tools/src/art/beneath-altar.py): the rock of the Heights round it, the
+  // north wall an arcade of blind arches standing on its first four rows; one comes in through the south rock
   for (let y = 0; y < P.h; y++)
     for (let x = 0; x < P.w; x++) {
-      if (x < 2 || y < 2 || x >= P.w - 2 || y >= P.h - 1) m.set(x, y, 'cave_wall')
-      else if (Math.hypot(x + 0.5 - 15, y + 0.5 - 6) < 3.2) m.set(x, y, 'carpet_royal')
+      if (x < 2 || y < 1 || x >= P.w - 2 || y >= P.h - 2) m.set(x, y, 'cave_wall')
+      else if (y < 4) m.set(x, y, 'wall')
     }
+  // the vault's own picture, drawn as ground: the arcade, the rock, the floor's curb and cut lines, the sign in its
+  // middle, the rug under the altar, the door's pillars
+  m.building('beneath_vault', 0, 0)
   const [ax, ay] = CH5_AT.floor.altar
   m.fixture(LANCE_ALTAR, ax, ay, { id: 'beneathaltar.altar' })
-  for (const [x, y] of [[ax - 2, ay], [ax + 3, ay], [4, 4], [P.w - 5, 4], [4, P.h - 5], [P.w - 5, P.h - 5]] as Cell[]) m.fixture('fixture/light/candelabrum', x, y, lit)
-  glow(m, ax + 1, ay + 1, 10, 6, '#fff0c0', 0.5)
+  const CANDELABRA = [[ax - 2, ay], [ax + 3, ay], [4, 4], [P.w - 5, 4], [4, P.h - 5], [P.w - 5, P.h - 5]] as Cell[]
+  for (const [x, y] of CANDELABRA) m.fixture('fixture/light/candelabrum', x, y, lit)
+  // the light: white-gold about the altar, the ring over the Lance, the candelabra's warmth on the floor (a light is
+  // drawn at its cell's middle: the vault's middle, x 15.0, is ax + 0.5)
+  glow(m, ax + 0.5, ay + 0.5, 10, 6, '#fff0c0', 0.5)
+  m.lights.push({ x: BENEATH.ring[0] - 0.5, y: BENEATH.ring[1] - 0.5, w: 1.8, h: 1.8, color: '#fff0c0', shape: 'glow', when: 'always', strength: 0.45, aboveScenery: true })
+  for (const [x, y] of CANDELABRA) glow(m, x, y - 0.3, 3, 2.4, '#ffc070', 0.3)
   // the white-robed heaped round the walls and the altar, leaving the floor between
   for (let y = 3; y < P.h - 3; y++)
     for (let x = 3; x < P.w - 3; x++) {
@@ -333,8 +344,8 @@ export function buildBeneathAltar(): MapBuilder {
   // back out to the head of the catacombs' north gallery, below its fog (buildCatacombs)
   const No = HALLS.catacombs.parts.north
   CH5_AT.floor.gate.forEach(([x, y], i) => {
-    m.set(x, y, 'marble')
-    m.set(x, y + 1, 'marble')
+    m.set(x, y, 'vault_marble')
+    m.set(x, y + 1, 'vault_marble')
     m.portal(x, y, 'catacombs', No.x + 11 + i, No.y + 1, L('The Catacombs of the Witnesses', '万证墓窟'))
     m.fixture('fixture/fog', x, y, { name: L("The altar's fog", '坛下的雾门'), props: { boss: 'witnesses' } })
   })
