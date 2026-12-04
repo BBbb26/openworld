@@ -1811,7 +1811,10 @@ export class WorldScene extends Phaser.Scene {
     // (what is held is not drawn in the hand: a weapon shows only as it is swung, swingWeapon)
     // lights glow at night
     const lit = e.statuses.includes('lit') || e.statuses.includes('burning') || e.statuses.includes('attuned') || (e.id === this.playerId && e.heldTags?.includes('light'))
-    if (lit && !v.glow) v.glow = this.add.image(px, py - 8, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(1e7 + 1).setTint(0xffb050)
+    // (a thing's glow at its flame, the top of its picture: a tall candelabrum's, a lamp post's, not their foot; one who
+    // carries a light, a little above their feet)
+    const glowAt = e.tags.includes('agent') ? 8 : Math.max(8, v.body.displayOriginY - 6)
+    if (lit && !v.glow) v.glow = this.add.image(px, py - glowAt, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(1e7 + 1).setTint(0xffb050)
     if (!lit && v.glow) (v.glow.destroy(), (v.glow = undefined))
     // hp bar
     v.hp.clear()

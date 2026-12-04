@@ -324,11 +324,15 @@ export function buildBeneathAltar(): MapBuilder {
   m.fixture(LANCE_ALTAR, ax, ay, { id: 'beneathaltar.altar' })
   const CANDELABRA = [[ax - 2, ay], [ax + 3, ay], [4, 4], [P.w - 5, 4], [4, P.h - 5], [P.w - 5, P.h - 5]] as Cell[]
   for (const [x, y] of CANDELABRA) m.fixture('fixture/light/candelabrum', x, y, lit)
-  // the light: white-gold about the altar, the ring over the Lance, the candelabra's warmth on the floor (a light is
-  // drawn at its cell's middle: the vault's middle, x 15.0, is ax + 0.5)
+  // the light: white-gold about the altar, the ring over the Lance; at each candelabrum a glow about its flames, two cells
+  // up, drawn over the scenery, and its warmth on the floor about its foot (a light is drawn at its cell's middle: the
+  // vault's middle, x 15.0, is ax + 0.5)
   glow(m, ax + 0.5, ay + 0.5, 10, 6, '#fff0c0', 0.5)
   m.lights.push({ x: BENEATH.ring[0] - 0.5, y: BENEATH.ring[1] - 0.5, w: 1.8, h: 1.8, color: '#fff0c0', shape: 'glow', when: 'always', strength: 0.45, aboveScenery: true })
-  for (const [x, y] of CANDELABRA) glow(m, x, y - 0.3, 3, 2.4, '#ffc070', 0.3)
+  for (const [x, y] of CANDELABRA) {
+    m.lights.push({ x, y: y - 1.6, w: 2.2, h: 1.8, color: '#ffc46b', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
+    glow(m, x, y + 0.2, 3.2, 2.4, '#ffc070', 0.3)
+  }
   // the white-robed heaped round the walls and the altar, leaving the floor between
   for (let y = 3; y < P.h - 3; y++)
     for (let x = 3; x < P.w - 3; x++) {

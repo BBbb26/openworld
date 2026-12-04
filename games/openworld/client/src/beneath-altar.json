@@ -178,6 +178,16 @@
   2.3
  ],
  "placed": {
+  "beneathaltar~7": [
+   3,
+   4,
+   "kneel_se"
+  ],
+  "beneathaltar~8": [
+   5,
+   4,
+   "kneel_se"
+  ],
   "beneathaltar~9": [
    7,
    4,
@@ -198,6 +208,11 @@
    4,
    "kneel_sw"
   ],
+  "beneathaltar~h": [
+   20,
+   4,
+   "kneel_sw"
+  ],
   "beneathaltar~x": [
    11,
    7,
@@ -206,12 +221,27 @@
   "beneathaltar~y": [
    18,
    7,
-   "kneel_se"
+   "kneel_sw"
+  ],
+  "beneathaltar~10": [
+   20,
+   7,
+   "kneel_sw"
+  ],
+  "beneathaltar~14": [
+   12,
+   8,
+   "kneel_s"
   ],
   "beneathaltar~16": [
    26,
    8,
-   "kneel_s"
+   "kneel_w"
+  ],
+  "beneathaltar~18": [
+   4,
+   9,
+   "kneel_se"
   ],
   "beneathaltar~1a": [
    11,
@@ -222,6 +252,11 @@
    17,
    9,
    "kneel_s"
+  ],
+  "beneathaltar~1g": [
+   25,
+   9,
+   "kneel_sw"
   ],
   "beneathaltar~1l": [
    17,
@@ -236,7 +271,7 @@
   "beneathaltar~1x": [
    3,
    15,
-   "kneel_se"
+   "kneel_e"
   ],
   "beneathaltar~20": [
    25,
@@ -246,7 +281,7 @@
   "beneathaltar~21": [
    26,
    16,
-   "kneel_w"
+   "kneel_sw"
   ],
   "beneathaltar~27": [
    4,
@@ -258,9 +293,24 @@
    21,
    "kneel_ne"
   ],
+  "beneathaltar~2c": [
+   4,
+   21,
+   "kneel_ne"
+  ],
+  "beneathaltar~2e": [
+   26,
+   22,
+   "kneel_nw"
+  ],
   "beneathaltar~2f": [
    25,
    23,
+   "kneel_nw"
+  ],
+  "beneathaltar~2m": [
+   24,
+   25,
    "kneel_nw"
   ],
   "beneathaltar~2n": [
@@ -276,12 +326,22 @@
   "beneathaltar~2s": [
    9,
    26,
+   "kneel_n"
+  ],
+  "beneathaltar~2t": [
+   10,
+   26,
    "kneel_ne"
+  ],
+  "beneathaltar~2x": [
+   22,
+   26,
+   "kneel_nw"
   ],
   "beneathaltar~2z": [
    26,
    26,
-   "kneel_nw"
+   "kneel_w"
   ]
  }
 }

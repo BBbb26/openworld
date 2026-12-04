@@ -258,20 +258,27 @@ for name, (img, ax, ay) in PIECES.items():
 Image.fromarray(sheet_).save(LSW / PIECES_OUT, optimize=True)
 print('→', LSW / PIECES_OUT)
 
-# the kneeling white-robed turned by their ids (the map's file): each toward the middle of the vault, a quarter of them
-# a turn either side of it, and a third left as the sheet's own kneeling one (the type's look)
+# the kneeling white-robed turned by their ids (the map's file): each toward the middle of the vault, a third of them a
+# turn either side of it, so all eight turns are seen
 ORDER = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']     # by the angle on the map, y down
 placed = {}
 for e in json.loads(MAP.read_text())['entities']:
     if e['type'] != 'fixture/remains/robed/kneeling':
         continue
     x, y = e['place']['x'], e['place']['y']
-    if hsh(x, y, 70) < 0.3:
-        continue
-    k = round(np.arctan2(16.0 - (y + 0.5), MID - (x + 0.5)) / (np.pi / 4)) % 8
+    true = np.arctan2(16.0 - (y + 0.5), MID - (x + 0.5)) / (np.pi / 4)
+    k = round(true) % 8
     r = hsh(x, y, 71)
-    k = (k + (1 if r < 0.12 else -1 if r < 0.25 else 0)) % 8
-    placed[e['id']] = [x, y, f'kneel_{ORDER[k]}']
+    k = (k + (1 if r < 0.17 else -1 if r < 0.34 else 0)) % 8
+    placed[e['id']] = [x, y, f'kneel_{ORDER[k]}', float(true)]
+# (a turn no one has taken goes to the one who faces nearest it, of those whose own turn others share)
+for k, turn in enumerate(ORDER):
+    if any(v[2] == f'kneel_{turn}' for v in placed.values()):
+        continue
+    count = lambda t: sum(v[2] == t for v in placed.values())
+    near = min((i for i, v in placed.items() if count(v[2]) > 1), key=lambda i: min(abs(placed[i][3] - k) % 8, 8 - abs(placed[i][3] - k) % 8))
+    placed[near][2] = f'kneel_{turn}'
+placed = {i: v[:3] for i, v in placed.items()}
 
 INDEX.write_text(json.dumps({
     'img': f'lsw/{PIECES_OUT}',

@@ -527,6 +527,8 @@ export const CATALOG: Catalog = {
   },
   placedSprites: {
     // the keeper's fog in the Abbey Crypt's arch, drawn taller to fill its opening (tools/src/art/abbey-crypt.py)
+    // Beneath the Altar's kneeling white-robed, each turned toward the vault's middle (tools/src/art/beneath-altar.py)
+    ...Object.fromEntries(Object.entries(BENEATH_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'beneathaltar', x: x as number, y: y as number, sprite: packPiece(BENEATH_JSON, piece as string), scale: BENEATH_JSON.scale }])),
     // the Reliquary's keepers lying where they fell and their chest (tools/src/art/boneisle-reliquary.py)
     ...Object.fromEntries(Object.entries(RELIQUARY_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'boneisle.reliquary', x: x as number, y: y as number, sprite: packPiece(RELIQUARY_JSON, piece as string), scale: RELIQUARY_JSON.scale }])),
     ...Object.fromEntries(Object.entries(ABBEY_CRYPT_JSON.fogs).map(([piece, [x, y]]) => [`abbey.crypt.${piece}`, { map: 'abbey.crypt', x, y, sprite: packPiece(ABBEY_CRYPT_JSON, piece), scale: ABBEY_CRYPT_JSON.scale }])),
