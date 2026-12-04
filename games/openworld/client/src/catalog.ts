@@ -773,6 +773,7 @@ export const CATALOG: Catalog = {
     crypt_aisle: { img: ABBEY_CRYPT_JSON.floors.img, col: ABBEY_CRYPT_JSON.floors.crypt_aisle[0], row: ABBEY_CRYPT_JSON.floors.crypt_aisle[1], edgeOn: [], fills: 4 },
     // the Reliquary's slate and marble, laid the same way (tools/src/art/boneisle-reliquary.py)
     crypt_slate: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_slate[0], row: RELIQUARY_JSON.floors.crypt_slate[1], edgeOn: [], fills: 4 },
+    holy_marble: { img: HOLIEST_JSON.floors.img, col: HOLIEST_JSON.floors.holy_marble[0], row: HOLIEST_JSON.floors.holy_marble[1], edgeOn: [], fills: 4 },
     crypt_marble: { img: RELIQUARY_JSON.floors.img, col: RELIQUARY_JSON.floors.crypt_marble[0], row: RELIQUARY_JSON.floors.crypt_marble[1], edgeOn: [], fills: 4 },
     // White snow drifts. Outside: TRANSPARENT — whatever the renderer draws under the tile
     // (grass, dirt…) shows around the drift edges.

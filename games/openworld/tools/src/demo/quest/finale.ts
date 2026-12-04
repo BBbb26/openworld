@@ -34,7 +34,7 @@ export const FIN_AT = {
   primate: { primate: [17, 20] as Cell },
   confluence: { severin: [22, 9] as Cell },
   // (one comes in out of Astra's sight)
-  holiest: { arrive: [14, 26] as Cell, bier: [14, 8] as Cell, astra: [14, 15] as Cell, severin: [12, 25] as Cell, gate: [[14, 28], [15, 28]] as Cell[] },
+  holiest: { arrive: [14, 26] as Cell, bier: [14, 7] as Cell, astra: [14, 15] as Cell, severin: [12, 25] as Cell, gate: [[14, 28], [15, 28]] as Cell[] },
 } as const
 
 const say = (who: string, en: string, zh: string, mood?: 'neutral' | 'happy' | 'sad' | 'angry' | 'surprised' | 'shy') => ({ say: who, text: L(en, zh), ...(mood && { mood }) })
@@ -265,14 +265,14 @@ export function buildHoliest(): MapBuilder {
   const SPAN: Record<number, [number, number]> = { 4: [8, 21], 5: [6, 23], 6: [5, 24], 7: [5, 24], 20: [5, 24], 21: [6, 23], 22: [7, 22], 23: [8, 21], 24: [9, 20], 25: [10, 19] }
   for (let y = 4; y <= 25; y++) {
     const [a, b] = SPAN[y] ?? [4, 25]
-    for (let x = a; x <= b; x++) m.set(x, y, 'marble')
+    for (let x = a; x <= b; x++) m.set(x, y, 'holy_marble')
   }
-  m.rect(13, 26, 4, P.h - 26, 'marble')
+  m.rect(13, 26, 4, P.h - 26, 'holy_marble')
   for (let y = 0; y < P.h; y++)
     for (let x = 0; x < P.w; x++) {
-      if (m.get(x, y) === 'marble') continue
+      if (m.get(x, y) === 'holy_marble') continue
       let near = false
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) near ||= m.in(x + dx, y + dy) && m.get(x + dx, y + dy) === 'marble'
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) near ||= m.in(x + dx, y + dy) && m.get(x + dx, y + dy) === 'holy_marble'
       if (near || (y < 4 && x >= 6 && x <= 23)) m.set(x, y, 'wall')
     }
   // the crypt's own picture, drawn as ground over it all
@@ -281,10 +281,10 @@ export function buildHoliest(): MapBuilder {
   m.fixture(BIER, bx, by, { id: 'holiest.bier' })
   // the five channels into its sides, drawn on the floor by the crypt's picture: the red and the white from the west, the
   // dust and the black from the east, the thorns through the bier from the north
-  for (const [t, pts] of [[RED_CHANNEL, [[5, 6], [12, 6]]], [CHANNELS.white, [[4, 8], [12, 8]]], [CHANNELS.dust, [[24, 6], [17, 6]]], [CHANNELS.black, [[25, 8], [17, 8]]], [CHANNELS.thorn, [[14, 4], [14, 4]]], [CHANNELS.thorn, [[14, 9], [14, 9]]]] as [string, Cell[]][]) channelRun(m, t, pts)
+  for (const [t, pts] of [[RED_CHANNEL, [[5, 6], [12, 6]]], [CHANNELS.white, [[4, 8], [12, 8]]], [CHANNELS.dust, [[24, 6], [17, 6]]], [CHANNELS.black, [[25, 8], [17, 8]]], [CHANNELS.thorn, [[14, 4], [14, 4]]], [CHANNELS.thorn, [[14, 8], [14, 8]]]] as [string, Cell[]][]) channelRun(m, t, pts)
   // the five niches round the wall, each on the wall's cell under its picture, beside the floor
   for (const [x, y] of [[8, 3], [21, 3], [26, 11], [3, 11], [14, 3]] as Cell[]) m.fixture(INSTRUMENT_NICHE, x, y)
-  for (const [x, y] of [[8, 7], [21, 7], [7, 18], [22, 18]] as Cell[]) m.fixture('fixture/light/candles', ...spot(m, x, y), lit)
+  for (const [x, y] of [[8, 9], [21, 9], [7, 18], [22, 18]] as Cell[]) m.fixture('fixture/light/candles', ...spot(m, x, y), lit)
   // the bier's pale violet, on the floor about it and over it (a light is drawn at its cell's middle: the crypt's middle,
   // x 15.0, is bx + 0.5)
   glow(m, bx + 0.5, by - 0.5, 8, 4, '#c8b8ff', 0.35)

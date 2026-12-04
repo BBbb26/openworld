@@ -5,8 +5,7 @@ crypts' series' manner (beneath-altar.py): the user's pictures taken as painted 
 (crypt_cut.py); the floor the map's own marble.
 
 - The crypt (`holiest_crypt`, Buildings/Holiest.png, drawn as ground over the whole map), read from the map's own cells
-  (public/world/maps/holiest.json: its marble is the floor, its walls the wall): the rock of the user's sheet beyond the
-  walls; the walls round the floor white stone, their ledge with its gold line along the floor and a square block at
+  (public/world/maps/holiest.json: its holy marble is the floor, its walls the wall): black beyond the walls; the walls round the floor white stone, their ledge with its gold line along the floor and a square block at
   each step of their outer edge; along the north the arcade in three tiers — panels of the quatrefoil and of the
   instruments' niches between pillars, the frieze of small arches at its foot; the niches of the west and east walls;
   the five channels running into the bier, the thorns through it; the step down from the bier's floor; the medallion of
@@ -24,13 +23,14 @@ import numpy as np
 from PIL import Image
 
 from crypt_cut import ART, K, T, sheet, taken
-from crypt_kit import GAME, LSW, column, hsh, paste, rgb
+from crypt_kit import GAME, LSW, column, ground_block, hsh, paste, rgb, stone_tile
 
 OWN = sheet(ART / 'holiest/sheet.png')
 CH = sheet(ART / 'holiest/channels.png')
 MAP = GAME / 'public/world/maps/holiest.json'
 INDEX = GAME / 'client/src/holiest.json'
 CRYPT_OUT = 'Buildings/Holiest.png'
+FLOORS_OUT = 'Tiles/HolyMarble.png'
 PIECES_OUT = 'Fixtures/Holiest.png'
 P = T * K
 W = H = 30
@@ -62,13 +62,16 @@ def at(img: np.ndarray, cx: float, foot: float) -> tuple[int, int]:
 PANEL_Q = raw(OWN, (458, 12, 624, 292))
 PANEL_N = raw(OWN, (710, 12, 877, 292))
 PILLAR = raw(OWN, (954, 12, 1034, 292))
-BIER = taken(OWN, (268, 308, 728, 506), 64)
-MEDAL = taken(OWN, (132, 511, 520, 888), 106)
-ROCK = raw(OWN, (1202, 603, 1395, 786))
+# (the bier as the mock-up stands it: four cells across, its lid deeper than the sheet draws it; Astra lying on it)
+BIER = size(raw(OWN, (268, 308, 728, 506)), 4.1 * T, 2.15 * T)
+BODY = taken(OWN, (838, 366, 1212, 463), 62)
+MEDAL = taken(OWN, (132, 511, 520, 888), 109)
 MARBLE = raw(OWN, (973, 610, 1147, 782))
 SPANDREL = taken(OWN, (597, 615, 775, 778), 30)
 DIAMOND = taken(OWN, (821, 646, 915, 739), 9)
 LEDGE = raw(OWN, (91, 897, 754, 994))
+# (the ledge's white stone below its gold line: the walls' edge along the floor; the gold is cut in the floor itself)
+LEDGE_PLAIN = raw(OWN, (166, 945, 679, 994))
 FRIEZE = raw(OWN, (1129, 901, 1425, 978))
 # the channels: each colour straight across, straight down and turning (from the west, up); the thorns straight down
 CHANNEL_ROWS = {'red': 36, 'white': 308, 'dust': 581, 'black': 854}
@@ -77,11 +80,11 @@ def channel(colour: str, kind: str) -> np.ndarray:
     box = {'across': (118, y + 95, 432, y + 200), 'down': (513, y, 611, y + 236), 'turn': (743, y, 969, y + 200)}[kind]
     return raw(CH, box)
 THORNS = raw(CH, (513, 1128, 611, 1364))
-CW = 0.62                         # a channel's width with its kerbs (cells)
+CW = 0.56                         # a channel's width with its kerbs (cells)
 
 # ------------------------------------------------------------------------------------------------ the map's cells
 rows = json.loads(MAP.read_text())['map']['rows']
-floor = np.array([[c == 'q' for c in r] for r in rows])
+floor = np.array([[c == '^' for c in r] for r in rows])
 wall = np.array([[c == 'X' for c in r] for r in rows])
 # (the niches' cells are drawn as wall: they stand in it)
 for x, y in ((8, 3), (21, 3), (14, 3), (3, 11), (26, 11)):
@@ -89,18 +92,8 @@ for x, y in ((8, 3), (21, 3), (14, 3), (3, 11), (26, 11)):
 
 C = np.zeros((H * P, W * P, 4), np.uint8)
 
-# the rock: the user's tile (its ink round the edge trimmed, so tiles meet without a seam) laid over all but the floor,
-# each 3.3 cells across
-tr = round(ROCK.shape[0] * 0.06)
-rock_tile = ROCK[tr:-tr, tr:-tr]
-rk = size(rock_tile, 3.3 * T, 3.3 * T * rock_tile.shape[0] / rock_tile.shape[1])
-# (laid mirrored every other tile, so each edge meets its own reflection and no seam shows)
-for j, y in enumerate(range(0, H * P, rk.shape[0])):
-    for i, x in enumerate(range(0, W * P, rk.shape[1])):
-        t = rk[:, ::-1] if i % 2 else rk
-        t = t[::-1] if j % 2 else t
-        paste(C, np.ascontiguousarray(t), x, y)
-C[..., :3] = (C[..., :3] * 0.85).astype(np.uint8)
+# beyond the walls, black
+C[..., 3] = 255
 C[np.repeat(np.repeat(floor, P, 0), P, 1)] = 0
 
 # the walls: a band of white masonry a cell and a half deep round the floor, following its steps (the arcade's cells
@@ -128,8 +121,6 @@ edge = band & ndimage.binary_dilation(rockish, iterations=K)
 C[edge, :3] = np.array([62, 60, 70], np.uint8)
 lit = band & ~edge & ndimage.binary_dilation(edge, iterations=K)
 C[lit, :3] = np.minimum(C[lit, :3].astype(int) + 22, 255).astype(np.uint8)
-shadow = rockish & ndimage.binary_dilation(band, structure=np.array([[0, 0, 0], [0, 1, 0], [0, 1, 1]], bool), iterations=3 * K)
-C[shadow, :3] = (C[shadow, :3] * 0.55).astype(np.uint8)
 BLOCK = size(raw(LEDGE, (0, 0, 70, LEDGE.shape[0])), 7, 7 * LEDGE.shape[0] / 70)
 # (an outer corner: a vertex of the floor's cells with floor in just one of the four cells about it; the band's corner
 # a cell and a half out from it)
@@ -148,8 +139,8 @@ for vy in range(1, H):
 
 # the ledge along the floor: the user's ledge, its gold line to the floor, on every wall cell's edge that meets the floor
 mid = raw(LEDGE, (75, 0, LEDGE.shape[1] - 75, LEDGE.shape[0]))
-LT = 0.32                         # its width (cells)
-ledge_s = size(mid, T, LT * T)    # one cell's length, the gold line at its top (toward the floor above it)
+LT = 0.3                          # its width (cells)
+ledge_s = size(LEDGE_PLAIN, T, LT * T)[::-1].copy()   # one cell's length, its lit edge at the top (toward the floor above it)
 for y in range(H):
     for x in range(W):
         if not wall[y, x]:
@@ -168,15 +159,26 @@ for y in range(H):
             else:            # the floor west
                 paste(C, np.ascontiguousarray(np.rot90(ledge_s, 1)), x0, y0)
 
+# the gold line cut in the floor a little inside its edge, following its steps (not into the door's way), and a fainter
+# grey line inside it
+inner = ndimage.minimum_filter(floor_px, size=2 * round(0.42 * P) + 1)
+gold = inner & ~ndimage.minimum_filter(inner, size=2 * K + 1)
+inner2 = ndimage.minimum_filter(floor_px, size=2 * round(0.6 * P) + 1)
+grey = inner2 & ~ndimage.minimum_filter(inner2, size=K + 1)
+door = (yy > 25.6 * P) & (xx > 12.5 * P) & (xx < 17.5 * P)
+C[gold & ~door] = np.array([212, 180, 124, 255], np.uint8)
+C[grey & ~door] = np.array([205, 200, 194, 255], np.uint8)
+
 # the north arcade: the middle tier of five panels between six pillars, the instruments' niche in the middle; a tier
 # lower either side with a niche; a tier lower again with a quatrefoil; the frieze of small arches at their foot, a
 # ledge over them
 def tier(left: float, right: float, foot: float, top: float, panels: list[np.ndarray]) -> None:
     n = len(panels)
     step = (right - left) / n
-    pw = step - 0.42
+    ph = foot - 0.45 - top - 0.35
     for i, p in enumerate(panels):
-        img = size(p, pw * T, (foot - 0.45 - top - 0.35) * T)
+        pw = min(step - 0.42, ph * p.shape[1] / p.shape[0] * 1.1)
+        img = size(p, pw * T, ph * T)
         paste(C, img, *at(img, left + (i + 0.5) * step, foot - 0.45))
     fr = size(FRIEZE, FRIEZE.shape[1] * 0.45 * T / FRIEZE.shape[0], 0.45 * T)
     x = left
@@ -196,49 +198,65 @@ for s in (-1, 1):
     lo, hi = sorted((m(6.2), m(7.7)))
     tier(lo, hi, 4.6, 2.5, [PANEL_Q])
     lo, hi = sorted((m(7.7), m(9.9)))
-    tier(lo, hi, 4.15, 1.45, [PANEL_N])
+    tier(lo, hi, 4.15, 1.15, [PANEL_N])
 tier(9.9, 20.1, 4.1, 0.4, [PANEL_Q, PANEL_Q, PANEL_N, PANEL_Q, PANEL_Q])
-# the niches of the west and east walls
-for cx in (3.15, 26.85):
-    img = size(PANEL_N, 1.15 * T, 1.15 * T * PANEL_N.shape[0] / PANEL_N.shape[1])
-    paste(C, img, *at(img, cx, 12.75))
+# the west and east walls: a pillar along each, and the instruments' niches in them, as large as the mock-up's
+for cx, px_ in ((3.15, 2.78), (26.85, 27.22)):
+    pil = column(size(PILLAR, 0.45 * T, 0.45 * T * PILLAR.shape[0] / PILLAR.shape[1]), round(5.4 * P), cap=round(0.22 * 0.45 * P * PILLAR.shape[0] / PILLAR.shape[1]), base=round(0.2 * 0.45 * P * PILLAR.shape[0] / PILLAR.shape[1]))
+    paste(C, pil, *at(pil, px_, 14.7))
+    img = size(PANEL_N, 1.45 * T, 1.45 * T * PANEL_N.shape[0] / PANEL_N.shape[1])
+    paste(C, img, *at(img, cx, 13.3))
 
 # the channels, from their lands into the bier's sides: the red and the dust along the floor's upper row (6), turning
 # down into the bier; the white and the black along its lower row (8), turning up into it; the thorns straight down
 # through it from the north
-def run(colour: str, x0: float, x1: float, yc: float, turn: str) -> None:
-    """A channel straight from x0 toward x1 (cells) along yc, turning at x1 `up` or `down` into the bier."""
+def path(colour: str, pts: list[tuple[float, float]]) -> None:
+    """A channel along the line through `pts` (cells, each turn a right angle): its straight lengths the user's, its
+    turns the bend of the user's turning piece, turned as each needs."""
     across = channel(colour, 'across')
     a = size(across, across.shape[1] * CW * T / across.shape[0], CW * T)
+    down = channel(colour, 'down')
+    d = size(down, CW * T, down.shape[0] * CW * T / down.shape[1])
     t = channel(colour, 'turn')
-    tw = CW * T * t.shape[1] / (t.shape[0] * 0.49)
-    turned = size(t, tw, CW * T / 0.49)
-    # (the sheet's turn comes from the west and goes up; flipped as each needs)
-    east = x1 > x0
-    if not east:
-        turned = turned[:, ::-1]
-    if turn == 'down':
-        turned = turned[::-1]
-    turned = np.ascontiguousarray(turned)
-    lo, hi = sorted((x0, x1))
-    straight_to = (x1 - turned.shape[1] / P) if east else (x1 + turned.shape[1] / P)
-    s0, s1 = sorted((x0, straight_to))
-    x = s0
-    while x < s1:
-        w = min(a.shape[1], round((s1 - x) * P) + 1)
-        paste(C, a[:, :w].copy(), round(x * P), round((yc - CW / 2) * P))
-        x += a.shape[1] / P - 0.02
-    tx = round(straight_to * P) if east else round(straight_to * P) - turned.shape[1]
-    ty = round((yc - CW / 2) * P) if turn == 'down' else round((yc + CW / 2) * P) - turned.shape[0]
-    paste(C, turned, tx, ty)
+    s_ = CW / 0.49
+    bend = size(t, t.shape[1] / t.shape[0] * s_ * T, s_ * T)
+    bh = round(CW * P)
+    elbow = bend[-bh:, -bh:]            # (it joins the west and the north)
+    half = CW / 2
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if y0 == y1:
+            lo, hi = sorted((x0, x1))
+            x = lo
+            while x < hi:
+                w = min(a.shape[1], round((hi - x) * P) + 1)
+                paste(C, a[:, :w].copy(), round(x * P), round((y0 - half) * P))
+                x += a.shape[1] / P - 0.02
+        else:
+            lo, hi = sorted((y0, y1))
+            y = lo
+            while y < hi:
+                h = min(d.shape[0], round((hi - y) * P) + 1)
+                paste(C, d[:h].copy(), round((x0 - half) * P), round(y * P))
+                y += d.shape[0] / P - 0.02
+    for k in range(1, len(pts) - 1):
+        (xa, ya), (x, y), (xb, yb) = pts[k - 1], pts[k], pts[k + 1]
+        dirs = {('w' if xa < x or xb < x else 'e') if (xa != x or xb != x) else None, ('n' if ya < y or yb < y else 's') if (ya != y or yb != y) else None}
+        e = elbow
+        if 'e' in dirs:
+            e = e[:, ::-1]
+        if 's' in dirs:
+            e = e[::-1]
+        paste(C, np.ascontiguousarray(e), round((x - half) * P), round((y - half) * P))
 
 
-run('red', 5.15, 12.85, 6.35, 'down')
-run('white', 3.95, 12.85, 8.25, 'up')
-run('dust', 24.85, 17.15, 6.35, 'down')
-run('black', 26.05, 17.15, 8.25, 'up')
+# the five run into the bier's sides, each stepping toward it as it comes: the red and the dust down, the white and the
+# black up; each runs on under the bier, so they meet there
+path('red', [(5.15, 6.28), (12.2, 6.28), (12.2, 6.78), (14.0, 6.78)])
+path('white', [(3.95, 8.25), (12.2, 8.25), (12.2, 7.38), (14.0, 7.38)])
+path('dust', [(24.85, 6.28), (17.8, 6.28), (17.8, 6.78), (16.0, 6.78)])
+path('black', [(26.05, 8.25), (17.8, 8.25), (17.8, 7.38), (16.0, 7.38)])
 th = size(THORNS, CW * T, CW * T * THORNS.shape[0] / THORNS.shape[1])
-for y0, y1 in ((4.0, 5.9), (8.4, 10.0)):
+for y0, y1 in ((4.0, 6.6), (7.6, 10.0)):
     piece = th[:round((y1 - y0) * P)]
     paste(C, np.ascontiguousarray(piece), round((MID - CW / 2) * P), round(y0 * P))
 
@@ -249,21 +267,59 @@ for x0, x1 in ((4.0, 13.0), (17.0, 26.0)):
 
 # the medallion of the Five in the middle of the floor; the spandrels in its corners; the diamonds on the walls and at
 # the floor's foot
-paste(C, MEDAL, *at(MEDAL, MID, 18.05 + MEDAL.shape[0] / P / 2))
+paste(C, MEDAL, *at(MEDAL, MID, 18.15 + MEDAL.shape[0] / P / 2))
 for img, x, y in ((SPANDREL, 5.0, 9.15), (SPANDREL[:, ::-1], 25.0 - SPANDREL.shape[1] / P, 9.15),
                   (SPANDREL[::-1], 6.3, 22.9 - SPANDREL.shape[0] / P), (SPANDREL[::-1, ::-1], 23.7 - SPANDREL.shape[1] / P, 22.9 - SPANDREL.shape[0] / P)):
     paste(C, np.ascontiguousarray(img), round(x * P), round(y * P))
 for cx, cy in ((3.25, 15.3), (26.75, 15.3), (MID, 25.85)):
     paste(C, DIAMOND, round(cx * P - DIAMOND.shape[1] / 2), round(cy * P - DIAMOND.shape[0] / 2))
 
+# the wall over the floor's foot either side of the door, its frieze of small arches; the door's way between two pillars
+for x0, x1 in ((10.0, 13.0), (17.0, 20.0)):
+    fr = size(FRIEZE, (x1 - x0) * T, 0.5 * T)
+    paste(C, fr, round(x0 * P), round(26.0 * P))
+for cx in (13.25, 16.75):
+    pil = column(size(PILLAR, 0.5 * T, 0.5 * T * PILLAR.shape[0] / PILLAR.shape[1]), round(4.2 * P), cap=round(0.22 * 0.5 * P * PILLAR.shape[0] / PILLAR.shape[1]), base=round(0.2 * 0.5 * P * PILLAR.shape[0] / PILLAR.shape[1]))
+    paste(C, pil, *at(pil, cx, 30.0))
+
 Image.fromarray(C).save(LSW / CRYPT_OUT, optimize=True)
 print('→', LSW / CRYPT_OUT)
 
+# ------------------------------------------------------------------------------------------------ the floor
+# (Tiles/HolyMarble.png, `holy_marble`): white marble a tile a cell, faintly veined, a dark joint along its top and west
+# with a light line inside it, as the mock-up's
+WHITE = [rgb(c) for c in ('#eeecea', '#efedeb', '#f0eeec', '#edebe9', '#f1efed')]
+JOINT = rgb('#8f8f96')
+VEIN = rgb('#dad8d8')
+
+
+def white_tile(seed: int) -> np.ndarray:
+    t = stone_tile([(0, 0, 16, 16)], WHITE, JOINT, 500 + seed, lit=0, mottle=1.2).astype(float)
+    t[1, 1:, :3] = t[1, 1:, :3] * 0.4 + 255 * 0.6
+    t[1:, 1, :3] = t[1:, 1, :3] * 0.4 + 255 * 0.6
+    t[0, 0, :3] = JOINT * 0.8
+    x = 2 + hsh(seed, 1, 60) * 12
+    slope = (hsh(seed, 2, 61) - 0.5) * 1.4
+    for y in range(2, T):
+        x += slope + (hsh(seed, y, 62) - 0.5) * 0.9
+        xi = int(round(x))
+        if 2 <= xi < T:
+            t[y, xi, :3] = t[y, xi, :3] * 0.55 + VEIN * 0.45
+    return t.clip(0, 255).astype(np.uint8)
+
+
+Image.fromarray(ground_block([white_tile(i) for i in range(5)])).save(LSW / FLOORS_OUT, optimize=True)
+print('→', LSW / FLOORS_OUT)
+
 # ------------------------------------------------------------------------------------------------ the things
 cell = lambda c: round(c * P)
+# the bier with Astra lying on its lid, his feet to the east (the mock-up's)
+bier = np.zeros((BIER.shape[0] + cell(0.6), BIER.shape[1], 4), np.uint8)
+paste(bier, BIER, 0, bier.shape[0] - BIER.shape[0])
+paste(bier, BODY, (BIER.shape[1] - BODY.shape[1]) // 2, bier.shape[0] - BIER.shape[0] + cell(0.4) - BODY.shape[0])
 PIECES = {
-    # the bier (three cells wide, its cell the middle one): its middle the crypt's, its foot half a cell up its row
-    'bier': (BIER, BIER.shape[1] / 2 - cell(0.5), BIER.shape[0] + cell(0.5)),
+    # the bier (three cells wide, its cell the middle one): its middle the crypt's, its foot at its row's foot
+    'bier': (bier, bier.shape[1] / 2 - cell(0.5), bier.shape[0]),
     'nothing': (np.zeros((4, 4, 4), np.uint8), 2, 4),
 }
 width = sum(p.shape[1] + 4 for p, _, _ in PIECES.values())
@@ -283,5 +339,6 @@ INDEX.write_text(json.dumps({
     'pieces': pieces,
     'crypt': {'img': f'lsw/{CRYPT_OUT}', 'w': W, 'd': H, 'doors': [], 'ground': True, 'pixelsPerTile': P,
               'slices': [{'row': H - 1, 'col': 0, 'tw': W, 'th': H, 'x': 0, 'y': 0, 'grid': ['.' * W] * H}]},
+    'floors': {'img': f'lsw/{FLOORS_OUT}', 'holy_marble': [0, 0]},
 }, indent=1) + '\n')
 print('→', INDEX)

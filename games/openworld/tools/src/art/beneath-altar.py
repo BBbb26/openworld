@@ -4,8 +4,7 @@ user's sheet and mock-up (2026-12-04): beneath-altar/sheet.png, beneath-altar/re
 (crypt_cut.py), the candelabra the Most Holy Hall's; the floor the map's own marble, as it was.
 
 - The vault (`beneath_vault`, Buildings/BeneathAltar.png, drawn as ground over the whole map): the north wall an arcade of
-  the user's blind pointed arches between pillars, three narrower behind the altar; the rock of the Heights round the
-  rest, heaped boulders from the user's sheet; the floor's curb of long marble stones along its edge, its corners the
+  the user's blind pointed arches between pillars, three narrower behind the altar; black round the rest; the floor's curb of long marble stones along its edge, its corners the
   user's; a double line cut in the floor inside it, a square at each corner; the round sign of the three arches cut in
   the middle of the floor, faint; the dark red rug under the altar, a gold line round it; the two short pillars of the
   door in the south wall.
@@ -100,7 +99,6 @@ TURNS = {
     'sw': (152, 884, 329, 1174), 's': (535, 882, 716, 1178), 'se': (925, 884, 1102, 1174),
 }
 TURNED = {k: taken(POSES, b, KNEEL_H * (b[2] - b[0]) / (b[3] - b[1])) for k, b in TURNS.items()}
-ROCKS = taken(OWN, (726, 851, 1052, 979), 66)
 SIGN = taken(OWN, (42, 1098, 341, 1403), 112, height=100)
 CORNER = taken(OWN, (801, 1148, 1005, 1323), 14)
 BAR = taken(OWN, (390, 1224, 697, 1276), 24, height=4)
@@ -113,28 +111,10 @@ WALL_TOP, WALL_FOOT = 0.75, 4.0                  # the north wall's face (cells)
 LEFT, RIGHT, BOTTOM = 1.85, 28.15, 28.0          # the floor's edges
 DOOR_L, DOOR_R = 13.6, 16.4                      # the door's gap in the south rock
 
-# the rock: heaped boulders round the floor and over the wall, rows of the user's rocks laid from the back forward, each
-# row shifted and turned by chance, over the dark between them
+# beyond the floor and the wall, black (the user's word, 2026-12-04: no rock round it)
 rim = (xx < LEFT) | (xx > RIGHT) | (yy < WALL_TOP + 0.2) | ((yy > BOTTOM) & ~((xx >= 14) & (xx < 16)))
-V[rim, :3] = rgb('#0e0d10').astype(np.uint8)
+V[rim, :3] = 0
 V[rim, 3] = 255
-rock_layer = np.zeros_like(V)
-rw, rh = ROCKS.shape[1], ROCKS.shape[0]
-for r, top in enumerate(np.arange(-0.9, H, 0.8)):
-    x = -int(hsh(r, 1, 50) * rw)
-    n = 0
-    while x < W * P:
-        piece = ROCKS if hsh(r, n, 51) < 0.5 else ROCKS[:, ::-1]
-        paste(rock_layer, piece, x, round(top * P))
-        x += rw - round(rw * (0.08 + 0.1 * hsh(r, n, 52)))
-        n += 1
-# (the rock darker than the sheet draws it, as the mock-up's, and darker again away from the floor)
-away = np.minimum.reduce([np.clip(LEFT - xx, 0, None), np.clip(xx - RIGHT, 0, None), np.clip(yy - BOTTOM, 0, None)])
-away = np.where(yy < WALL_TOP + 0.2, np.clip(WALL_TOP + 0.2 - yy, 0, None), away)
-shade = (0.62 - 0.12 * np.clip(away, 0, 2))[..., None]
-rocky = rim & (rock_layer[..., 3] > 0)
-V[rocky, :3] = (rock_layer[rocky, :3] * shade[rocky]).clip(0, 255).astype(np.uint8)
-V[rocky, 3] = 255
 
 # the north wall: the user's bay of a blind pointed arch, made to fill between pillars; three narrower behind the altar
 posts = [2.15, 5.2, 8.25, 11.3, 18.7, 21.75, 24.8, 27.85]
