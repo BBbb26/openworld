@@ -334,7 +334,12 @@ export function buildBeneathAltar(): MapBuilder {
     for (let x = 3; x < P.w - 3; x++) {
       const edge = Math.min(x - 3, y - 3, P.w - 4 - x, P.h - 4 - y)
       const d = Math.hypot(x + 0.5 - 15, y + 0.5 - 6)
-      if ((edge <= 1 || (d > 3.2 && d < 6)) && m.free(x, y) && rng.chance(edge === 0 || d < 5 ? 0.9 : 0.55) && !(x >= 12 && x <= 17 && y >= 21)) m.fixture(rng.chance(0.3) ? ROBED_KNEELING : ROBED_SLEEPER, x, y)
+      if ((edge <= 1 || (d > 3.2 && d < 6)) && m.free(x, y) && rng.chance(edge === 0 || d < 5 ? 0.9 : 0.55) && !(x >= 12 && x <= 17 && y >= 21)) {
+        const kneeling = rng.chance(0.3)
+        // (one lying is longer than its cell: none lies against another in its row, so none lies over another)
+        if (!kneeling && m.entities.some((e) => e.type === ROBED_SLEEPER && e.place.on === 'tile' && e.place.x === x - 1 && e.place.y === y)) continue
+        m.fixture(kneeling ? ROBED_KNEELING : ROBED_SLEEPER, x, y)
+      }
     }
   // the Witnesses (the campaign's body: content chapter5.ts)
   const [wx, wy] = CH5_AT.floor.witnesses

@@ -26,6 +26,8 @@ from crypt_cut import ART, K, T, sheet, taken
 from crypt_kit import GAME, LSW, column, hsh, paste, rgb
 
 OWN = sheet(ART / 'beneath-altar/sheet.png')
+POSES = sheet(ART / 'beneath-altar/kneeling.png')
+MAP = GAME / 'public/world/maps/beneathaltar.json'
 INDEX = GAME / 'client/src/beneath-altar.json'
 VAULT_OUT = 'Buildings/BeneathAltar.png'
 PIECES_OUT = 'Fixtures/BeneathAltar.png'
@@ -39,6 +41,23 @@ def holy(piece: str, width: float) -> np.ndarray:
     img = np.array(Image.open(LSW.parent / j['img']).convert('RGBA'))
     p = j['pieces'][piece]
     return taken(img, (p['x'], p['y'], p['x'] + p['w'], p['y'] + p['h']), width)
+
+
+def unglow(path, box: tuple[int, int, int, int]) -> np.ndarray:
+    """A piece drawn on black in a glow (beneath-altar/arcade.png): its stone (what is light) filled whole, and its ink
+    round it, the flat dark line between the stone and the glow, taken with it; the glow and the black cleared."""
+    from scipy import ndimage
+    x0, y0, x1, y1 = box
+    a = np.array(Image.open(path).convert('RGBA'))[y0:y1, x0:x1].copy()
+    lum = a[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+    stone = ndimage.binary_closing(lum > 170, iterations=2)
+    lab, n = ndimage.label(stone)
+    sizes = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    stone = ndimage.binary_fill_holes(lab == np.argmax(sizes) + 1)
+    # (the ink: as wide as the sheet draws it, eleven of its pixels)
+    keep = ndimage.binary_dilation(stone, iterations=11)
+    a[..., 3] = np.where(keep, 255, 0)
+    return a
 
 
 def resize(a: np.ndarray, w: float, h: float) -> np.ndarray:
@@ -55,10 +74,32 @@ ALTAR = taken(OWN, (48, 124, 347, 357), 48)
 RING = taken(OWN, (823, 161, 957, 294), 12)
 KNEEL = taken(OWN, (471, 466, 621, 681), 14)
 LYING = taken(OWN, (70, 535, 329, 641), 20)
-DEAD = taken(OWN, (810, 559, 988, 645), 17)
-PILLAR_SRC = taken(OWN, (509, 758, 588, 1048), 9)
-DOORPOST = taken(OWN, (509, 758, 588, 1048), 7)
-BAY_SRC = OWN[765:1047, 59:313]
+DEAD = taken(OWN, (810, 559, 988, 645), 25)
+# the arcade's bay and pillar (2026-12-04, beneath-altar/arcade.png, drawn on black in a glow)
+ARCADE = ART / 'beneath-altar/arcade.png'
+BAY_SRC = unglow(ARCADE, (190, 120, 920, 920))
+PILLAR_CUT = unglow(ARCADE, (1120, 130, 1360, 920))
+PILLAR_SRC = taken(PILLAR_CUT, (0, 0, PILLAR_CUT.shape[1], PILLAR_CUT.shape[0]), 9)
+DOORPOST = taken(PILLAR_CUT, (0, 0, PILLAR_CUT.shape[1], PILLAR_CUT.shape[0]), 7)
+SLENDER = taken(PILLAR_CUT, (0, 0, PILLAR_CUT.shape[1], PILLAR_CUT.shape[0]), 5.5)
+
+
+def col(piece: np.ndarray, height: int) -> np.ndarray:
+    """The pillar made `height` tall (K pixels): its capital and base as drawn (their share of the sheet's pillar), its
+    shaft between stretched."""
+    h = piece.shape[0]
+    return column(piece, height, cap=round(h * 0.2), base=round(h * 0.22))
+
+
+# the kneeling white-robed turned eight ways (beneath-altar/kneeling.png): facing north-west, north, north-east; west,
+# east; south-west, south, south-east — as tall as the sheet's own kneeling one
+KNEEL_H = KNEEL.shape[0] / K
+TURNS = {
+    'nw': (152, 67, 331, 359), 'n': (536, 66, 716, 359), 'ne': (920, 67, 1100, 359),
+    'w': (152, 471, 329, 760), 'e': (926, 472, 1102, 760),
+    'sw': (152, 884, 329, 1174), 's': (535, 882, 716, 1178), 'se': (925, 884, 1102, 1174),
+}
+TURNED = {k: taken(POSES, b, KNEEL_H * (b[2] - b[0]) / (b[3] - b[1])) for k, b in TURNS.items()}
 ROCKS = taken(OWN, (726, 851, 1052, 979), 66)
 SIGN = taken(OWN, (42, 1098, 341, 1403), 112, height=100)
 CORNER = taken(OWN, (801, 1148, 1005, 1323), 14)
@@ -102,11 +143,11 @@ face_h = (WALL_FOOT - WALL_TOP) * T
 for a, b in bays:
     bay = taken(BAY_SRC, (0, 0, BAY_SRC.shape[1], BAY_SRC.shape[0]), (b - a) * T + 2, height=face_h)
     paste(V, bay, round(a * P), round(WALL_TOP * P))
-pillar = column(PILLAR_SRC, round(face_h * K) + 2 * K, cap=7 * K, base=6 * K)
+pillar = col(PILLAR_SRC, round(face_h * K) + 2 * K)
 for m in posts:
     paste(V, pillar, round(m * P - pillar.shape[1] / 2), round(WALL_FOOT * P) - pillar.shape[0])
 # (slender ones between the three behind the altar, where their frames meet)
-slender = column(taken(OWN, (509, 758, 588, 1048), 5.5), round(face_h * K) + K, cap=6 * K, base=5 * K)
+slender = col(SLENDER, round(face_h * K) + K)
 for m in (11.3 + 7.4 / 3, 11.3 + 2 * 7.4 / 3):
     paste(V, slender, round(m * P - slender.shape[1] / 2), round(WALL_FOOT * P) - slender.shape[0])
 
@@ -180,7 +221,7 @@ paste(V, rug_img, round(RX0 * P), round(RY0 * P))
 
 # the door's two short pillars in the south rock, and the steps down between them
 for m in (13.8, 16.2):
-    post = column(DOORPOST, round(1.25 * P), cap=5 * K, base=4 * K)
+    post = col(DOORPOST, round(1.25 * P))
     paste(V, post, round(m * P - post.shape[1] / 2), round(28.55 * P) - post.shape[0])
 Image.fromarray(V).save(LSW / VAULT_OUT, optimize=True)
 print('→', LSW / VAULT_OUT, V.shape[1], 'x', V.shape[0])
@@ -203,7 +244,8 @@ PIECES = {
     'lying_e': (flip(LYING), LYING.shape[1] / 2, LYING.shape[0] + cell(0.25) - cell(0.5)),
     'kneeling_w': (KNEEL, KNEEL.shape[1] / 2, KNEEL.shape[0] - cell(0.08)),
     'kneeling_e': (flip(KNEEL), KNEEL.shape[1] / 2, KNEEL.shape[0] - cell(0.08)),
-    'dead': (DEAD, DEAD.shape[1] / 2, DEAD.shape[0] + cell(0.25) - cell(0.5)),
+    'dead': (DEAD, DEAD.shape[1] / 2, DEAD.shape[0] + cell(0.2) - cell(0.5)),
+    **{f'kneel_{k}': (img, img.shape[1] / 2, img.shape[0] - cell(0.08)) for k, img in TURNED.items()},
 }
 width = sum(p.shape[1] + 4 for p, _, _ in PIECES.values())
 height = max(p.shape[0] for p, _, _ in PIECES.values())
@@ -216,6 +258,21 @@ for name, (img, ax, ay) in PIECES.items():
 Image.fromarray(sheet_).save(LSW / PIECES_OUT, optimize=True)
 print('→', LSW / PIECES_OUT)
 
+# the kneeling white-robed turned by their ids (the map's file): each toward the middle of the vault, a quarter of them
+# a turn either side of it, and a third left as the sheet's own kneeling one (the type's look)
+ORDER = ['e', 'se', 's', 'sw', 'w', 'nw', 'n', 'ne']     # by the angle on the map, y down
+placed = {}
+for e in json.loads(MAP.read_text())['entities']:
+    if e['type'] != 'fixture/remains/robed/kneeling':
+        continue
+    x, y = e['place']['x'], e['place']['y']
+    if hsh(x, y, 70) < 0.3:
+        continue
+    k = round(np.arctan2(16.0 - (y + 0.5), MID - (x + 0.5)) / (np.pi / 4)) % 8
+    r = hsh(x, y, 71)
+    k = (k + (1 if r < 0.12 else -1 if r < 0.25 else 0)) % 8
+    placed[e['id']] = [x, y, f'kneel_{ORDER[k]}']
+
 INDEX.write_text(json.dumps({
     'img': f'lsw/{PIECES_OUT}',
     'scale': 1 / K,
@@ -224,5 +281,6 @@ INDEX.write_text(json.dumps({
               'slices': [{'row': H - 1, 'col': 0, 'tw': W, 'th': H, 'x': 0, 'y': 0, 'grid': ['.' * W] * H}]},
     # the ring of light over the Lance (cells), where the map's own light answers it
     'ring': [MID, 6.0 - 3.7],
+    'placed': placed,
 }, indent=1) + '\n')
 print('→', INDEX)
