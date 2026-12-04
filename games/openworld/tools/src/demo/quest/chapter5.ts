@@ -308,7 +308,7 @@ export function buildCatacombs(): MapBuilder {
  */
 export function buildBeneathAltar(): MapBuilder {
   const P = HEIGHTS.floor
-  const m = new MapBuilder('beneathaltar', L('Beneath the Altar', '坛下'), 'field', P.w, P.h, 'vault_marble', 'ruins', 'dark', 'altar')
+  const m = new MapBuilder('beneathaltar', L('Beneath the Altar', '坛下'), 'field', P.w, P.h, 'marble', 'ruins', 'dark', 'altar')
   m.gearLevel = 18
   // (the user's sheet and mock-up of 2026-12-04, tools/src/art/beneath-altar.py): the rock of the Heights round it, the
   // north wall an arcade of blind arches standing on its first four rows; one comes in through the south rock
@@ -344,8 +344,8 @@ export function buildBeneathAltar(): MapBuilder {
   // back out to the head of the catacombs' north gallery, below its fog (buildCatacombs)
   const No = HALLS.catacombs.parts.north
   CH5_AT.floor.gate.forEach(([x, y], i) => {
-    m.set(x, y, 'vault_marble')
-    m.set(x, y + 1, 'vault_marble')
+    m.set(x, y, 'marble')
+    m.set(x, y + 1, 'marble')
     m.portal(x, y, 'catacombs', No.x + 11 + i, No.y + 1, L('The Catacombs of the Witnesses', '万证墓窟'))
     m.fixture('fixture/fog', x, y, { name: L("The altar's fog", '坛下的雾门'), props: { boss: 'witnesses' } })
   })

@@ -1,7 +1,7 @@
 """Beneath the Altar (beneathaltar, chapter5.ts buildBeneathAltar), the Witnesses' vault under Whiteveil's church, from the
 user's sheet and mock-up (2026-12-04): beneath-altar/sheet.png, beneath-altar/ref.png. In the crypts' series' manner
-(crypt_kit.py, boneisle-reliquary.py): the floor a tileset of whole cells, the user's pictures taken as painted at four
-pixels to the game's one (crypt_cut.py), the candelabra the Most Holy Hall's.
+(crypt_kit.py, boneisle-reliquary.py): the user's pictures taken as painted at four pixels to the game's one
+(crypt_cut.py), the candelabra the Most Holy Hall's; the floor the map's own marble, as it was.
 
 - The vault (`beneath_vault`, Buildings/BeneathAltar.png, drawn as ground over the whole map): the north wall an arcade of
   the user's blind pointed arches between pillars, three narrower behind the altar; the rock of the Heights round the
@@ -9,7 +9,6 @@ pixels to the game's one (crypt_cut.py), the candelabra the Most Holy Hall's.
   user's; a double line cut in the floor inside it, a square at each corner; the round sign of the three arches cut in
   the middle of the floor, faint; the dark red rug under the altar, a gold line round it; the two short pillars of the
   door in the south wall.
-- The floor (Tiles/VaultMarble.png, `vault_marble`): warm white marble, veined grey and a little gold, the joints faint.
 - The things (Fixtures/BeneathAltar.png): the altar with the Lance standing in it under its ring of light; the white-robed,
   lying and kneeling, each turned either way (the type's own variants: they lie only here); the dead beneath the altar
   where the White-Robed's robes are; the Most Holy Hall's candelabrum.
@@ -24,13 +23,12 @@ import numpy as np
 from PIL import Image
 
 from crypt_cut import ART, K, T, sheet, taken
-from crypt_kit import GAME, LSW, column, ground_block, hsh, paste, rgb, stone_tile
+from crypt_kit import GAME, LSW, column, hsh, paste, rgb
 
 OWN = sheet(ART / 'beneath-altar/sheet.png')
 INDEX = GAME / 'client/src/beneath-altar.json'
 VAULT_OUT = 'Buildings/BeneathAltar.png'
 PIECES_OUT = 'Fixtures/BeneathAltar.png'
-FLOORS_OUT = 'Tiles/VaultMarble.png'
 P = T * K
 W = H = 30                       # the map (cells)
 MID = 15.0                       # its middle: the altar, the door, the sign
@@ -66,33 +64,6 @@ SIGN = taken(OWN, (42, 1098, 341, 1403), 112, height=100)
 CORNER = taken(OWN, (801, 1148, 1005, 1323), 14)
 BAR = taken(OWN, (390, 1224, 697, 1276), 24, height=4)
 CANDELABRUM = holy('candelabrum_w', 14)
-
-# ------------------------------------------------------------------------------------------------ the floor
-MARBLE = [rgb(c) for c in ('#d6cabe', '#d9cdc1', '#dcd0c4', '#dfd3c6', '#d3c7bb')]
-JOINT = rgb('#c8bbaf')
-GREY_VEIN, GOLD_VEIN = rgb('#9f9188'), rgb('#c7a06a')
-
-
-def veined(tile: np.ndarray, seed: int) -> np.ndarray:
-    """A vein crossing the cell, long and unbroken, grey; in one cell in three a thread of gold beside it."""
-    t = tile.astype(float)
-    for k, col, f0 in ((0, GREY_VEIN, 0.38), (1, GOLD_VEIN, 0.3)):
-        if k == 1 and hsh(seed, 9, 40) < 0.66:
-            continue
-        x = 2 + hsh(seed, k, 41) * 12
-        slope = (hsh(seed, k, 42) - 0.5) * 1.6
-        for y in range(1, T):
-            x += slope + (hsh(seed * 5 + k, y, 43) - 0.5) * 0.8
-            xi = int(round(x))
-            if 1 <= xi < T:
-                f = f0 * (0.6 + 0.4 * np.sin(y / 3 + seed))
-                t[y, xi, :3] = t[y, xi, :3] * (1 - f) + col * f
-    return t.clip(0, 255).astype(np.uint8)
-
-
-floor = [veined(stone_tile([(0, 0, 16, 16)], MARBLE, JOINT, 300 + i, lit=2, mottle=2.5), 310 + i) for i in range(5)]
-Image.fromarray(ground_block(floor)).save(LSW / FLOORS_OUT, optimize=True)
-print('→', LSW / FLOORS_OUT)
 
 # ------------------------------------------------------------------------------------------------ the vault
 V = np.zeros((H * P, W * P, 4), np.uint8)
@@ -251,7 +222,6 @@ INDEX.write_text(json.dumps({
     'pieces': pieces,
     'vault': {'img': f'lsw/{VAULT_OUT}', 'w': W, 'd': H, 'doors': [], 'ground': True, 'pixelsPerTile': P,
               'slices': [{'row': H - 1, 'col': 0, 'tw': W, 'th': H, 'x': 0, 'y': 0, 'grid': ['.' * W] * H}]},
-    'floors': {'img': f'lsw/{FLOORS_OUT}', 'vault_marble': [0, 0]},
     # the ring of light over the Lance (cells), where the map's own light answers it
     'ring': [MID, 6.0 - 3.7],
 }, indent=1) + '\n')

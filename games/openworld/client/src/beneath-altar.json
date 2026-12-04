@@ -109,13 +109,6 @@
    }
   ]
  },
- "floors": {
-  "img": "lsw/Tiles/VaultMarble.png",
-  "vault_marble": [
-   0,
-   0
-  ]
- },
  "ring": [
   15.0,
   2.3
