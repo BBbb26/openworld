@@ -138,15 +138,16 @@ class Crypt:
         C[on(18, 20), :3] = [80, 78, 67]
         C[on(20, 21), :3] = [118, 114, 98]
 
-    def walls(self, floor_px: np.ndarray, fh: int = 2) -> np.ndarray:
-        """The walls round `floor_px`: wall up to `fh` cells above the floor (the north walls, seen from the south) a face
+    def walls(self, floor_px: np.ndarray, fh: float = 2) -> np.ndarray:
+        """The walls round `floor_px`: wall up to `fh` cells above the floor (a whole or a half: the capstones' rows) (the north walls, seen from the south) a face
         of the user's coursed stone on his plinth, deeper toward its top — save where the floor lies just north of it
         too, there its top; every half-cell of wall next to the floor or a face (round the corners too) a capstone,
         the user's blocks in turn; an ink line where a face meets the black or a capstone. Returns the faces."""
         C, xx = self.C, self.xx
         wall_px = ~floor_px
+        fp = round(fh * P)
         face = np.zeros_like(floor_px)
-        for k in range(1, fh * P + 1):
+        for k in range(1, fp + 1):
             face[:-k] |= floor_px[k:]
         top = np.zeros_like(floor_px)
         for k in range(1, U + 1):
@@ -162,10 +163,10 @@ class Crypt:
         foot &= face
         fc = bt[..., :3].astype(float)
         depth = np.zeros(face.shape)
-        for k in range(1, fh * P + 1):
+        for k in range(1, fp + 1):
             m_ = np.zeros_like(face); m_[:-k] = floor_px[k:]
             depth[m_ & (depth == 0)] = k
-        fc *= (1.0 - 0.16 * (depth / (fh * P)))[..., None]
+        fc *= (1.0 - 0.16 * (depth / fp))[..., None]
         C[face, :3] = fc[face].clip(0, 255).astype(np.uint8)
         C[face, 3] = 255
         for k in range(1, PL.shape[0] + 1):

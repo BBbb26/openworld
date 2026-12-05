@@ -72,7 +72,7 @@ floor = flag | cobble
 cr = Crypt(W, H)
 flag_px, floor_px = cr.up(flag), cr.up(floor)
 cr.flagstones(flag_px, floor_px)
-cr.walls(floor_px)
+cr.walls(floor_px, fh=1.5)          # (lower than the sanctum's: the niches fill the face, as the mock-up's)
 cobble_px = cr.up(cobble)
 cr.C[cobble_px] = 0                            # (its own cobbles)
 ux, uy = next((x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '<')
@@ -84,9 +84,9 @@ for cx, foot in ((6.5, 6.8), (24.0, 3.86), (25.95, 3.86), (25.3, 16.86), (27.6, 
     cr.paste(skulls, *at(skulls, cx, foot))
 
 # every niche and alcove: what lies in it, standing on its cell
-bones = size(BONES_NICHE, 1.0 * P)
-named = size(NAME_NICHE, 1.0 * P)
-empty = size(NICHE, 1.0 * P)
+bones = size(BONES_NICHE, 1.1 * P)
+named = size(NAME_NICHE, 1.1 * P)
+empty = size(NICHE, 1.08 * P)
 for cells, img in ((BONES, bones), (NAMED, named), (EMPTY, empty)):
     for x, y in cells:
         cr.paste(img, *at(img, x + 0.5, y + 1 - 0.04))
