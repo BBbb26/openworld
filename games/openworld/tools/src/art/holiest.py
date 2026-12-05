@@ -172,9 +172,15 @@ C[grey & ~door] = np.array([205, 200, 194, 255], np.uint8)
 # the north arcade: the middle tier of five panels between six pillars, the instruments' niche in the middle; a tier
 # lower either side with a niche; a tier lower again with a quatrefoil; the frieze of small arches at their foot, a
 # ledge over them
-def tier(left: float, right: float, foot: float, top: float, panels: list[np.ndarray]) -> None:
+def tier(left: float, right: float, foot: float, top: float, panels: list[np.ndarray], back: tuple[float, float] | None = None) -> None:
     n = len(panels)
     step = (right - left) / n
+    # (first its wall, the walls' own coursed stone from a little beyond its pillars to its foot, so nothing shows
+    # between its panels and pillars, nor between it and the tier or the wall beside it)
+    b0, b1 = back or (left - 0.25, right + 0.25)
+    ys, xs = slice(round((top + 0.1) * P), round(foot * P)), slice(round(b0 * P), round(b1 * P))
+    C[ys, xs, :3] = stone[ys, xs].clip(0, 255).astype(np.uint8)
+    C[ys, xs, 3] = 255
     ph = foot - 0.45 - top - 0.35
     for i, p in enumerate(panels):
         pw = min(step - 0.42, ph * p.shape[1] / p.shape[0] * 1.1)
@@ -196,7 +202,7 @@ def tier(left: float, right: float, foot: float, top: float, panels: list[np.nda
 for s in (-1, 1):
     m = (lambda c: c) if s < 0 else (lambda c: 2 * MID - c)
     lo, hi = sorted((m(6.2), m(7.7)))
-    tier(lo, hi, 4.6, 2.5, [PANEL_Q])
+    tier(lo, hi, 4.6, 2.5, [PANEL_Q], back=tuple(sorted((m(5.9), m(7.95)))))
     lo, hi = sorted((m(7.7), m(9.9)))
     tier(lo, hi, 4.15, 1.15, [PANEL_N])
 tier(9.9, 20.1, 4.1, 0.4, [PANEL_Q, PANEL_Q, PANEL_N, PANEL_Q, PANEL_Q])
@@ -256,9 +262,12 @@ path('white', [(3.95, 8.25), (12.2, 8.25), (12.2, 7.38), (14.0, 7.38)])
 path('dust', [(24.85, 6.28), (17.8, 6.28), (17.8, 6.78), (16.0, 6.78)])
 path('black', [(26.05, 8.25), (17.8, 8.25), (17.8, 7.38), (16.0, 7.38)])
 th = size(THORNS, CW * T, CW * T * THORNS.shape[0] / THORNS.shape[1])
-for y0, y1 in ((4.0, 6.6), (7.6, 10.0)):
-    piece = th[:round((y1 - y0) * P)]
-    paste(C, np.ascontiguousarray(piece), round((MID - CW / 2) * P), round(y0 * P))
+# (one run from the arcade's foot under the bier and on a cell past its foot, to row 11; the piece laid end to end)
+y = 4.0
+while y < 11.0:
+    h = min(th.shape[0], round((11.0 - y) * P))
+    paste(C, np.ascontiguousarray(th[:h]), round((MID - CW / 2) * P), round(y * P))
+    y += th.shape[0] / P - 0.02
 
 # the step down from the bier's floor, either side of the bier, its gold line down to the floor below
 for x0, x1 in ((4.0, 13.0), (17.0, 26.0)):
