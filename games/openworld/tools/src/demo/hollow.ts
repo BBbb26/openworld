@@ -223,6 +223,8 @@ export function buildOssuary(): MapBuilder {
   put('fixture/remains/bones', 22, 11)
   put('fixture/light/candles', 20, 15, { statuses: { lit: -1 } })
   m.lights.push({ x: 20, y: 15 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
+  // (and the candle in the deep niche in the middle of the hall's north wall, drawn by the crypt's picture)
+  m.lights.push({ x: 15, y: 6.8, w: 1.6, h: 1.5, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
   // the charnel room: bones heaped along its walls, in its alcoves
   for (const [x, y] of [[1, 12], [1, 14], [1, 16], [3, 18], [5, 18], [2, 11], [6, 12], [6, 15], [2, 17], [5, 11]] as const) put('fixture/remains/bones', x, y)
   // the gallery to the stair down: two of the Order in stone, keeping it

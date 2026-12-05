@@ -280,12 +280,11 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   looks['fixture:candles'].sanctum = candles('candles_rich')
   looks['fixture:brazier'].sanctum = { ...looks['fixture:brazier'].plain, scale: LIGHTS_JSON.scale * 1.3 }
   // the Ossuary of the Thorn (tools/src/art/ossuary.py): the roll, the open book on the user's altar slab; the bones in
-  // the niches and the stones with the dead's names drawn by the crypt's picture, their own looks nothing; the candles
-  // and the braziers as the sanctum's
+  // the niches drawn by the crypt's picture, their own look nothing (the gravestones their crosses, as the mock-up's);
+  // the candles and the braziers as the sanctum's
   const ossuary = (piece: string) => ({ sprite: packPiece(OSSUARY_JSON, piece), scale: OSSUARY_JSON.scale })
   looks['fixture:altar'].ossuary = ossuary('altar')
   looks['fixture:bones'].ossuary = ossuary('nothing')
-  ;(looks['fixture:gravestone'] ??= {}).ossuary = ossuary('nothing')
   looks['fixture:candles'].ossuary = looks['fixture:candles'].sanctum
   looks['fixture:brazier'].ossuary = looks['fixture:brazier'].sanctum
   return {
