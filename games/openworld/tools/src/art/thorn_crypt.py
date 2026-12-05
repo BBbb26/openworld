@@ -56,6 +56,30 @@ SK = P / BRICK.shape[0]           # the run as large as its coursed stone is a c
 PL = size(PLINTH, PLINTH.shape[1] * SK, PLINTH.shape[0] * SK)
 
 
+# a pilaster for a wall between its niches (the user's, 2026-12-05, ossuary/pilaster.png: a capstone over a shaft of
+# coursed stone on a block), made of the sanctum's own: its capstone, the shaft of its wall run's pilaster, a capstone
+# for its foot
+SHAFT = SAN[408:512, 632:681]
+
+
+def pilaster(h: float, w: float = 0.6) -> np.ndarray:
+    """A pilaster `h` cells high and `w` wide: its capstone, its shaft laid course on course, its foot."""
+    W, sw, H = round(w * P), round(0.5 * P), round(h * P)
+    cap = size(CAPS[0], W, round(0.48 * P))
+    base = size(CAPS[2], W, round(0.32 * P))
+    shaft = size(SHAFT, sw, sw * SHAFT.shape[0] / SHAFT.shape[1])
+    shaft[..., :3] = np.minimum(shaft[..., :3].astype(int) * 112 // 100, 255).astype(np.uint8)
+    from crypt_kit import paste
+    out = np.zeros((H, W, 4), np.uint8)
+    y = cap.shape[0] - 2
+    while y < H - base.shape[0]:
+        paste(out, np.ascontiguousarray(shaft[:min(shaft.shape[0], H - base.shape[0] - y + 2)]), (W - sw) // 2, y)
+        y += shaft.shape[0] - 1
+    paste(out, base, 0, H - base.shape[0])
+    paste(out, cap, 0, 0)
+    return out
+
+
 class Crypt:
     """A crypt's picture, W by H cells, black to begin with."""
 
@@ -183,6 +207,18 @@ class Crypt:
         edge = face & ndimage.binary_dilation(~face & ~floor_px, iterations=2)
         C[edge, :3] = [34, 33, 30]
         return face
+
+    def front(self, x0: float, x1: float, top: float, foot: float) -> None:
+        """A low wall's front between x0 and x1 (cells), from `top` to its `foot`: the coursed stone on its plinth."""
+        ys, xs = slice(round(top * P), round(foot * P)), slice(round(x0 * P), round(x1 * P))
+        bt = self.tiled(size(BRICK, BRICK.shape[1] * SK, P))
+        self.C[ys, xs, :3] = (bt[ys, xs, :3].astype(float) * 0.9).astype(np.uint8)
+        self.C[ys, xs, 3] = 255
+        y0 = round(foot * P) - PL.shape[0]
+        for k in range(PL.shape[0]):
+            row = PL[k][np.arange(xs.start, xs.stop) % PL.shape[1]]
+            self.C[y0 + k, xs] = row
+            self.C[y0 + k, xs, 3] = 255
 
     def paste(self, img: np.ndarray, x: int, y: int) -> None:
         """A picture laid over the crypt's at (x, y), where it is seen."""

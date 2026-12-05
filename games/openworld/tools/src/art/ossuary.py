@@ -7,8 +7,9 @@ flagstones, its walls, its columns and knights, its ring of thorns, its arch).
   (public/world/maps/ossuary.json): black beyond the walls; the hall, the passages and the gallery great flagstones, the
   charnel room, the fallen passage and Oskar's cell their own cobbles (left clear); the walls the sanctum's, a cell and a
   half high; the niches as the mock-up sets them — a row of nine along the hall's north wall (bones, names, a deep one
-  with a candle), one in every cell of its south wall, one in every alcove of the charnel room —, a long niche of
-  skulls on the walls of the passage, the gallery and Oskar's cell; skulls fallen out; the ring of thorns round the
+  with a candle), along its south wall between pilasters (the user's) either side of the way south, one in every
+  alcove of the charnel room —, a long niche of skulls between pilasters on the walls of the passage, the gallery,
+  Oskar's cell and the charnel room; skulls fallen out; the ring of thorns round the
   roll; the lit arch of the stair down.
 - The things (Fixtures/Ossuary.png, the theme `ossuary`): the roll of the Order, the open book on the altar slab; the
   hall's columns and the gallery's knights (`ossuary_pillar`, `ossuary_knight`, drawn in the depth of their row, so one
@@ -27,7 +28,7 @@ from PIL import Image
 
 from crypt_cut import ART, K, sheet
 from crypt_kit import GAME, LSW
-from thorn_crypt import KNIGHT, NICHE, P, PILLAR, RING, Crypt, at, pack, raw, size
+from thorn_crypt import KNIGHT, NICHE, P, PILLAR, RING, Crypt, at, pack, pilaster, raw, size
 
 OWN = sheet(ART / 'ossuary/sheet.png')
 MAP = GAME / 'public/world/maps/ossuary.json'
@@ -50,7 +51,8 @@ SKULL = raw(OWN, (1099, 653, 1465, 898))
 PILLARS = [(11, 9), (19, 9), (11, 14), (19, 14)]
 KNIGHTS = [(23, 7), (28, 7)]
 GRAVES = [(9, 7), (21, 7), (10, 16), (20, 16)]  # Odo, Maren, Tomas, Fennick: their gravestones, the crosses (their own looks)
-BONES = [(x, 7) for x in range(11, 20, 2)] + [(12, 16), (14, 16), (16, 16), (18, 16)] + \
+# ((12, 16) is no niche: the way south to the fallen passage)
+BONES = [(x, 7) for x in range(11, 20, 2)] + [(14, 16), (16, 16), (18, 16)] + \
         [(1, 12), (1, 14), (1, 16), (3, 18), (5, 18), (2, 11), (5, 11), (2, 17), (6, 12), (6, 15)]
 
 # ------------------------------------------------------------------------------------------------ the map's cells
@@ -99,25 +101,39 @@ for i, kind in enumerate(['bones', 'name', 'bones', 'name', 'candle', 'bones', '
         put(candle, cx, 7.86)
     else:
         put(tall if kind == 'bones' else tall_named, cx, 8.0)
-# its south wall: a niche in every cell between the crosses, bones, names and two skulls fallen out
-for x, kind in zip(range(11, 20), ['bones', 'name', 'bones', 'skull', 'bones', 'skull', 'bones', 'name', 'bones']):
-    put({'bones': bones, 'name': named, 'skull': skull}[kind], x + 0.5, 16.95 if kind != 'skull' else 16.88)
+# its south wall: a low wall between the crosses, the way south open in it; a pilaster in every other cell (either
+# side of the way too) and a niche between each two — bones, a name, bones
+for x0, x1 in ((10.0, 12.0), (13.0, 21.0)):
+    cr.front(x0, x1, 16.0, 16.95)
+post = pilaster(1.2)
+for x in (11, 13, 15, 17, 19):
+    put(post, x + 0.5, 16.97)
+for x, img in ((14, bones), (16, named), (18, bones)):
+    put(img, x + 0.5, 16.95)
 # the charnel room: a niche of bones in every alcove and along its walls; over its north wall two long niches, a skull
 # and bones fallen out under each
 small = size(BONES_NICHE, 0.98 * P)
 for x, y in [(1, 12), (1, 14), (1, 16), (2, 17), (3, 18), (5, 18), (6, 12), (6, 15)]:
     put(small, x + 0.5, y + 0.92)
-low = size(SKULLS_NICHE, 1.15 * P)
-for x, y in [(2, 11), (5, 11)]:
+for x, y, w in [(2, 11, 1.0), (5, 11, 1.15)]:
+    low = size(SKULLS_NICHE, w * P)
     put(low, x + 0.5, y - 0.05)
     put(skull, x + 0.5, y + 0.8)
+# (a pilaster either side of the long one over the east of its north wall, as high as that wall)
+for cx in (4.4, 6.6):
+    put(pilaster(1.02), cx, 11.02)
 # a skull and bones on the hall's east step
 put(skull, 22.5, 11.92)
 # the long niches of skulls on the north walls of the passage from the stair, the gallery and Oskar's cell, on the
 # floor's edge
+# floor's edge, a pilaster either side of each, its capstone at the wall's top
 skulls = size(SKULLS_NICHE, 1.35 * P)
-for cx, foot in ((6.4, 6.98), (24.3, 3.98), (26.3, 3.98), (25.3, 16.98), (27.5, 16.98), (29.7, 16.98)):
+for cx, foot in ((6.4, 6.98), (24.1, 3.98), (26.0, 3.98), (25.3, 16.98), (27.5, 16.98), (29.7, 16.98)):
     put(skulls, cx, foot)
+post = pilaster(2.0)
+for cx, foot in ((5.35, 7.02), (7.45, 7.02), (23.1, 4.02), (25.05, 4.02), (26.95, 4.02),
+                 (24.25, 17.02), (26.4, 17.02), (28.6, 17.02), (30.8, 17.02)):
+    put(post, cx, foot)
 
 # the ring of thorns round the roll
 ring = size(RING, 4.4 * P)
