@@ -1,0 +1,208 @@
+{
+ "01": {
+  "name": "单支蜡烛·素",
+  "pack": "client/src/lights.json",
+  "img": "lsw/Fixtures/Lights.png",
+  "pieces": [
+   "candles_plain",
+   "candles_plain_lit"
+  ],
+  "height_px": 10.8,
+  "height_cells": 0.67,
+  "used": "普通房间的蜡烛（默认）"
+ },
+ "02": {
+  "name": "单支蜡烛·华丽",
+  "pack": "client/src/lights.json",
+  "img": "lsw/Fixtures/Lights.png",
+  "pieces": [
+   "candles_rich",
+   "candles_rich_lit"
+  ],
+  "height_px": 15.0,
+  "height_cells": 0.94,
+  "used": "富人房间、至圣所"
+ },
+ "03": {
+  "name": "小烛台",
+  "pack": "client/src/lights.json",
+  "img": "lsw/Fixtures/Lights.png",
+  "pieces": [
+   "candelabrum",
+   "candelabrum_lit"
+  ],
+  "height_px": 18.0,
+  "height_cells": 1.12,
+  "used": "富人房间、至圣所（与上一款成套）"
+ },
+ "04": {
+  "name": "木座三烛",
+  "pack": "client/src/firstlight-chapel.json",
+  "img": "lsw/Fixtures/FirstlightChapel.png",
+  "pieces": [
+   "candles_cold",
+   "candles"
+  ],
+  "height_px": 17.2,
+  "height_cells": 1.08,
+  "used": "初原村礼拜堂、修道院地下墓室、院长墓穴"
+ },
+ "05": {
+  "name": "初曙蜡烛 A",
+  "pack": "client/src/first-dawn-chapel.json",
+  "img": "lsw/Fixtures/FirstDawnChapel.png",
+  "pieces": [
+   "candle_a"
+  ],
+  "height_px": 28.8,
+  "height_cells": 1.8,
+  "used": "初曙礼拜堂"
+ },
+ "06": {
+  "name": "初曙蜡烛 B",
+  "pack": "client/src/first-dawn-chapel.json",
+  "img": "lsw/Fixtures/FirstDawnChapel.png",
+  "pieces": [
+   "candle_b"
+  ],
+  "height_px": 28.0,
+  "height_cells": 1.75,
+  "used": "初曙礼拜堂"
+ },
+ "07": {
+  "name": "歇息礼拜堂烛台",
+  "pack": "client/src/rest-chapel.json",
+  "img": "lsw/Fixtures/RestChapel.png",
+  "pieces": [
+   "candelabrum"
+  ],
+  "height_px": 27.8,
+  "height_cells": 1.73,
+  "used": "歇息礼拜堂"
+ },
+ "08": {
+  "name": "鞭笞院烛台",
+  "pack": "client/src/scourge-chapel.json",
+  "img": "lsw/Fixtures/ScourgeChapel.png",
+  "pieces": [
+   "candle"
+  ],
+  "height_px": 44.5,
+  "height_cells": 2.78,
+  "used": "鞭笞院礼拜堂"
+ },
+ "09": {
+  "name": "地下室烛台",
+  "pack": "client/src/scourge-undercroft.json",
+  "img": "lsw/Fixtures/ScourgeUndercroft.png",
+  "pieces": [
+   "candelabrum"
+  ],
+  "height_px": 25.8,
+  "height_cells": 1.61,
+  "used": "鞭笞院地下室"
+ },
+ "10": {
+  "name": "公秤镇烛台",
+  "pack": "client/src/fairweight-chapel.json",
+  "img": "lsw/Fixtures/FairweightChapel.png",
+  "pieces": [
+   "candelabrum"
+  ],
+  "height_px": 25.8,
+  "height_cells": 1.61,
+  "used": "公秤镇礼拜堂"
+ },
+ "11": {
+  "name": "钉门村烛台",
+  "pack": "client/src/nailgate-chapel.json",
+  "img": "lsw/Fixtures/NailgateChapel.png",
+  "pieces": [
+   "candelabrum"
+  ],
+  "height_px": 27.8,
+  "height_cells": 1.73,
+  "used": "钉门村礼拜堂"
+ },
+ "12": {
+  "name": "白纱教堂烛台",
+  "pack": "client/src/whiteveil-church.json",
+  "img": "lsw/Fixtures/WhiteveilChurch.png",
+  "pieces": [
+   "candelabrum_w",
+   "candelabrum_e"
+  ],
+  "height_px": 37.8,
+  "height_cells": 2.36,
+  "used": "白纱修道院教堂（左右两向）"
+ },
+ "13": {
+  "name": "白纱小礼拜堂蜡烛",
+  "pack": "client/src/whiteveil-church.json",
+  "img": "lsw/Fixtures/WhiteveilChurch.png",
+  "pieces": [
+   "candles"
+  ],
+  "height_px": 23.8,
+  "height_cells": 1.48,
+  "used": "白纱修道院教堂小礼拜堂"
+ },
+ "14": {
+  "name": "至圣大殿三头高烛台",
+  "pack": "client/src/holyhall-nave.json",
+  "img": "lsw/Fixtures/HolyNave.png",
+  "pieces": [
+   "candelabrum_w",
+   "candelabrum_e"
+  ],
+  "height_px": 45.5,
+  "height_cells": 2.84,
+  "used": "至圣大殿祭坛（左右两向）；圣髑室、坛下用的是它的缩小版"
+ },
+ "15": {
+  "name": "至圣大殿侧廊烛台",
+  "pack": "client/src/holyhall-nave.json",
+  "img": "lsw/Fixtures/HolyNave.png",
+  "pieces": [
+   "candelabrum_aisle_w",
+   "candelabrum_aisle_e"
+  ],
+  "height_px": 49.0,
+  "height_cells": 3.06,
+  "used": "至圣大殿侧廊（左右两向）"
+ },
+ "16": {
+  "name": "至圣大殿正面高烛台",
+  "pack": "client/src/holyhall-nave.json",
+  "img": "lsw/Fixtures/HolyNave.png",
+  "pieces": [
+   "candelabrum_tall"
+  ],
+  "height_px": 49.0,
+  "height_cells": 3.06,
+  "used": "日泉修道院"
+ },
+ "17": {
+  "name": "金盘三烛",
+  "pack": "client/src/holyhall-nave.json",
+  "img": "lsw/Fixtures/HolyNave.png",
+  "pieces": [
+   "candles_w",
+   "candles_e"
+  ],
+  "height_px": 20.0,
+  "height_cells": 1.25,
+  "used": "至圣大殿（左右两向）；圣髑室地上的蜡烛是它的缩小版"
+ },
+ "18": {
+  "name": "日泉修道院烛台",
+  "pack": "client/src/sunwell-nave.json",
+  "img": "lsw/Fixtures/SunwellNave.png",
+  "pieces": [
+   "candelabrum"
+  ],
+  "height_px": 63.8,
+  "height_cells": 3.98,
+  "used": "日泉修道院中殿侧廊"
+ }
+}
