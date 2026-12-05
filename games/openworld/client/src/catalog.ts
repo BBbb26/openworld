@@ -31,6 +31,7 @@ import ABBEY_TOMB_JSON from './abbey-tomb.json'
 import RELIQUARY_JSON from './boneisle-reliquary.json'
 import BENEATH_JSON from './beneath-altar.json'
 import HOLIEST_JSON from './holiest.json'
+import SANCTUM_JSON from './sanctum.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -272,8 +273,13 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   looks['fixture:red_channel'].holiest = holiest('nothing')
   // (its candles the rich room's, as they were before the crypt had a theme of its own)
   looks['fixture:candles'].holiest = looks['fixture:candles'].rich
+  // the Warden's Sanctum (tools/src/art/sanctum.py): the user's tomb of the vow; the candles the library's #02, the
+  // braziers the plain ones a size larger
+  ;(looks['fixture:altar'] ??= {}).sanctum = { sprite: packPiece(SANCTUM_JSON, 'tomb'), scale: SANCTUM_JSON.scale }
+  looks['fixture:candles'].sanctum = candles('candles_rich')
+  looks['fixture:brazier'].sanctum = { ...looks['fixture:brazier'].plain, scale: LIGHTS_JSON.scale * 1.3 }
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^sanctum$', theme: 'sanctum' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -433,6 +439,10 @@ export const BUILDINGS: typeof generatedBuildings = {
   // the Holiest drawn as ground over the whole map: the rock, its walls and their ledge, the north arcade, the niches,
   // the five channels into the bier, the medallion of the Five, the spandrels (tools/src/art/holiest.py)
   holiest_crypt: HOLIEST_JSON.crypt,
+  // the Warden's Sanctum drawn as ground over the whole map: its flagstones and kerb, the user's walls and capstones,
+  // the thorns carved in them, the knights in their niches, the columns, the stair's arch, the ring of thorns
+  // (tools/src/art/sanctum.py)
+  sanctum_crypt: SANCTUM_JSON.crypt,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },

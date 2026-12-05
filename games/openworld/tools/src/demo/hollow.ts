@@ -227,10 +227,13 @@ export function buildOssuary(): MapBuilder {
 
 // =================================================================== the Warden's Sanctum
 
+const BRAZIERS = [[6, 6], [17, 6], [6, 13], [17, 13]] as const
+
 /**
  * The Warden's Sanctum, the bottom, drawn by hand (`maps/sanctum.txt`): the stair down into one chamber, an octagon round
  * the floor where the warden keeps its post — room to keep out of the ring it strikes when it holds — two knights of the
- * Order in stone in its side bays, and in the apse at its south end the altar of the Commander's vow.
+ * Order in stone in niches in its side bays, and in the apse at its south end the altar of the Commander's vow, a tomb.
+ * Its walls, floor, knights and columns are one picture laid as ground (tools/src/art/sanctum.py, the user's sheet).
  */
 export function buildSanctum(): MapBuilder {
   const m = new MapBuilder('sanctum', L("The Warden's Sanctum", '守墓者圣所'), 'dungeon', SANCTUM.w, SANCTUM.h, 'cave_wall', 'barrow_floors', 'dark', 'frostfang')
@@ -239,7 +242,17 @@ export function buildSanctum(): MapBuilder {
   const [ux, uy] = SANCTUM.up
   m.set(ux, uy, 'stairs_up')
   m.portal(ux, uy, 'ossuary', OSSUARY.down[0] - 1, OSSUARY.down[1] + 1, L('The Ossuary of the Thorn', '荆棘骸骨堂'))
-  for (const [x, y] of [[6, 6], [17, 6], [6, 13], [17, 13]] as const) brazier(m, x, y)
+  // the Order's knights in stone in niches in the side bays, the columns by the way in: drawn with the walls by the
+  // sanctum's picture (tools/src/art/sanctum.py, laid as ground over the whole map), their cells stone
+  for (const x of [2, 3, 20, 21]) for (const y of [8, 9, 10]) m.set(x, y, 'wall')
+  for (const x of [9, 15]) m.set(x, 5, 'wall')
+  m.building('sanctum_crypt', 0, 0)
+  for (const [x, y] of BRAZIERS) {
+    brazier(m, x, y)
+    // (a light is drawn at its cell's middle: the flame over it, over the scenery; its warmth on the floor round it)
+    m.lights.push({ x, y: y - 0.6, w: 2.2, h: 1.8, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
+    m.lights.push({ x, y, w: 4, h: 3.2, color: '#ffa850', shape: 'glow', when: 'always', strength: 0.32 })
+  }
   m.fixture('fixture/sacred/altar', ...HAT.vow, {
     id: 'sanctum.vow',
     name: L("The Commander's vow", '骑士长的誓言'),
@@ -255,11 +268,16 @@ export function buildSanctum(): MapBuilder {
   m.item({ form: 'item/clothing/belt', material: 'leather', quality: 'vowed', name: L("Tomas's Belt of Vigil", '托马斯的守夜腰带'), vow: 'vigil', props: { 'night:def': 2 } }, ...HAT.warden).place = { on: 'inside', holder: warden.id }
   for (const [x, y] of [[8, 10], [16, 10]] as const) m.creature('undead/skeleton', x, y, HUNT(4))
   const { put } = dresser(m)
-  // the Order's knights in stone in the side bays; candles either side of the vow; the columns by the way in
-  for (const x of [2, 20]) m.scenery('statue_knight', x, 9)
-  for (const x of [10, 14]) put('fixture/light/candles', x, 15, { statuses: { lit: -1 } })
-  for (const x of [9, 15]) m.scenery('pillar', x, 4)
+  // candles either side of the vow, and their light
+  for (const x of [10, 14]) {
+    put('fixture/light/candles', x, 15, { statuses: { lit: -1 } })
+    m.lights.push({ x, y: 15 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
+  }
+  // the light down the stair from the ossuary
+  m.lights.push({ x: ux, y: uy + 0.3, w: 3, h: 3.4, color: '#fff1d6', shape: 'glow', when: 'always', strength: 0.35 })
   wildFloor(m, 0.6, () => false, undefined, 'barrow')
+  // (the cracks the floor's own picture has; the bones and the fallen stones laid on it)
+  m.stamps = m.stamps.filter((s) => !s.key.startsWith('decor_cracks'))
   // the fog on its stair back up, sealed while the warden stands (docs/boss-rooms.md)
   m.fixture('fixture/fog', ux, uy, { name: L("The warden's fog", '守墓者的雾门'), props: { boss: 'warden' } })
   return m
