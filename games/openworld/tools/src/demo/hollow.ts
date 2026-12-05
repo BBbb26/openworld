@@ -178,7 +178,18 @@ export function buildOssuary(): MapBuilder {
   m.portal(ux, uy, 'barrow', BARROW.down[0], BARROW.down[1] - 1, L('Longsleep Barrow', '长眠冢'))
   m.set(dx, dy, 'stairs_down')
   m.portal(dx, dy, 'sanctum', SANCTUM.up[0], SANCTUM.up[1] + 1, L("The Warden's Sanctum", '守墓者圣所'))
-  for (const [x, y] of [[4, 4], [13, 11], [17, 11], [24, 5], [29, 18]] as const) brazier(m, x, y)
+  // the crypt drawn as one picture laid as ground (tools/src/art/ossuary.py, the user's sheet): its walls and floors, the
+  // niches and what lies in each, the long niches of skulls, the ring round the roll, the arch of the stair down
+  m.building('ossuary_crypt', 0, 0)
+  for (const [x, y] of [[4, 4], [13, 11], [17, 11], [24, 5], [29, 18]] as const) {
+    brazier(m, x, y)
+    // (a light is drawn at its cell's middle: the flame over it, over the scenery; its warmth on the floor round it)
+    m.lights.push({ x, y: y - 0.6, w: 2.2, h: 1.8, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
+    m.lights.push({ x, y, w: 4, h: 3.2, color: '#ffa850', shape: 'glow', when: 'always', strength: 0.32 })
+  }
+  // the light down the stair from the barrow, and up the stair from the sanctum's door
+  m.lights.push({ x: ux, y: uy + 0.3, w: 3, h: 3.4, color: '#fff1d6', shape: 'glow', when: 'always', strength: 0.3 })
+  m.lights.push({ x: dx, y: dy + 0.3, w: 3, h: 3.4, color: '#fff1d6', shape: 'glow', when: 'always', strength: 0.35 })
   // the niches of the Order's dead, and the roll of the Order on its altar
   for (const [x, y, en, zh] of NICHES) m.fixture('fixture/sacred/gravestone', x, y, { name: L('A niche of the Order', '骑士团的墓龛'), props: { text: en, text_zh: zh } })
   m.fixture('fixture/sacred/altar', ...HAT.roll, {
@@ -203,22 +214,25 @@ export function buildOssuary(): MapBuilder {
   m.creature('beast/bat', 25, 20, HUNT(5))
   m.appear = [hunters('actor/creature/undead/skeleton', 3, 2400, ['floor_stone'])]
   const { put, strew } = dresser(m)
-  // the hall's columns, two rows of them either side of the roll
-  for (const [x, y] of [[11, 8], [19, 8], [11, 13], [19, 13]] as const) m.scenery('pillar', x, y)
+  // the hall's columns, two rows of them either side of the roll (the sanctum's, drawn in their row's depth)
+  for (const [x, y] of [[11, 9], [19, 9], [11, 14], [19, 14]] as const) m.building('ossuary_pillar', x, y)
   // in every niche but the named ones, the Order's dead; Fennick's, empty, has a candle someone keeps lit
   const named = new Set(NICHES.map(([x, y]) => `${x},${y}`))
   for (let x = 9; x <= 21; x += 2) if (!named.has(`${x},7`)) put('fixture/remains/bones', x, 7)
   for (let x = 14; x <= 18; x += 2) put('fixture/remains/bones', x, 16)
   put('fixture/remains/bones', 22, 11)
   put('fixture/light/candles', 20, 15, { statuses: { lit: -1 } })
+  m.lights.push({ x: 20, y: 15 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
   // the charnel room: bones heaped along its walls, in its alcoves
   for (const [x, y] of [[1, 12], [1, 14], [1, 16], [3, 18], [5, 18], [2, 11], [6, 12], [6, 15], [2, 17], [5, 11]] as const) put('fixture/remains/bones', x, y)
   // the gallery to the stair down: two of the Order in stone, keeping it
-  for (const x of [23, 28]) m.scenery('statue_knight', x, 7)
+  for (const x of [23, 28]) m.building('ossuary_knight', x, 7)
   // the fallen passage: the boulders that came down, and the stones
   for (const [x, y] of [[8, 19], [8, 20], [9, 21]] as const) put('fixture/nature/boulder', x, y)
   strew('fixture/nature/pebbles', 0.55, (x, y, t) => (t === 'cave_floor' || t === 'gravel') && m.near(x, y, (_, i, j) => m.entities.some((e) => e.type === 'fixture/nature/boulder' && e.place.on === 'tile' && e.place.x === i && e.place.y === j)), [8, 16, 7, 6])
   wildFloor(m, 1, () => false, undefined, 'barrow')
+  // (the cracks the floor's own picture has; the bones and the fallen stones laid on it)
+  m.stamps = m.stamps.filter((s) => !s.key.startsWith('decor_cracks'))
   // the warden's fog on the stair down to its sanctum (docs/boss-rooms.md): through it, sealed in with it, the stake one
   // rises at; it lifts when the warden falls (placed last: the ids of what is above stay as they were)
   m.fixture('fixture/fog', dx, dy, { name: L("The warden's fog", '守墓者的雾门'), props: { boss: 'warden', interior: 'sanctum', interiorX: SANCTUM.up[0], interiorY: SANCTUM.up[1] + 1 } })

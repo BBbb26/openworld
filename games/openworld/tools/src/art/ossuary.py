@@ -1,0 +1,150 @@
+"""The Ossuary of the Thorn (ossuary, hollow.ts buildOssuary), the barrow's second floor, from the user's sheet and
+mock-up (2026-12-05): ossuary/sheet.png (the niche of bones, the long niche of skulls, the niche of a name, the altar
+slab with its thorns, the open book, a skull and bones), ossuary/ref.png; the rest the sanctum's (thorn_crypt.py: its
+flagstones, its walls, its columns and knights, its ring of thorns, its arch).
+
+- The crypt (`ossuary_crypt`, Buildings/Ossuary.png, drawn as ground over the whole map), read from the map's own cells
+  (public/world/maps/ossuary.json): black beyond the walls; the hall, the passages and the gallery great flagstones, the
+  charnel room, the fallen passage and Oskar's cell their own cobbles (left clear); the walls the sanctum's; in every
+  niche of the hall and every alcove of the charnel room what lies there — the Order's named dead behind a stone with
+  their name, the rest bones, Fennick's carved and empty —, a long niche of skulls on the walls of the passage, the
+  gallery and Oskar's cell; a skull and bones on the hall's east step; the ring of thorns round the roll; the lit arch
+  of the stair down.
+- The things (Fixtures/Ossuary.png, the theme `ossuary`): the roll of the Order, the open book on the altar slab; the
+  hall's columns and the gallery's knights (`ossuary_pillar`, `ossuary_knight`, drawn in the depth of their row, so one
+  may stand behind them). The bones and the gravestones drawn by the crypt (their own looks nothing); the candles the
+  library's #02, the braziers the plain ones a size larger (client/src/catalog.ts).
+
+    python3 games/openworld/tools/src/art/ossuary.py      (after the map is made: gen:world)
+"""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+from PIL import Image
+
+from crypt_cut import ART, K, sheet
+from crypt_kit import GAME, LSW
+from thorn_crypt import KNIGHT, NICHE, P, PILLAR, RING, Crypt, at, pack, raw, size
+
+OWN = sheet(ART / 'ossuary/sheet.png')
+MAP = GAME / 'public/world/maps/ossuary.json'
+INDEX = GAME / 'client/src/ossuary.json'
+CRYPT_OUT = 'Buildings/Ossuary.png'
+PIECES_OUT = 'Fixtures/Ossuary.png'
+W, H = 32, 24
+
+# ------------------------------------------------------------------------------------------------ the pieces
+BONES_NICHE = raw(OWN, (128, 102, 394, 457))
+SKULLS_NICHE = raw(OWN, (531, 139, 1003, 433))
+NAME_NICHE = raw(OWN, (1130, 88, 1439, 463))
+SLAB = raw(OWN, (46, 634, 491, 936))
+BOOK = raw(OWN, (570, 641, 996, 906))
+SKULL = raw(OWN, (1099, 653, 1465, 898))
+
+# where the map's things stand (hollow.ts): the columns' feet, the knights' footprints, the niches and alcoves
+PILLARS = [(11, 9), (19, 9), (11, 14), (19, 14)]
+KNIGHTS = [(23, 7), (28, 7)]
+NAMED = {(9, 7), (21, 7), (10, 16)}            # Odo, Maren, Tomas: a stone with the name
+EMPTY = {(20, 16)}                             # Fennick's: carved, empty, swept
+BONES = [(x, 7) for x in range(11, 20, 2)] + [(12, 16), (14, 16), (16, 16), (18, 16)] + \
+        [(1, 12), (1, 14), (1, 16), (3, 18), (5, 18), (2, 11), (5, 11), (2, 17), (6, 12), (6, 15)]
+LOOSE = [(22, 11)]                             # bones on the hall's east step, not in a niche
+
+# ------------------------------------------------------------------------------------------------ the map's cells
+rows = json.loads(MAP.read_text())['map']['rows']
+flag = np.array([[c in 'F<>X' for c in r] for r in rows])
+cobble = np.array([[c in 'og' for c in r] for r in rows])
+# (the columns and the knights stand on the flagstones; 'X' is only theirs)
+assert {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == 'X'} == \
+    set(PILLARS) | {(x + i, y + j) for x, y in KNIGHTS for i in (0, 1) for j in (0, 1)}
+# (the niches' bays and the charnel room's alcoves are drawn as the wall they are cut in, the niche standing out of it;
+# the bones on the floor beside the charnel room's east wall and in its corner stand on its floor)
+bays = np.zeros_like(flag)
+for x, y in [*BONES, *NAMED, *EMPTY]:
+    if y in (7, 16) or x == 1 or y == 18:
+        bays[y, x] = True
+flag &= ~bays
+cobble &= ~bays
+floor = flag | cobble
+
+cr = Crypt(W, H)
+flag_px, floor_px = cr.up(flag), cr.up(floor)
+cr.flagstones(flag_px, floor_px)
+cr.walls(floor_px)
+cobble_px = cr.up(cobble)
+cr.C[cobble_px] = 0                            # (its own cobbles)
+ux, uy = next((x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '<')
+cr.C[uy * P:(uy + 1) * P, ux * P:(ux + 1) * P] = 0     # (and the stair up, as it is)
+
+# the long niches of skulls on the north walls: the passage from the stair, the gallery, Oskar's cell
+skulls = size(SKULLS_NICHE, 1.6 * P)
+for cx, foot in ((6.5, 6.8), (24.0, 3.86), (25.95, 3.86), (25.3, 16.86), (27.6, 16.86), (29.9, 16.86)):
+    cr.paste(skulls, *at(skulls, cx, foot))
+
+# every niche and alcove: what lies in it, standing on its cell
+bones = size(BONES_NICHE, 1.0 * P)
+named = size(NAME_NICHE, 1.0 * P)
+empty = size(NICHE, 1.0 * P)
+for cells, img in ((BONES, bones), (NAMED, named), (EMPTY, empty)):
+    for x, y in cells:
+        cr.paste(img, *at(img, x + 0.5, y + 1 - 0.04))
+skull = size(SKULL, 0.85 * P)
+for x, y in LOOSE:
+    cr.paste(skull, *at(skull, x + 0.5, y + 0.92))
+
+# the ring of thorns round the roll
+ring = size(RING, 4.4 * P)
+cr.decal(ring, 15.5, 11.85, 0.9)
+
+# the arch over the stair down, its light from the sanctum's door below (the warden's fog in it)
+dx, dy = next((x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '>')
+cr.lit_arch(dx + 0.5, dy + 1.02, 1.9)
+
+Image.fromarray(cr.C).save(LSW / CRYPT_OUT, optimize=True)
+print('→', LSW / CRYPT_OUT)
+
+# ------------------------------------------------------------------------------------------------ the things
+# the roll: the open book on the altar slab, the slab two cells and a little across, its foot its row's
+slab = size(SLAB, 2.2 * P)
+book = size(BOOK, 1.05 * P)
+altar = np.zeros((slab.shape[0] + round(0.15 * P), slab.shape[1], 4), np.uint8)
+from crypt_kit import paste
+paste(altar, slab, 0, altar.shape[0] - slab.shape[0])
+paste(altar, book, (slab.shape[1] - book.shape[1]) // 2, altar.shape[0] - slab.shape[0] + round(0.3 * slab.shape[0]) - book.shape[0] // 2)
+# the column (a cell, three high: its foot in its own cell, its shaft over the one behind) and the knight (two cells
+# by two, three high), each a picture as large as its slot
+pillar = size(PILLAR, 0.95 * P)
+pillar_slot = np.zeros((3 * P, P, 4), np.uint8)
+paste(pillar_slot, pillar, (P - pillar.shape[1]) // 2, 3 * P - pillar.shape[0] - 4)
+knight = size(KNIGHT, 2.8 * P * KNIGHT.shape[1] / KNIGHT.shape[0], 2.8 * P)
+knight_slot = np.zeros((3 * P, 2 * P, 4), np.uint8)
+paste(knight_slot, knight, (2 * P - knight.shape[1]) // 2, 3 * P - knight.shape[0] - 2)
+sheet_, pieces = pack({
+    'altar': (altar, altar.shape[1] / 2, altar.shape[0]),
+    'nothing': (np.zeros((4, 4, 4), np.uint8), 2, 4),
+    'pillar_slot': (pillar_slot, P / 2, 3 * P),
+    'knight_slot': (knight_slot, P, 3 * P),
+})
+Image.fromarray(sheet_).save(LSW / PIECES_OUT, optimize=True)
+print('→', LSW / PIECES_OUT)
+
+
+def building(slot: str, w: int, d: int, th: int) -> dict:
+    """A thing drawn in its row's depth: its slot's picture, its footprint solid."""
+    return {'img': f'lsw/{PIECES_OUT}', 'w': w, 'd': d, 'doors': [], 'pixelsPerTile': P,
+            'slices': [{'row': d - 1, 'col': 0, 'tw': w, 'th': th, 'x': pieces[slot]['x'], 'y': 0,
+                        'grid': [' ' * w] * (th - d) + ['#' * w] * d}]}
+
+
+INDEX.write_text(json.dumps({
+    'img': f'lsw/{PIECES_OUT}',
+    'scale': 1 / K,
+    'pieces': {k: v for k, v in pieces.items() if not k.endswith('_slot')},
+    'crypt': {'img': f'lsw/{CRYPT_OUT}', 'w': W, 'd': H, 'doors': [], 'ground': True, 'pixelsPerTile': P,
+              'slices': [{'row': H - 1, 'col': 0, 'tw': W, 'th': H, 'x': 0, 'y': 0, 'grid': ['.' * W] * H}]},
+    'pillar': building('pillar_slot', 1, 1, 3),
+    'knight': building('knight_slot', 2, 2, 3),
+}, indent=1) + '\n')
+print('→', INDEX)

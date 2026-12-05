@@ -32,6 +32,7 @@ import RELIQUARY_JSON from './boneisle-reliquary.json'
 import BENEATH_JSON from './beneath-altar.json'
 import HOLIEST_JSON from './holiest.json'
 import SANCTUM_JSON from './sanctum.json'
+import OSSUARY_JSON from './ossuary.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -278,8 +279,17 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   ;(looks['fixture:altar'] ??= {}).sanctum = { sprite: packPiece(SANCTUM_JSON, 'tomb'), scale: SANCTUM_JSON.scale }
   looks['fixture:candles'].sanctum = candles('candles_rich')
   looks['fixture:brazier'].sanctum = { ...looks['fixture:brazier'].plain, scale: LIGHTS_JSON.scale * 1.3 }
+  // the Ossuary of the Thorn (tools/src/art/ossuary.py): the roll, the open book on the user's altar slab; the bones in
+  // the niches and the stones with the dead's names drawn by the crypt's picture, their own looks nothing; the candles
+  // and the braziers as the sanctum's
+  const ossuary = (piece: string) => ({ sprite: packPiece(OSSUARY_JSON, piece), scale: OSSUARY_JSON.scale })
+  looks['fixture:altar'].ossuary = ossuary('altar')
+  looks['fixture:bones'].ossuary = ossuary('nothing')
+  ;(looks['fixture:gravestone'] ??= {}).ossuary = ossuary('nothing')
+  looks['fixture:candles'].ossuary = looks['fixture:candles'].sanctum
+  looks['fixture:brazier'].ossuary = looks['fixture:brazier'].sanctum
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^sanctum$', theme: 'sanctum' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^sanctum$', theme: 'sanctum' }, { match: '^ossuary$', theme: 'ossuary' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -443,6 +453,11 @@ export const BUILDINGS: typeof generatedBuildings = {
   // the thorns carved in them, the knights in their niches, the columns, the stair's arch, the ring of thorns
   // (tools/src/art/sanctum.py)
   sanctum_crypt: SANCTUM_JSON.crypt,
+  // the Ossuary of the Thorn drawn as ground over the whole map, and its columns and knights in their rows' depth
+  // (tools/src/art/ossuary.py)
+  ossuary_crypt: OSSUARY_JSON.crypt,
+  ossuary_pillar: OSSUARY_JSON.pillar,
+  ossuary_knight: OSSUARY_JSON.knight,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
