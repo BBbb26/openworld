@@ -36,6 +36,16 @@ export interface SceneHooks {
   onReady?(): void
 }
 
+/** Does it lie loose, to be taken (World.isLoose): an item, or a built thing come loose, never one set up nor anyone. */
+const lyingLoose = (e: EntitySnap) => !e.tags.includes('agent') && (!!e.loose || (e.tags.includes('portable') && !e.spaces && !e.type.startsWith('structure/')))
+/** The player asks for less motion (their system's setting): what lies loose keeps its edge and glow, but neither floats nor glints. */
+const calmMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
+/** What lies loose: the edge's colour, the glow's under it, how long it takes to float up and down and between glints (ms). */
+const LOOT_EDGE = 0xfffbea
+const LOOT_HALO = 0xffe08a
+const LOOT_FLOAT_MS = 1800
+const LOOT_GLINT_MS = 2600
+
 interface EView {
   snap: EntitySnap
   root: Phaser.GameObjects.Container
@@ -51,6 +61,8 @@ interface EView {
   /** The quest and role marks, placed above the body's current bounds and bobbed on their own. */
   markLayer?: Phaser.GameObjects.Container
   glow?: Phaser.GameObjects.Image
+  /** A thing lying loose, to be taken (lyingLoose): its white edge, its shadow and glow on the ground, its glint (lootLook). */
+  loot?: { edge: Phaser.GameObjects.Sprite[]; shade: Phaser.GameObjects.Ellipse; halo: Phaser.GameObjects.Image; glint: Phaser.GameObjects.Image }
   key: string
   movingUntil: number
   /** The run's frame last shown (the player running), so a foot landing kicks up dust once. */
@@ -267,6 +279,7 @@ export class WorldScene extends Phaser.Scene {
     this.atlas = new GroundAtlas(catalog(), images)
     this.textures.addCanvas(this.groundKey, this.atlas.canvas)
     this.makeGlowTexture()
+    this.makeGlintTexture()
     this.makeFishTexture()
     this.cameras.main.setZoom(this.fitZoom()).setRoundPixels(true).setBackgroundColor('#0b0d12')
     // the music and the ambience, through the sound manager's own way out (its mute holds for them)
@@ -1740,6 +1753,7 @@ export class WorldScene extends Phaser.Scene {
     // a thing an act waits on shimmers; one who is down lies on the ground
     v.body.setAlpha(this.alphaOf(v))
     this.drawPose(v, e.boss ? undefined : e.tags.includes('body') ? 'lie' : e.pose)
+    this.lootLook(v)
     // (what is held is not drawn in the hand: a weapon shows only as it is swung, swingWeapon)
     // lights glow at night
     const lit = e.statuses.includes('lit') || e.statuses.includes('burning') || e.statuses.includes('attuned') || (e.id === this.playerId && e.heldTags?.includes('light'))
@@ -1838,6 +1852,64 @@ export class WorldScene extends Phaser.Scene {
     else b.setCrop()
     v.poseDy = fold ? Math.round(fold * 0.55 * b.scaleY) : 0
     b.setY(v.poseDy)
+  }
+
+  /**
+   * A thing lying loose is drawn so the eye finds it (Minecraft's dropped items, Diablo's loot): a white edge round its
+   * picture that breathes, a shadow and a warm glow on the ground under it as it floats, a glint now and then. Made as
+   * it comes to lie loose, taken away as it stops (set up), its edge following its picture.
+   */
+  private lootLook(v: EView): void {
+    const loose = lyingLoose(v.snap)
+    if (!loose) {
+      if (v.loot) {
+        for (const o of [...v.loot.edge, v.loot.shade, v.loot.halo, v.loot.glint]) o.destroy()
+        v.loot = undefined
+        v.body.y = v.poseDy ?? 0
+      }
+      return
+    }
+    const b = v.body
+    if (!v.loot) {
+      const shade = this.add.ellipse(0, -1, 10, 3, 0x000000, 0.28)
+      const halo = this.add.image(0, -3, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(LOOT_HALO).setScale(0.6, 0.38)
+      const edge = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(() => this.add.sprite(0, 0, b.texture.key, b.frame.name).setTint(LOOT_EDGE).setTintMode(Phaser.TintModes.FILL))
+      const glint = this.add.image(0, 0, 'glint').setVisible(false)
+      v.root.addAt([shade, halo, ...edge], 0)
+      v.root.add(glint)
+      v.loot = { edge, shade, halo, glint }
+    }
+    for (const o of v.loot.edge) {
+      if (o.texture.key !== b.texture.key || o.frame.name !== b.frame.name) o.setTexture(b.texture.key, b.frame.name)
+      o.setOrigin(b.originX, b.originY).setScale(b.scaleX, b.scaleY).setFlipX(b.flipX)
+    }
+  }
+
+  /** What lies loose, each frame: it floats over its shadow, its edge and glow breathe, and now and then it glints. */
+  private shimmer(v: EView, time: number): void {
+    const l = v.loot!
+    const b = v.body
+    const calm = !!calmMotion?.matches
+    const t = time + v.phase
+    const breath = 0.5 + 0.5 * Math.sin((t / LOOT_FLOAT_MS) * Math.PI * 4)
+    const lift = calm ? 1 : 1.5 + 1.5 * Math.sin((t / LOOT_FLOAT_MS) * Math.PI * 2)
+    b.y = (v.poseDy ?? 0) - lift
+    const offsets = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+    l.edge.forEach((o, i) => o.setPosition(b.x + offsets[i][0], b.y + offsets[i][1]).setAlpha(b.alpha * (0.7 + 0.3 * breath)).setVisible(b.visible))
+    l.shade.setScale(1 - lift * 0.06).setAlpha(b.alpha)
+    // brighter as the light goes, so a thing dropped at night is found too
+    l.halo.setAlpha(b.alpha * (0.8 + 0.2 * this.darkness) * (0.7 + 0.3 * breath))
+    if (calm) return void l.glint.setVisible(false)
+    // a glint at a corner of its picture, a different one each time, for the first sixth of each round
+    const round = Math.floor(t / LOOT_GLINT_MS)
+    const u = (t % LOOT_GLINT_MS) / LOOT_GLINT_MS
+    const at = Math.abs(Math.sin(round * 12.9898 + v.phase) * 43758.5453) % 1
+    const k = u / 0.17
+    l.glint.setVisible(k < 1 && b.visible)
+    if (k < 1) {
+      const w = b.displayWidth, h = b.displayHeight
+      l.glint.setPosition(b.x + (at < 0.5 ? 0.3 : -0.3) * w + (at * 4 - 2), b.y - h * (0.55 + 0.3 * ((at * 7) % 1))).setScale(Math.sin(Math.PI * k)).setAngle(k * 45).setAlpha(b.alpha)
+    }
   }
 
   /** How opaque a thing's picture is: shimmering while an act waits on it, faded where it hides the player. */
@@ -2019,6 +2091,7 @@ export class WorldScene extends Phaser.Scene {
       if (v.dragon) this.updateDragon(v, time)
       if (!e.boss) this.windupPose(v, time)
       if (v.jolt) this.jolt(v, time)
+      if (v.loot) this.shimmer(v, time)
       this.positionHeadMarks(v)
       if (v.glow) v.glow.setPosition(v.root.x, v.root.y - 8).setAlpha(this.darkness * 1.4 * (0.85 + 0.15 * Math.sin((time + v.phase) / 120)))
     }
@@ -2458,6 +2531,19 @@ export class WorldScene extends Phaser.Scene {
         img.setAngle(-sun * 18)
       }
     }
+  }
+
+  /** A glint: a four-pointed star, its arms fading to their tips (what lies loose, shimmer). */
+  private makeGlintTexture(): void {
+    if (this.textures.exists('glint')) return
+    const c = document.createElement('canvas')
+    c.width = c.height = 9
+    const g = c.getContext('2d')!
+    const dot = (x: number, y: number, a: number) => ((g.fillStyle = `rgba(255,255,240,${a})`), g.fillRect(x, y, 1, 1))
+    dot(4, 4, 1)
+    for (const [d, a] of [[1, 1], [2, 0.75], [3, 0.4], [4, 0.15]] as const) for (const [x, y] of [[4 + d, 4], [4 - d, 4], [4, 4 + d], [4, 4 - d]]) dot(x, y, a)
+    for (const [x, y] of [[3, 3], [5, 3], [3, 5], [5, 5]]) dot(x, y, 0.35)
+    this.textures.addCanvas('glint', c)
   }
 
   private makeGlowTexture(): void {

@@ -37,32 +37,62 @@ tracking callback when its popup closes. `itemSlotHtml()` is the trusted-templat
 frame-rendered item grids; pass names and attributes separately, never interpolate player input
 into its HTML content.
 
-The theme has one ownership chain: `tokens.css` (palette, font aliases and dimensions),
-`components.css` (shared chrome), and `layout.css` (game compositions and responsive behavior).
-The window frame is an original nine-slice SVG (`ui/assets/window-frame.svg`, 36×36 sliced at 12 and drawn
-1:1 in the 12px border, so every pixel lands on one): an outline, a bevelled walnut band, a gold bead and the
-paper's edge, with brass studs at the corners; `window-frame-small.svg` is the same at 8px (the building palette).
-Shared icons use a 12×12 pixel grid instead of platform-dependent symbols.
+The theme has one ownership chain, held by CSS layers (`theme.css`: `legacy, theme, components, layout`):
+`tokens.css` (the palette, the type scale and the dimensions), `components.css` (shared chrome), then the `layout`
+layer: `layout.css` (game compositions and responsive behaviour), `details.css` (the panels' smaller parts and the
+HUD's words over the world: a speech slip, a place's name, the zone plate, the experience line, a shop's purse) and
+a file per large panel (`inventory.css`, `crafting.css`, `questlog.css`, `skilltree.css`, `worldmap.css`,
+`building.css`, `cover.css`, `creator.css`, `fishing.css`). A game's own panels (`games/openworld/client/src/ui/*.css`,
+loaded when first opened) are written in `@layer layout` and read the same tokens. A layer beats specificity: the
+older content-specific sheets (`game.css`, `polish.css`) are in `legacy` and show only where no later layer speaks,
+so a leftover there is fixed by saying the property in `layout`, never by a stronger selector. `research.css` and
+the tail of `game.css` are unlayered and beat every layer; that is for the few rules that must.
 
-The look (2026-12-06), lit from above throughout: a window's paper is a soft gradient brighter at the top; its
-head is a wooden strip with the title in light letters (cream, a dark drop) and a red close button; its foot a
-darker paper band. Buttons are raised (a light top edge, a dark lip, pressed down when held): paper by default,
-green for the primary or chosen one, red for danger. Slots are wells sunk into the paper, gold-lit under the
-pointer, a gold ring round the one held. Cards (`--ui-card-bg`, `--ui-card-border`, `--ui-card-shadow`) and sunk
-wells (`--ui-well-*`) are tokens, as are the surfaces (`--ui-paper-grad`, `--ui-wood-grad`, `--ui-tray-grad`,
-`--ui-button-grad`, `--ui-green-grad`, `--ui-danger-grad`). The HUD's toolbar and skill bar, the panel tabs and the
-skill panel's bar sit on dark wooden trays; tooltips are dark plum with a gold edge; the focus ring is gold. An
+The look (2026-12-13) is one, everywhere — the title, the HUD, every window, a game's own panels, the workshop
+and the boss studio: **night and gilt**. Deep indigo surfaces lit from above, gilt hairlines and frames, ivory
+words; nothing is rounded but what is a picture (the clock's dial, a skill's medallion, a portrait).
+
+- Surfaces, from the deepest: `--ui-void` (outlines, hard shadows), `--ui-night` (a sunk well), `--ui-dusk` (a
+  window's paper), `--ui-slate` (a raised card, a button), `--ui-line` / `--ui-line-light` (a hairline, a lit edge).
+  As gradients: `--ui-paper-grad`, `--ui-wood-grad` (a window's head), `--ui-tray-grad` (the HUD's trays),
+  `--ui-button-grad`, `--ui-card-bg`, `--ui-well-bg`; `--ui-weave` is a faint weave so a large surface is never flat.
+- Words: `--ui-ink` (ivory), `--ui-muted`, `--ui-faint` (what is read last; on a lit, selected surface use
+  `--ui-muted`), `--ui-ink-dark` (words on gilt). Text keeps a contrast of 3.2 or more against what it lies on.
+- One meaning a colour: gilt (`--ui-gold`, `-light`, `-dark`, `-deep`; `--ui-primary-grad`) is the one action of a
+  window and what is of value; lit violet with a gilt rule under it (`--ui-selected-grad`) is what is chosen;
+  ember (`--ui-danger` words, `--ui-red` fill) is harm and what cannot be undone; green (`--ui-good`, `--ui-green`)
+  is done and enough; `--ui-info` is where and how; lavender (`--ui-spirit`) is the companion and what the world
+  is learning. The only light surfaces are gilt ones and the slip of ivory paper a spoken line is written on.
+- The type is Fusion Pixel on its 12px grid: `--ui-label` 12 (a count, a key, a note), `--ui-body` and
+  `--ui-control` 18 (what is read, a button; the control 12 on a narrow screen), `--ui-title` 24 (a window's title,
+  a heading, a spoken line), `--ui-display` 36, `--ui-cover` 48. No other size is used.
+
+The window frame is an original nine-slice SVG (`ui/assets/window-frame.svg`, 36×36 sliced at 12 and drawn 1:1 in
+the 12px border, so every pixel lands on one): an outline, a gilt band lit from above, the night band, a gilt
+hairline and the panel's edge, with a gilt stud at each corner; `window-frame-small.svg` is the same at 8px (the
+building palette). Both are written by `ui/assets/frame.mjs` from the palette's colours
+(`node packages/runtime/src/ui/assets/frame.mjs`). Shared icons use a 12×12 pixel grid instead of
+platform-dependent symbols.
+
+A window's head is a lit strip with a gilt diamond before the title and a square close button; its foot a darker
+band. Buttons are raised (a light top edge, a dark lip, pressed down when held): slate by default, gilt for the
+primary one (`.primary`), ember for danger. Tabs inside a window are words on a line, the open one lit with the
+gilt rule under it, and stay lit under the pointer. Slots are wells sunk into the paper, gold-lit under the pointer,
+a gold ring round the one held; a piece of gear's slot is framed in its quality's colour (`polish.css`
+`.slot.gear.q-*`, the same table as `tooltip.ts` `QUALITY_COLOR`). Tooltips are dark with a gilt edge and take
+their lines' colours from the palette (`tooltip.ts` `TIP`). The HUD's toolbar and skill bar, the panel tabs and the
+clock sit on dark trays; the dialogue box wears the window's frame, the speaker's name in gilt over a hairline.
+A window that opens takes the focus itself (no ring appears on its close button until Tab is pressed); a
+confirmation focuses its safe answer — Cancel when the action is dangerous. The focus ring is gold. An
 on/off setting is a `button.ui-switch` with `aria-pressed` (a lever beside its word). The number keys drive the
-toolbar or the skill bar (Shift+Tab, `ui/skillbar.ts`): the bar they drive is lit and shows its keys, the other
+toolbar or the skill bar (F, `ui/skillbar.ts`; with no active skill yet it says how to get one): the bar they drive is lit and shows its keys, the other
 dims. `creator.css` and
 `cover.css` compose these controls into the portrait dresser and the two-page new-game flow.
 Features, clothing and colours have separate tabs; moving between the traveller and journey
 pages keeps the chosen appearance, difficulty and save slot. Only starting an occupied slot
 asks for overwrite confirmation.
-The older content-specific styles are in the lower-priority `legacy` layer. New panels should use
-the shared components rather than adding another global override. Use 12px for compact metadata,
-24px for window headings, and 48px for the cover title. The journal uses 16px/26px prose,
-14px controls/section headings, and 12px metadata; `questlog.css` owns its reading layout.
+New panels should use the shared components and the tokens rather than adding another global override or a
+colour of their own. `questlog.css` owns the journal's reading layout (18px prose on a 26px line, 12px metadata).
 All sizes use the bundled Fusion Pixel font declared in `styles.css`, without a font CDN.
 The workshop renders the actual `QuestLog`, including long bilingual titles and objectives,
 progress counts, locations, and completed/failed states.

@@ -62,6 +62,8 @@ export const STRINGS: Record<string, [string, string]> = {
   shopBuy: ['Buy', '购买'],
   shopSell: ['Sell', '出售'],
   shopAway: ['Stand beside the {station} to trade.', '站到{station}旁边才能交易。'],
+  // the bar switch pressed with no skill bar up: nothing to switch to yet
+  barsNoSkill: ['No active skill yet: learn one in the skill tree ({key:skills}), and {key:bars} switches the number keys to the skill bar.', '还没有主动技能：在技能树（{key:skills}）里学一个，之后按 {key:bars} 就能把数字键切到技能栏。'],
   // the bag's character sheet
   csLevel: ['Lv', '等级'],
   csNoProfession: ['No profession', '无职业'],

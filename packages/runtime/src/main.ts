@@ -277,7 +277,7 @@ const people = new PeoplePanels({
   gift: (item) => send({ t: 'gift', item }),
   closeGift: () => send({ t: 'closeGift' }),
 })
-/** The skill bar, bottom left: the number keys cast from it once Shift+Tab has switched them to it. */
+/** The skill bar, bottom left: the number keys cast from it once F has switched them to it. */
 const skillbar = new SkillBar({ cast: (slot) => send({ t: 'cast', slot }), set: (slot, id) => send({ t: 'setSkill', slot, id }) })
 const minimap = new Minimap(() => openPanel('map', () => menu.toggleMap()))
 /** The tutorial's lessons (docs/prologue.md, the drills): the spotlight, the key to press, the tick. */
@@ -1242,7 +1242,7 @@ window.addEventListener('keydown', (e) => {
     syncAbilities()
     return
   }
-  // the number keys drive the bar that is up (Shift+Tab switches them): the toolbar's slots, or the skill bar's skills;
+  // the number keys drive the bar that is up (F switches them): the toolbar's slots, or the skill bar's skills;
   // over the skill tree they set the active skill under the pointer in that slot, whichever bar is up
   const numbered = slotOf(a)
   const onBar = numbered >= 0 && numbered < SKILLBAR_KEYS.length && (skillbar.keysOn || menu.skillsOpen) ? numbered : -1
@@ -1262,7 +1262,7 @@ window.addEventListener('keydown', (e) => {
   if (menu.anyOpen || dev.open) return
   if (a === 'bars') {
     e.preventDefault()
-    if (!e.repeat) skillbar.switchKeys()
+    if (!e.repeat && !skillbar.switchKeys() && hasModule('classes')) hud.message(t('barsNoSkill'))
     return
   }
   const dir = a && DIR_OF[a]

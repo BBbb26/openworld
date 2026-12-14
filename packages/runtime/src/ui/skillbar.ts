@@ -1,5 +1,5 @@
 // The skill bar (bottom left): the six slots of active skills (engine actives.ts), cast with the number keys 1–6
-// once Shift+Tab has switched them from the toolbar to it (main.ts; `keysOn`), or with a click. Each slot is a square,
+// once F has switched them from the toolbar to it (main.ts; `keysOn`), or with a click. Each slot is a square,
 // bevelled frame round the skill's picture, its key in the corner while the numbers are the bar's; while a skill
 // rests, a dark sweep runs round it with the seconds left, and it flashes when it is ready again (after the
 // skill bars of action games: Dungeon Fighter's). Hidden until an active skill is learned. A learned active skill goes in the first empty slot by itself;
@@ -17,7 +17,7 @@ export const SKILLBAR_KEYS = ['1', '2', '3', '4', '5', '6']
 export class SkillBar {
   private shown = ''
   private wasCooling: boolean[] = []
-  /** The number keys are the skill bar's (Shift+Tab), not the toolbar's. */
+  /** The number keys are the skill bar's (F), not the toolbar's. */
   keysOn = false
 
   constructor(private send: { cast: (slot: number) => void; set: (slot: number, id: string | null) => void }) {
@@ -43,9 +43,11 @@ export class SkillBar {
     })
   }
 
-  /** The number keys to the skill bar, or back to the toolbar; never to a bar not shown. */
-  switchKeys(): void {
-    this.setKeys(!this.keysOn && !$('#skillbar').classList.contains('hidden'))
+  /** The number keys to the skill bar, or back to the toolbar; never to a bar not shown (false then: nothing to switch to). */
+  switchKeys(): boolean {
+    const shown = !$('#skillbar').classList.contains('hidden')
+    this.setKeys(!this.keysOn && shown)
+    return shown || this.keysOn
   }
 
   private setKeys(on: boolean): void {

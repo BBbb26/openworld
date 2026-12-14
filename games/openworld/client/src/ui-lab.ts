@@ -35,7 +35,7 @@ header.querySelector<HTMLAnchorElement>('.lab-brand')!.href = '/'
 header.querySelector<HTMLAnchorElement>('.lab-language')!.href = zh ? '?lang=en' : '?lang=zh'
 const intro = element('section', 'lab-intro', [element('h1', '', [L('A place for every adventure.', '让每一次冒险，都有章可循。')]), element('p', '', [L('Shared windows, familiar controls. Resize the browser to explore each layout.', '统一的窗口、熟悉的操作。调整浏览器大小，查看各组件如何随空间重排。')])])
 const palette = element('div', 'lab-palette')
-for (const [name, token] of [[L('Ink','深墨'), 'ink'], [L('Walnut','暖木'), 'frame'], [L('Paper','纸张'), 'paper'], [L('Inset','凹面'), 'inset'], [L('Brass','旧金'), 'gold'], [L('Moss','苔绿'), 'green']]) {
+for (const [name, token] of [[L('Night','夜色'), 'night'], [L('Dusk','暮蓝'), 'dusk'], [L('Slate','石青'), 'slate'], [L('Ivory','象牙'), 'ink'], [L('Gilt','鎏金'), 'gold'], [L('Ember','余烬'), 'danger'], [L('Leaf','新叶'), 'good'], [L('Spirit','灵光'), 'spirit']]) {
   const swatch = element('span', 'lab-swatch', [name]); swatch.style.setProperty('--swatch', `var(--ui-${token})`); palette.append(swatch)
 }
 const launchers = element('nav', 'lab-launchers')

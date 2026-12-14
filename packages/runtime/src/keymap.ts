@@ -52,8 +52,9 @@ export function defaultKeys(): Keymap {
     draw: [k('KeyX')],
     sneak: [k('KeyV')],
   ability: [k('KeyZ')],
-    // the number keys drive the toolbar or the skill bar (main.ts): Shift+Tab switches them
-    bars: [k('Tab', true)],
+    // the number keys drive the toolbar or the skill bar (main.ts): F switches them (a free key under the left hand,
+    // beside the numbers; Shift+Tab before 2026-12-14, which a kept map gives up for it: `parse`)
+    bars: [k('KeyF')],
     row: [k('KeyR', true)],
     bag: [k('Tab'), k('KeyI')],
     craft: [k('KeyC')],
@@ -74,7 +75,7 @@ export function defaultKeys(): Keymap {
 export const same = (a: Binding, b: Binding) => a.code === b.code && !!a.shift === !!b.shift
 
 /**
- * The action a key does: one bound with Shift only while Shift is held (Shift+Tab switches the bars), one bound without it whether
+ * The action a key does: one bound with Shift only while Shift is held (Shift+R brings the next row), one bound without it whether
  * or not (Shift held to run, W still walks up), the Shift-bound one first.
  */
 export function actionOf(map: Keymap, code: string, shift: boolean): Action | undefined {
@@ -189,6 +190,10 @@ export function parse(raw: unknown): Keymap {
       .filter(bindable)
       .slice(0, PER_ACTION)
   }
+  // a map kept before the switch moved to F (v1): its old default, Shift+Tab, becomes F where F is free
+  const v = (raw as { v?: unknown }).v
+  const oldSwitch = out.bars.length === 1 && same(out.bars[0], k('Tab', true))
+  if ((typeof v !== 'number' || v < 2) && oldSwitch && !ACTIONS.some((a) => a !== 'bars' && out[a].some((b) => b.code === 'KeyF' && !b.shift))) out.bars = [k('KeyF')]
   // a key two actions hold: the first action keeps it
   const seen: Binding[] = []
   for (const a of ACTIONS) out[a] = out[a].filter((b) => (seen.some((x) => same(x, b)) ? false : (seen.push(b), true)))
@@ -196,7 +201,7 @@ export function parse(raw: unknown): Keymap {
 }
 
 export function serialize(map: Keymap): string {
-  return JSON.stringify({ v: 1, keys: map })
+  return JSON.stringify({ v: 2, keys: map })
 }
 
 // ---------------------------------------------------------------- names

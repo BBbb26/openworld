@@ -215,7 +215,9 @@ and when a tool knocks it (`core/strike`: an axe, a pickaxe or a hammer on a bui
 the `loosen` primitive, what it holds spilling out first); it is set up again by the right click or the build
 palette. What F did is so spread: picking up is E, a ripe crop is picked with the hand (`farm/pick` on
 `impulse/handle`), taking down is a tool's, a theft is E asked first (`Steal {target}?`), and a pocket picked is E
-sneaking.
+sneaking. What lies loose is drawn so the eye finds it (render/scene.ts `lootLook`, asked 2026-12-12): a white edge
+round its picture that breathes, a warm glow and a shadow on the ground under it as it floats a little, and now and
+then a glint; where the player's system asks for less motion, the edge and the glow alone.
 
 **The attack key.** Besides these, **Space** strikes straight ahead with the held weapon (else
 the one in the main hand, else a tool in hand — a torch swung —, else a fist; never an object that

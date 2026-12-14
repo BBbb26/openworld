@@ -146,7 +146,7 @@ class TrialPanel implements GamePanel {
     const now = this.current(f)
     this.ctx.host.innerHTML = `<section class="sheet wood tr-sheet" role="dialog" aria-modal="true" aria-labelledby="tr-title">
       <header><b id="tr-title">${zh ? '体验场' : 'Trial Grounds'}</b><span class="tr-now">${esc(now)}</span><button class="x" data-close aria-label="${zh ? '关闭' : 'Close'}">✕</button></header>
-      <nav class="tr-tabs" role="tablist">${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === this.tab}">${say(name)}</button>`).join('')}</nav>
+      <nav class="tr-tabs ui-tabs" role="tablist">${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === this.tab}">${say(name)}</button>`).join('')}</nav>
       <div class="tr-page">${this.page(f)}</div>
       <footer><span class="tr-note" aria-live="polite">${esc(this.note)}</span><span class="tr-help">${zh ? `场上召唤物 ${called.length} 个 · 打开面板时时间暂停` : `${called.length} called on the field · time stops while this is open`}</span></footer>
     </section>`
@@ -194,7 +194,8 @@ class TrialPanel implements GamePanel {
         <button class="primary tr-apply" data-apply>${zh ? `应用 · ${own.length} 个技能` : `Apply · ${own.length} skills`}</button>
       </div>
       <p class="tr-small">${zh ? '应用后：换上这个职业的武器和副手，等级 20，所有技能点重置；不勾"学满"就只给技能点，自己在技能树（K）里加。' : 'Applying hands over its weapon and off-hand piece at level 20, every point given back; unticked, the points are given to spend in the skill tree (K) yourself.'}</p>
-      <h3>${esc(castKeys(zh ? '3 · 技能栏（先点一格，再点技能放进去；施放：{key:bars} 切到技能栏，再按 {key:casts}）' : '3 · Skill bar (pick a slot, then a skill; to cast, {key:bars} turns the numbers to it, then {key:casts})', zh))}</h3>
+      <h3>${zh ? '3 · 技能栏' : '3 · Skill bar'}</h3>
+      <p class="tr-small">${esc(castKeys(zh ? '先点一格，再点技能放进去。施放：{key:bars} 切到技能栏，再按 {key:casts}。' : 'Pick a slot, then a skill. To cast, {key:bars} turns the numbers to the bar, then {key:casts}.', zh))}</p>
       <div class="tr-bar">${bar.map((s, i) => {
         const def = s && SKILL_BY_ID.get(s.id)
         return `<button class="tr-slot${i === this.slot ? ' on' : ''}" data-slot="${i}" title="${def ? say(def.name) : ''}"><i>${i + 1}</i>${def ? `<img src="${skillPng(def.icon ?? def.id)}" alt="">` : ''}</button>`
