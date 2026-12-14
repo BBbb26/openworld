@@ -603,3 +603,24 @@ wolf turns on you. The brook stays as it was.
 
 Checks in `games/openworld/content/test/drink.test.ts` cover shore access, changing water,
 interruption, household water supplies, competing goals, save/load and a second drink.
+
+## 29. A hare at the woodland edge (2026-12-13)
+
+On the Frostfang Coast, visit a wild plain that shares a side with wild forest. Stand more than
+four steps away and watch for a hare. When it nips a tuft of grass a few leaves scatter, and a
+heart appears. You can get there first and gather the grass yourself.
+
+- `wildChunkFor` reads the neighbouring sites. It adds a daytime appearance to that plain,
+  leaving the seeded placements and their IDs alone. The active map can gain one hare at 06:00,
+  10:00, 14:00 or 18:00 if none is present. A dormant map misses its turn.
+- The hare's `fleesFrom` names the tag for folk. It wakes and flees when someone approaches
+  without marking itself as an enemy or delaying autosave. It sleeps at night.
+  Only animals tagged `livestock` accept feed and household claims.
+- Its `grazePlant` preference uses the boar's short search, safeguards and one-hour interval.
+  The tuft answers the grazer's notice itself. Only hand picking gives cut grass. The ground
+  keeps its usual supply of tufts, one attempt every two game hours up to three per map.
+- The project's original four-direction sheet comes from `tools/src/art/animals.ts`. Rebuild it
+  from the repository root with `node --import tsx games/openworld/tools/src/art/animals.ts`.
+
+See `content/test/hare.test.ts` for grazing, competition, interruption and saves, and
+`tools/test/hare-art.test.ts` for the sixteen frames.

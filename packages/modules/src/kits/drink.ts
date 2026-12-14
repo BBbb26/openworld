@@ -12,7 +12,6 @@ export function drink(eng: Engine, e: Entity, source: string, walk: (x: number, 
   const { sipping, lookAgain } = kitsOf(eng)
   if (!ai || at.on !== 'tile' || (lookAgain.get(e) ?? 0) > now) return false
   const { map } = at
-  if (!w.fits(e, map, at.x, at.y)) return false
   const clear = (x: number, y: number) => {
     const tile = w.cellTop(map, x, y)
     return tile && !tile.frozenBy && !eng.ownerOf(tile) && !eng.isProtected(tile) && !w.covered(map, x, y)
