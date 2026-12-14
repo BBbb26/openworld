@@ -2206,6 +2206,10 @@
             "cooldown": {
               "type": "number"
             },
+            "forageAfter": {
+              "type": "number",
+              "description": "The next world tick at which this creature may forage after a meal."
+            },
             "loot": {
               "type": "array",
               "items": {

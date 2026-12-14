@@ -1321,6 +1321,8 @@ export interface AiData {
   /** A goal no way led to (one shut in a house): it does not look for a way there again until then. */
   noWay?: { x: number; y: number; until: number }
   cooldown?: number
+  /** The next world tick at which this creature may forage after a meal. */
+  forageAfter?: number
   loot?: string[] // item type ids
   /** Where it roams at night (creatures come out after dark); by day it keeps to `home`. */
   night?: Pos

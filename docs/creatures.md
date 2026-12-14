@@ -567,3 +567,22 @@ running is the morale of Total War and Mount & Blade.
 Checks: `tools/test/kinfall.test.ts` holds that a wolf felled beside a frost wolf leaves the frost wolf `enraged` with
 its attack two higher, and a boar beside them not; that a bat felled leaves the bat beside it `routed` and further from
 the one who felled it after three seconds; and that a wolf felled nine cells off goes unseen by its kin.
+
+## 27. Foraging (2026-12-13)
+
+Stand back in the woods by day and a boar may walk up to a loose raw mushroom. It turns towards
+the mushroom, leaves scatter, a heart appears and the mushroom is gone. Approaching an aggressive
+boar draws it away from its meal.
+
+- The kits module's paced `forage` goal comes after sleep, combat and needs, before home and idle.
+  Only the boar names a `forageFood` type. This preference adds no hunger clock or starvation.
+- Each turn it checks ground cells within six steps for unclaimed food. If there is any, the same
+  short search used for flanking finds the nearest reachable bite within six walking steps, clear
+  of fire and within the animal's leash. It remembers no target between steps.
+- On the same or a neighbouring cell it sends the food the same notice as a hand-fed creature
+  (`food/eaten`). Only after the food is gone does it remember the next feeding time in
+  `ai.forageAfter`, one game hour later. Both changes travel with the map's ordinary save data.
+  Animals on dormant maps do not forage.
+
+Checks in `games/openworld/content/test/forage.test.ts` include a generated forest, competing
+boars, an interrupted approach and a second meal after unloading and reloading the map.
