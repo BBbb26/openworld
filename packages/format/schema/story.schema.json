@@ -3384,6 +3384,14 @@
             "type": "string"
           }
         },
+        "afterRain": {
+          "type": "boolean",
+          "description": "Only the first dry appearance period after rain or a storm."
+        },
+        "openGround": {
+          "type": "boolean",
+          "description": "Only outdoors, clear of walls, roofs, areas, exits and the edges of the map."
+        },
         "where": {
           "type": "object",
           "properties": {

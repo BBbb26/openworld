@@ -397,6 +397,10 @@ export interface AppearDef {
   /** When: at night, however long the story's night has grown (World.isNight; instead of hours). */
   night?: boolean
   weather?: string[]
+  /** Only the first dry appearance period after rain or a storm. */
+  afterRain?: boolean
+  /** Only outdoors, clear of walls, roofs, areas, exits and the edges of the map. */
+  openGround?: boolean
   /** Which maps (for the world's own): by the map's zone and light. */
   where?: { zone?: 'peaceful' | 'combat'; light?: 'outdoor' | 'indoor' | 'dark' }
   /** A tag what appears carries (counted by `max`). */
