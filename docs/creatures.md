@@ -586,3 +586,20 @@ boar draws it away from its meal.
 
 Checks in `games/openworld/content/test/forage.test.ts` include a generated forest, competing
 boars, an interrupted approach and a second meal after unloading and reloading the map.
+
+## 28. Drinking at the brook (2026-12-13)
+
+By day the wolf east of the brook on the Pilgrim's Road can now walk to the bank, face the water
+and pause for a drink. A small splash marks a finished sip. Move close during the pause and the
+wolf turns on you. The brook stays as it was.
+
+- The wolf's `drinksAt` and `drinksFrom` pick the map and the natural shallow water there. Only
+  that habitat is enabled. The other wolf on the road is too far from the brook to reach it.
+- The paced forage goal tries food first. When a drink is due it searches for a safe bank within
+  five steps, with water one step beyond. A failed search waits 30 ticks before another attempt.
+- The wolf needs six uninterrupted ticks facing the same water from the same cell. A loaded game
+  starts an unfinished pause afresh. A completed drink sets `ai.drinkAfter` two game hours ahead.
+  This deadline is independent of a meal and of ordinary movement.
+
+Checks in `games/openworld/content/test/drink.test.ts` cover shore access, changing water,
+interruption, household water supplies, competing goals, save/load and a second drink.

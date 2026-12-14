@@ -439,7 +439,7 @@ const actorTypes: TypeDef[] = [
   P('actor/creature/slime/water_slime', 'water slime', '水史莱姆', { tags: ['watery'], props: { element: 'water' } }),
   P('actor/creature/slime/king_slime', 'Slime King', '史莱姆王', { tags: ['boss', 'large'], sprite: 'boss:slime', props: { speed: 9 } }),
   P('actor/creature/beast', 'beast', '野兽', { tags: ['beast', 'furry', 'flammable'], sprite: 'creature:wolf' }),
-  P('actor/creature/beast/wolf', 'wolf', '狼', { props: { speed: 4 } }),
+  P('actor/creature/beast/wolf', 'wolf', '狼', { props: { speed: 4, drinksAt: 'pilgrimway', drinksFrom: 'water' } }),
   P('actor/creature/beast/frost_wolf', 'frost wolf', '霜狼', { tags: ['icy'], props: { element: 'ice', speed: 4 } }),
   P('actor/creature/beast/boar', 'boar', '野猪', { sprite: 'creature:boar', props: { speed: 5, forageFood: 'item/food/mushroom/raw' } }),
   P('actor/creature/beast/bat', 'bat', '蝙蝠', { sprite: 'creature:bat', tags: ['flying'], props: { speed: 3, stance: 'air' } }),

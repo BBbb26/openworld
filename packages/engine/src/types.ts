@@ -1327,6 +1327,8 @@ export interface AiData {
   cooldown?: number
   /** The next world tick at which this creature may forage after a meal. */
   forageAfter?: number
+  /** The next world tick at which this creature may drink at a bank. */
+  drinkAfter?: number
   loot?: string[] // item type ids
   /** Where it roams at night (creatures come out after dark); by day it keeps to `home`. */
   night?: Pos
