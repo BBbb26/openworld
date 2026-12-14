@@ -74,14 +74,47 @@ a fire up close −35.5, a cave −41.8 — the ambience sits under the music, l
 
 ## 5. OpenWorld's table
 
-Firstlight's outdoor daytime cue (`firstlight`) uses the user-selected `车水马龙.wav`, encoded as
-`public/assets/lsw/Audio/Musics/che-shui-ma-long.ogg` (Vorbis quality 6, 44.1 kHz stereo, about 92 seconds).
-It keeps the village's 15–40 second daytime rests and its existing dusk cue. Rain and storms change the ambience,
-while the song still follows the hour. The Held Ground (`haven`)
-uses the same theme throughout the day and weather, with a fixed five-second rest after each play. Firstlight's
-general store uses the same cue as the village: entering or leaving keeps the current piece and its position (or its rest),
-including the square's dusk and night versions. Weather-based cues use the world's weather indoors too, and the
-ambience follows the roof. Other towns and interiors keep their existing tables. The dragon uses `战斗爽.wav`,
+Since 2026-12-12, at the user's request (some places' music was loud and busy), the title and every place play soft
+pieces from 喵法自然's music collection for the game *Depersonalization* (the README's credits). Their terms ask for the
+line 音乐由【喵法自然】提供 in the game: it stands in the title's settings (`cover.credit`). The pack's brisk 8-bit pieces
+are left to fights, bosses and scenes. `music.test.ts` holds that every place, at every hour and in every weather,
+resolves only to `own/` files. The catalogue names a piece by its number in the collection (`DP(n)`):
+
+| Number | The collection's tag (and its title) | Where |
+|---|---|---|
+| 3 | 蓝调_爵士_轻松_闲暇 (*Leisure Time*) | the shop |
+| 5 | 雨夜_淡淡悲伤 (*Dust Rain*) | rain in the wilds and the village, storms |
+| 11 | 极度悲伤的平静_回忆感_不可追 (*We Could Have...*) | dusk in the wilds and by the river, rain, ruins, Kneelfield |
+| 17 | 八音盒_孤独感 (*Lonely Musicbox*) | the title, dawn, the village's dusk, interiors |
+| 18 | 轻松_日常_静谧_空旷_巴赫风格 (*Relaxed Campus*) | the wilds, villages, the Held Ground, the mill, the river, the dell, the world map |
+| 22 | 最轻松_旮旯game的菜单 (*Menu*) | the night themes below, dawn, the village's night, the river, interiors |
+| 23 | 星夜_空旷_神远 (*Chrono Temple*) | the night themes below, Cloudtop, the forest, the temple |
+| 24 | 纯钢琴_葬礼 (*Sad Piano*) | night in the wilds, the village and indoors, storms, Kneelfield |
+| 26 | 心流_村庄夜晚_略鬼怪 (*Spiritual Moment*) | the barrow (below), the dark forest, the hollow, caves, crypts |
+| 37 | 结尾曲的淡然感 (结尾曲) | dusk in the wilds, the village and by the river, the village's rain, the Ford |
+| 38 | 找回记忆般却无可挽回的迷惘 (卡森德拉-回忆) | the title, Cloudtop, the forest, the dell |
+| 39 | 悠扬的小提琴_淡淡悲伤 (卡森德拉-轻松平常-1) | the wilds, villages, Firstlight, the mill, the Ford, the world map |
+| 40 | 都市蓝调 (卡森德拉-轻松平常-2) | villages, Firstlight, the Held Ground, the shop |
+| 43 | 冥想_内省 (思考内省-1) | night in the wilds, the temple, dungeons |
+| 47 | 下水道 | the hollow, ruins, caves, crypts, dungeons |
+
+By cue (each keeps its rest as before): the title 17, 38; Cloudtop 23, 38; the wilds (`field`) 18, 39, at dawn 22, 17, at
+dusk 37, 11, at night 24, 43, in rain 5, 11, in a storm 5, 24; a village 39, 18, 40, at dusk 37, 17, at night 22, 24, in
+rain 5, 37; Firstlight 40, 39; the Held Ground (`haven`) 40, 18 throughout the day and weather, with a fixed five-second
+rest after each play; the mill 39, 18; the river 18, 22, at dusk 37, 11; the Ford 39, 37; the forest 38, 23; the dark
+forest 26; the hollow 26, 47; the dell 38, 18; ruins 47, 11; Kneelfield 24, 11; an interior 22, 17, at night 24, 22; the
+shop 3, 40; the temple 43, 23; a cave 47, 26; a crypt 26, 47; a dungeon 47, 43; the world map 39, 18.
+
+The first three taken (22, 23, 26) were encoded as Ogg Vorbis; the other twelve are kept as the AAC (`.m4a`) they came
+in, with no second lossy pass (every browser plays AAC), their loudness measured by BS.1770 as `npm run loudness`
+measures it. 车水马龙 (`lsw/Audio/Musics/che-shui-ma-long.ogg`), Firstlight's and the Held Ground's earlier theme, stays
+in the assets, unused; the pack's music copies no cue names any more were dropped from `public/assets/na`, as
+`npm run assets` drops them.
+
+Firstlight keeps the village's 15–40 second daytime rests and its dusk cue. Rain and storms change the ambience,
+while Firstlight's pieces still follow the hour. Firstlight's general store uses the same cue as the village: entering
+or leaving keeps the current piece and its position (or its rest), including the square's dusk and night versions.
+Weather-based cues use the world's weather indoors too, and the ambience follows the roof. The dragon uses `战斗爽.wav`,
 encoded as `public/assets/lsw/Audio/Musics/battle-thrill.ogg` (about 61.5 seconds), looping without a rest;
 the White Knight and other bosses keep their music. Rebuild the world after changing a map's cue; loaded saves fetch
 the map data again, so the new cue also applies to existing characters.

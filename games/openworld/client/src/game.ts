@@ -142,6 +142,8 @@ export const CLIENT_GAME: ClientGame = {
       { map: 'holy.quarter-5', x: 37, y: 34, hour: 19, stand: [28, 43], zoom: 0.8 },
     ],
     companion: 'lsw/Companion/Fairy/SpriteSheet.png',
+    // the pack's art and music, and 喵法自然's music in the places (their terms ask this line in the game)
+    credit: { en: 'Art & music: Ninja Adventure (CC0) · Music provided by 喵法自然', zh: '美术与音乐：Ninja Adventure（CC0）· 音乐由【喵法自然】提供' },
     // the trial grounds (docs/trial.md): any profession on any path, any creature or boss, nothing saved
     trial: { start: TRIAL.start, panel: TRIAL.panel, name: { en: 'Trial Grounds', zh: '体验场' }, note: { en: 'Any profession, any monster or boss', zh: '任选职业试技能 · 任意怪物与首领' } },
   },

@@ -213,6 +213,9 @@ const SND = 'Audio/Sounds/'
 const MUS = 'Audio/Musics/'
 /** A piece of the pack's music by its name. */
 const M = (name: string) => `${MUS}${name}.ogg`
+/** A piece of 喵法自然's music for the game Depersonalization (the README's credits) by its number in their collection:
+ * the first three taken were encoded as Ogg Vorbis, the rest kept as the AAC they came in. */
+const DP = (n: number) => `own/Audio/Musics/depersonalization-${String(n).padStart(2, '0')}.${n === 22 || n === 23 || n === 26 ? 'ogg' : 'm4a'}`
 
 /** The Holy City's built ground (docs/showcase.md §3.5): its terraces, quays and walls in the pale warm limestone of its
  * buildings (tools/src/art/arch/materials.ts `s`), not the hills' slate. */
@@ -1230,10 +1233,11 @@ export const CATALOG: Catalog = {
   // The music (docs/music.md): a cue per map mood, in its versions for the hour and the weather, and the cues the runtime
   // asks for itself (title, battle, boss, and outdoor/indoor/dark for a map that names none) and the scenes ask for by
   // name. The wilds rest between their pieces (silence and the ambience); a village plays on with short rests. Every
-  // file is levelled by its measured loudness (loudness.json, `npm run loudness`).
+  // file is levelled by its measured loudness (loudness.json, `npm run loudness`). The places play 喵法自然's soft
+  // pieces; the pack's 8-bit ones are left to fights, bosses and scenes.
   music: {
-    firstlight_route_night: { tracks: ['own/Audio/Musics/depersonalization-22.ogg'], enterImmediately: true },
-    hollow_route_night: { tracks: ['own/Audio/Musics/depersonalization-23.ogg'], enterImmediately: true },
+    firstlight_route_night: { tracks: [DP(22)], enterImmediately: true },
+    hollow_route_night: { tracks: [DP(23)], enterImmediately: true },
     cloudtop_route: { like: 'cloudtop', ignoreWeather: true, at: { night: 'firstlight_route_night' } },
     firstlight_route: { like: 'firstlight', ignoreWeather: true, at: { night: 'firstlight_route_night' } },
     dawnhill_route: { like: 'field', ignoreWeather: true, at: { night: 'firstlight_route_night' } },
@@ -1242,49 +1246,49 @@ export const CATALOG: Catalog = {
     dusklea: { like: 'field', ignoreWeather: true, at: { night: 'hollow_route_night' } },
     hushwood: { like: 'forest', ignoreWeather: true, at: { night: 'hollow_route_night' } },
     thornwood_hollow: { like: 'hollow', ignoreWeather: true, at: { night: 'hollow_route_night' } },
-    // the title: its own pieces, whatever place shows behind it
-    title: { tracks: [M('38 - Intro'), M('22 - Dream')] },
-    // waking on Cloudtop: wonder and loneliness in the snow
-    cloudtop: { tracks: [M('19 - Ascension'), M('13 - Mystical')], rest: [45, 120], at: { night: 'field_night', storm: 'storm' } },
+    // the title: its own pieces, whatever place shows behind it: a music box's loneliness, a memory past mending
+    title: { tracks: [DP(17), DP(38)] },
+    // waking on Cloudtop: a starlit emptiness, wonder and loneliness in the snow
+    cloudtop: { tracks: [DP(23), DP(38)], rest: [45, 120], at: { night: 'field_night', storm: 'storm' } },
     // the wilds: a piece now and then, long rests between (Breath of the Wild, Minecraft)
-    field: { tracks: [M('31 - Sunny'), M('23 - Road'), M('35 - Adventure')], rest: [60, 150], at: { dawn: 'field_dawn', dusk: 'field_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
-    field_dawn: { tracks: [M('22 - Dream'), M('19 - Ascension')], rest: [45, 110] },
-    field_dusk: { tracks: [M('16 - Melancholia'), M('26 - Lost Village')], rest: [50, 120] },
-    field_night: { tracks: [M('29 - Lament'), M('30 - Ruins'), M('9 - Quiet')], rest: [90, 200] },
-    field_rain: { tracks: [M('16 - Melancholia'), M('7 - Sad Theme')], rest: [60, 140] },
-    storm: { tracks: [M('28 - Tension')], rest: [20, 60] },
+    field: { tracks: [DP(18), DP(39)], rest: [60, 150], at: { dawn: 'field_dawn', dusk: 'field_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
+    field_dawn: { tracks: [DP(22), DP(17)], rest: [45, 110] },
+    field_dusk: { tracks: [DP(37), DP(11)], rest: [50, 120] },
+    field_night: { tracks: [DP(24), DP(43)], rest: [90, 200] },
+    field_rain: { tracks: [DP(5), DP(11)], rest: [60, 140] },
+    storm: { tracks: [DP(5), DP(24)], rest: [20, 60] },
     // a village: plays on with short rests; its dusk by the fire, its night all but silent
-    village: { tracks: [M('33 - Calm Village'), M('36 - Village'), M('4 - Village')], rest: [15, 40], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
-    // Firstlight's daytime theme on the shared village music table.
-    firstlight: { tracks: ['lsw/Audio/Musics/che-shui-ma-long.ogg'], rest: [15, 40], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
-    village_dusk: { tracks: [M('27 - Chill'), M('6 - Story')], rest: [20, 60] },
-    village_night: { tracks: [M('9 - Quiet'), M('22 - Dream')], rest: [120, 260] },
-    village_rain: { tracks: [M('27 - Chill'), M('16 - Melancholia')], rest: [30, 80] },
-    haven: { tracks: ['lsw/Audio/Musics/che-shui-ma-long.ogg'], rest: [5, 5] },
+    village: { tracks: [DP(39), DP(18), DP(40)], rest: [15, 40], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
+    // Firstlight's own daytime pieces on the shared village music table.
+    firstlight: { tracks: [DP(40), DP(39)], rest: [15, 40], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
+    village_dusk: { tracks: [DP(37), DP(17)], rest: [20, 60] },
+    village_night: { tracks: [DP(22), DP(24)], rest: [120, 260] },
+    village_rain: { tracks: [DP(5), DP(37)], rest: [30, 80] },
+    haven: { tracks: [DP(40), DP(18)], rest: [5, 5] },
     // the mill on its brook, the river at the Reed Bend, the Ford
-    millbrook: { tracks: [M('31 - Sunny'), M('39 - Boat'), M('33 - Calm Village')], rest: [30, 90], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
-    river: { tracks: [M('39 - Boat'), M('18 - Aquatic')], rest: [40, 110], at: { dusk: 'river_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
-    river_dusk: { tracks: [M('26 - Lost Village'), M('7 - Sad Theme')], rest: [40, 110] },
-    ford: { tracks: [M('26 - Lost Village'), M('39 - Boat')], rest: [40, 110], at: { dusk: 'field_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
+    millbrook: { tracks: [DP(39), DP(18)], rest: [30, 90], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
+    river: { tracks: [DP(18), DP(22)], rest: [40, 110], at: { dusk: 'river_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
+    river_dusk: { tracks: [DP(37), DP(11)], rest: [40, 110] },
+    ford: { tracks: [DP(39), DP(37)], rest: [40, 110], at: { dusk: 'field_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
     // the woods: mystery by day, dark after it
-    forest: { tracks: [M('11 - Clearing'), M('13 - Mystical')], rest: [50, 130], at: { dusk: 'dark_forest', night: 'dark_forest', rain: 'field_rain', storm: 'storm' } },
-    dark_forest: { tracks: [M('37 - Dark Forest')], rest: [40, 120] },
-    hollow: { tracks: [M('30 - Ruins'), M('37 - Dark Forest')], rest: [40, 100], at: { night: 'dark_forest', storm: 'storm' } },
-    dell: { tracks: [M('30 - Ruins'), M('11 - Clearing')], rest: [50, 120], at: { dusk: 'dark_forest', night: 'dark_forest', rain: 'field_rain', storm: 'storm' } },
-    ruins: { tracks: [M('30 - Ruins'), M('14 - Curse')], rest: [40, 100], at: { storm: 'storm' } },
-    kneelfield: { tracks: [M('14 - Curse'), M('29 - Lament')], rest: [30, 90], at: { storm: 'storm' } },
-    // under a roof: quiet, quieter by night; the shop; the chapel's chant
-    interior: { tracks: [M('5 - Peaceful'), M('27 - Chill')], rest: [40, 120], at: { night: 'interior_night' } },
-    interior_night: { tracks: [M('9 - Quiet'), M('22 - Dream')], rest: [120, 240] },
-    shop: { tracks: [M('20 - Good Time'), M('32 - Manor')], rest: [10, 30] },
-    temple: { tracks: [M('12 - Temple'), M('3 - Revelation')], rest: [20, 60] },
+    forest: { tracks: [DP(38), DP(23)], rest: [50, 130], at: { dusk: 'dark_forest', night: 'dark_forest', rain: 'field_rain', storm: 'storm' } },
+    dark_forest: { tracks: [DP(26)], rest: [40, 120] },
+    hollow: { tracks: [DP(26), DP(47)], rest: [40, 100], at: { night: 'dark_forest', storm: 'storm' } },
+    dell: { tracks: [DP(38), DP(18)], rest: [50, 120], at: { dusk: 'dark_forest', night: 'dark_forest', rain: 'field_rain', storm: 'storm' } },
+    ruins: { tracks: [DP(47), DP(11)], rest: [40, 100], at: { storm: 'storm' } },
+    kneelfield: { tracks: [DP(24), DP(11)], rest: [30, 90], at: { storm: 'storm' } },
+    // under a roof: quiet, quieter by night; the shop's easy blues; the chapel's meditation
+    interior: { tracks: [DP(22), DP(17)], rest: [40, 120], at: { night: 'interior_night' } },
+    interior_night: { tracks: [DP(24), DP(22)], rest: [120, 240] },
+    shop: { tracks: [DP(3), DP(40)], rest: [10, 30] },
+    temple: { tracks: [DP(43), DP(23)], rest: [20, 60] },
     // the dark: caves, the barrow and its crypts, the abbey's hall
-    cave: { tracks: [M('2 - The Cave'), M('40 - Crypt')], rest: [30, 90] },
-    crypt: { tracks: [M('40 - Crypt'), M('14 - Curse')], rest: [20, 60] },
-    barrow_floors: 'own/Audio/Musics/depersonalization-26.ogg',
-    dungeon: { tracks: [M('21 - Dungeon'), M('30 - Ruins')], rest: [20, 60] },
+    cave: { tracks: [DP(47), DP(26)], rest: [30, 90] },
+    crypt: { tracks: [DP(26), DP(47)], rest: [20, 60] },
+    barrow_floors: DP(26),
+    dungeon: { tracks: [DP(47), DP(43)], rest: [20, 60] },
     // the world map: the road
-    worldmap: { tracks: [M('23 - Road'), M('35 - Adventure')], rest: [10, 30] },
+    worldmap: { tracks: [DP(39), DP(18)], rest: [10, 30] },
     // a map that names no mood (the backdrop's places, the wilds made from the seed)
     outdoor: { like: 'field' },
     indoor: { like: 'interior' },
