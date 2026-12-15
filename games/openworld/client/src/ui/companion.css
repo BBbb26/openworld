@@ -85,7 +85,7 @@
 .lm-plate {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; min-width: 176px; text-align: center;
   padding: 6px 28px 8px; border: 2px solid var(--ui-void);
-  background: linear-gradient(180deg, #2c2756f2, #151229f2);
+  background: #1d1a3af2;
   box-shadow: inset 0 0 0 1px var(--ui-gold-dark), 0 3px 0 #05040b, 0 0 22px #aa8cff59;
 }
 .lm-plate::before, .lm-plate::after { content: ''; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4px; background: var(--ui-diamond) center / 9px 9px no-repeat; image-rendering: pixelated; }
@@ -106,7 +106,7 @@
 .lm-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px 0 0; }
 
 /* what she says: her own light on the night */
-.lm-say { position: relative; padding: 10px 16px 12px 18px; background: linear-gradient(180deg, #322b66 0%, #241f4a 100%); border: 2px solid var(--ui-void); box-shadow: inset 0 0 0 1px #6b5fb0, inset 4px 0 0 var(--ui-spirit), 0 2px 0 var(--ui-void), 0 0 18px #aa8cff26; }
+.lm-say { position: relative; padding: 10px 16px 12px 18px; background: #2a2456; border: 2px solid var(--ui-void); box-shadow: inset 0 0 0 1px #6b5fb0, inset 4px 0 0 var(--ui-spirit), 0 2px 0 var(--ui-void); }
 .lm-who { display: flex; align-items: center; gap: 8px; font: 400 var(--ui-label)/1.6 var(--ui-font); color: var(--ui-spirit); letter-spacing: 0.08em; }
 .lm-who::before { content: ''; width: 9px; height: 9px; background: var(--ui-diamond) center / 9px 9px no-repeat; image-rendering: pixelated; }
 .lm-say p { margin: 2px 0 0; font: 400 var(--ui-body)/1.7 var(--ui-font); color: var(--ui-ink); }
@@ -124,14 +124,14 @@
 .lm-objs { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
 .lm-objs li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 12px 6px 10px; background: #0d0b1c99; border: 1px solid var(--ui-line); }
 .lm-check { display: grid; place-items: center; width: 18px; height: 18px; font: 400 12px/1 var(--ui-font); color: var(--ui-ink-dark); background: var(--ui-well-bg); border: 2px solid var(--ui-void); box-shadow: 0 0 0 1px var(--ui-line-light); }
-.lm-objs li.done .lm-check { background: var(--ui-green-grad); color: #f4ffe8; box-shadow: 0 0 0 1px #3f7a34; }
+.lm-objs li.done .lm-check { background: var(--ui-green-bg); color: #f4ffe8; box-shadow: 0 0 0 1px #3f7a34; }
 .lm-objs li.done .lm-obj { color: var(--ui-faint); text-decoration: line-through; }
 .lm-objs li.opt { opacity: 0.8; }
 .lm-obj { font: 400 var(--ui-body)/1.5 var(--ui-font); color: var(--ui-ink); }
 .lm-obj small { color: var(--ui-muted); font-size: var(--ui-label); }
 .lm-where { display: block; font: 400 var(--ui-label)/1.6 var(--ui-font); color: var(--ui-info); }
 .lm-bar { width: 86px; height: 8px; background: #0d0b1c; border: 1px solid var(--ui-void); box-shadow: 0 1px var(--ui-line); overflow: hidden; }
-.lm-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ui-gold-dark), var(--ui-gold)); }
+.lm-bar i { display: block; height: 100%; background: var(--ui-gold); }
 .lm-objs em { font: 400 var(--ui-label)/1.5 var(--ui-font); font-style: normal; color: var(--ui-gold-light); }
 .lm-log { min-height: 32px; padding: 2px 14px; font-size: var(--ui-control); flex-direction: row; }
 
@@ -162,13 +162,13 @@
 .lm-seals { display: flex; flex-direction: column; gap: 8px; }
 .lm-seal { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 10px 16px 10px 12px; background: var(--ui-card-bg); border: 2px solid var(--ui-void); box-shadow: var(--ui-card-shadow); cursor: default; }
 .lm-seal:hover { border-color: var(--ui-gold-dark); }
-.lm-seal.mine { background: var(--ui-selected-grad); border-color: var(--ui-gold); box-shadow: inset 0 1px #8177c4, 0 2px 0 var(--ui-void), 0 0 14px #d8a84e40; }
+.lm-seal.mine { background: var(--ui-selected-bg); border-color: var(--ui-gold); box-shadow: inset 0 1px #8177c4, 0 2px 0 var(--ui-void), 0 0 14px #d8a84e40; }
 .lm-seal.sealed { background: #0d0b1c99; box-shadow: inset 0 0 0 1px var(--ui-line); }
 .lm-seal.sealed .lm-seal-body { opacity: 0.6; }
-.lm-medal { position: relative; display: grid; place-items: center; width: 48px; height: 48px; background: var(--ui-primary-grad); border: 2px solid var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, inset 0 0 0 3px #ffe19a, inset 0 0 0 4px #9a7230, 0 2px 0 var(--ui-void); }
+.lm-medal { position: relative; display: grid; place-items: center; width: 48px; height: 48px; background: var(--ui-primary-bg); border: 2px solid var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, inset 0 0 0 3px #ffe19a, inset 0 0 0 4px #9a7230, 0 2px 0 var(--ui-void); }
 .lm-medal b { font: 400 var(--ui-title)/1 var(--ui-font); color: var(--ui-ink-dark); text-shadow: 0 1px #ffe9ab; }
 .lm-seal.mine .lm-medal { animation: lmMedal 2.4s ease-in-out infinite; }
-.lm-seal.sealed .lm-medal { background: linear-gradient(180deg, #3a3470 0%, #2a2552 100%); box-shadow: inset 0 1px var(--ui-line-light), inset 0 0 0 3px #2a2552, inset 0 0 0 4px var(--ui-line), 0 2px 0 var(--ui-void); }
+.lm-seal.sealed .lm-medal { background: var(--ui-button-bg); box-shadow: inset 0 1px var(--ui-line-light), inset 0 0 0 3px #2a2552, inset 0 0 0 4px var(--ui-line), 0 2px 0 var(--ui-void); }
 .lm-seal.sealed .lm-medal b { color: var(--ui-muted); text-shadow: none; }
 .lm-medal i { position: absolute; right: -6px; bottom: -6px; font-size: 12px; font-style: normal; filter: grayscale(1) drop-shadow(0 1px 0 #000); }
 .lm-seal-body { min-width: 0; }

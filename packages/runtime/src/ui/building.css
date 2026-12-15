@@ -10,14 +10,14 @@
   min-height: 0; padding: 0; overflow: hidden;
   border: 8px solid var(--ui-frame);
   border-image: url('./assets/window-frame-small.svg') 8 / 8px / 0 stretch;
-  color: var(--ui-ink); background: var(--ui-weave), var(--ui-paper-grad); background-clip: padding-box;
+  color: var(--ui-ink); background: var(--ui-paper-bg); background-clip: padding-box;
   box-shadow: var(--ui-shadow); font: 400 12px/1.5 var(--ui-font);
 }
-.build-panel > header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; min-height: 48px; padding: 6px 8px 6px 12px; gap: 8px; color: var(--ui-ink); background: var(--ui-wood-grad); border-bottom: 2px solid var(--ui-void); box-shadow: inset 0 1px #4d4585, inset 0 -1px var(--ui-gold-deep); }
+.build-panel > header { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; min-height: 48px; padding: 6px 8px 6px 12px; gap: 8px; color: var(--ui-ink); background: var(--ui-head-bg); border-bottom: 2px solid var(--ui-void); box-shadow: inset 0 1px #4d4585, inset 0 -1px var(--ui-gold-deep); }
 .build-panel > header strong { font: 400 var(--ui-body)/1.25 var(--ui-font); color: var(--ui-gold-light); text-shadow: 0 2px var(--ui-void); }
 /* its close button quiet until the pointer comes, as every window's head has */
 .build-panel > header [data-close] { color: var(--ui-muted); background: #100e22; border-color: var(--ui-void); box-shadow: inset 0 0 0 1px var(--ui-line), 0 1px 0 #4d4585; }
-.build-panel > header [data-close]:hover:not(:disabled) { background: var(--ui-danger-grad); color: #fff1e6; box-shadow: inset 0 1px #f39a82, 0 1px 0 var(--ui-void); }
+.build-panel > header [data-close]:hover:not(:disabled) { background: var(--ui-danger-bg); color: #fff1e6; box-shadow: inset 0 1px #f39a82, 0 1px 0 var(--ui-void); }
 .build-panel > nav { display: flex; flex: 0 0 auto; gap: 0; margin: 4px 12px 0; padding: 0; border-bottom: 2px solid var(--ui-void); box-shadow: 0 1px var(--ui-line); }
 .build-panel > nav button {
   flex: 1; min-width: 0; min-height: 36px; margin-bottom: -2px; padding: 6px 8px;
@@ -25,7 +25,7 @@
   background: transparent; color: var(--ui-muted); box-shadow: none; font-size: 12px;
 }
 .build-panel > nav button.chosen, .build-panel > nav button.chosen:hover {
-  background: var(--ui-button-grad); color: var(--ui-gold-light);
+  background: var(--ui-button-bg); color: var(--ui-gold-light);
   border-color: var(--ui-void);
   box-shadow: inset 0 1px var(--ui-line-light), inset 0 -2px var(--ui-gold);
 }

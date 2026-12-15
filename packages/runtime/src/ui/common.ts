@@ -65,8 +65,8 @@ export const STRINGS: Record<string, [string, string]> = {
   // the bar switch pressed with no skill bar up: nothing to switch to yet
   barsNoSkill: ['No active skill yet: learn one in the skill tree ({key:skills}), and {key:bars} switches the number keys to the skill bar.', '还没有主动技能：在技能树（{key:skills}）里学一个，之后按 {key:bars} 就能把数字键切到技能栏。'],
   // the bag's character sheet
-  csLevel: ['Lv', '等级'],
-  csNoProfession: ['No profession', '无职业'],
+  csLevel: ['Lv', 'Lv'],
+  csCharacter: ['Character', '角色'],
   csHealth: ['Health', '生命'],
   csFood: ['Food', '饱食'],
   csAttack: ['Attack', '攻击'],
@@ -93,9 +93,7 @@ export const STRINGS: Record<string, [string, string]> = {
   csKarmaTip: ['Good deeds win the good over faster; evil deeds, the wicked', '善行使善良的人更快亲近你，恶行则让邪恶的人更快亲近你'],
   csFaith: ['Faith', '信念'],
   csFaithTip: ['How you stand with the Church: prayer at altars and shrines raises it, spreading unbelief lowers it; the story turns on it', '你与教会的关系：在祭坛和圣龛祈祷会升高，散布无神论会降低；会改变剧情走向'],
-  csAttributes: ['Attributes', '属性'],
   csPack: ['Pack', '行囊'],
-  csPurse: ['Coin carried', '身上带的钱'],
   'slot:ear': ['Earring', '耳环'],
   'slot:head': ['Head', '头'],
   'slot:neck': ['Necklace', '项链'],
@@ -116,11 +114,6 @@ export const STRINGS: Record<string, [string, string]> = {
   invKeyShiftClick: ['Shift + click', 'Shift+左键'],
   invDoMove: ['toolbar ↔ bag', '快捷栏 ↔ 背包'],
   invDoRow: ['next row up', '换一行到快捷栏'],
-  invCountTip: ['Slots filled, of the bag\'s', '已用的格子 / 背包的格子'],
-  invHelp: [
-    'Click to pick up a whole stack, then click to place or swap · right click: use, equip or drop menu · Shift+right click: pick up half (rounded up) · Shift+click: toolbar ↔ bag · {key:row}: next row to the toolbar · click a worn piece to take it off',
-    '左键拿起整堆，再点放置或交换 · 右键打开使用、装备或丢弃菜单 · Shift+右键拿起一半（向上取整） · Shift+左键：快捷栏↔背包 · {key:row}：换一行到快捷栏 · 点击已装备物品可卸下',
-  ],
   // the tooltip: a creature's own piece (its kind's `trophy`), and whose
   tipTrophy: ['Trophy', '战利品'],
   tipDroppedBy: ['dropped by {kind}', '{kind}掉落'],

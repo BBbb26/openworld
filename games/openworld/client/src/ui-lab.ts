@@ -2,7 +2,7 @@ import '@openworld/runtime/src/styles.css'
 import '@openworld/runtime/src/ui/game.css'
 import '@openworld/runtime/src/ui/polish.css'
 import {
-  attributeRow, badge, button, checkbox, confirmDialog, createWindow, currency, element, emptyState, field, icon,
+  attributeRow, badge, button, checkbox, confirmDialog, createWindow, currency, element, emptyState, field, icon, iconButton,
   input, itemGrid, itemSlot, materialRow, notification, progress, select, shortcut, slider, tabs,
   type UiWindow,
 } from '@openworld/runtime/src/ui/components/index.ts'
@@ -55,15 +55,15 @@ const states = element('section', 'lab-states', [element('h2', '', [L('Small det
 root.append(header, intro, palette, launchers, states, status)
 
 const items = [
-  ['A well-worn sword','旧铁剑','Items/Weapons/Sword2/Sprite.png'],
-  ['A traveller’s fishing rod','旅人的鱼竿','Items/Weapons/Fishing Rod/Sprite.png'],
-  ['Oak hammer','橡木锤','Items/Weapons/Hammer/Sprite.png'],
-  ['Amber ring','琥珀戒指','Ui/Skill Icon/Items & Weapon/Ring.png'],
-  ['Leather boots','旅途短靴','Ui/Skill Icon/Items & Weapon/Boot.png'],
-  ['A letter from the far bank','来自河对岸的一封长信','Ui/Skill Icon/Items & Weapon/Amulet.png'],
+  ['A well-worn sword','旧铁剑','lsw/Items/Gear/Sword.png'],
+  ['A traveller’s fishing rod','旅人的鱼竿','na/Items/Weapons/Fishing Rod/Sprite.png'],
+  ['Oak hammer','橡木锤','lsw/Items/Gear/Warhammer.png'],
+  ['Amber ring','琥珀戒指','lsw/Items/Gear/Ring.png'],
+  ['Leather boots','旅途短靴','lsw/Items/Gear/Boots.png'],
+  ['A letter from the far bank','来自河对岸的一封长信','na/Items/Other/Letter.png'],
 ]
 function itemArt(index: number): HTMLImageElement {
-  const img = element('img'); img.src = `/assets/na/${items[index % items.length][2]}`; img.alt = ''; img.draggable = false; return img
+  const img = element('img'); img.src = `/assets/${items[index % items.length][2]}`; img.alt = ''; img.draggable = false; return img
 }
 function slots(): HTMLElement {
   const grid = itemGrid(Array.from({ length: 30 }, (_, i) => {
@@ -88,10 +88,14 @@ function open(id: string): void {
   win.surface.dataset.sample = id
   if (id === 'bag') {
     const card = element('section', 'cs')
-    const stats = element('div', 'cs-stats', [attributeRow(L('Health','生命'), '40 / 40'), attributeRow(L('Attack','攻击'),'12'), attributeRow(L('Defence','防御'),'8'), attributeRow(L('Luck','幸运'),'+5%')])
-    const figure = element('div', 'lab-figure', [icon('bag'), element('span', '', [L('The traveller','旅人')]), badge(L('Level 8','等级 8'),'good')])
-    card.append(element('div','cs-head',[L('Character','角色装备')]), figure, stats)
-    const side = element('section','inv-side',[element('div','lab-row',[element('h3','',[L('Pack','行囊')]),currency(128,L('coins','金币'))]),slots(),element('div','lab-row',[button({label:L('Organize','整理'),onClick:()=>log(L('Pack organized','行囊已整理'))}),button({label:L('Put down','放下'),disabled:true})]),element('p','inv-help ui-muted',[L('Click to select. Right-click for actions. Your items keep their order when the grid changes width.','点击选择，右键查看操作。窗口变窄时，物品格会重排，物品顺序保持一致。')])])
+    // (as the bag itself: no heading over a part, a picture where one says it, a button's name on hover)
+    const stats = element('div', 'cs-stats', [attributeRow(L('Attack','攻击'),'12'), attributeRow(L('Defence','防御'),'8'), attributeRow(L('Luck','幸运'),'+5%')])
+    const figure = element('div', 'lab-figure', [icon('bag'), badge('Lv 8','good')])
+    card.append(figure, stats)
+    const drop = iconButton('drop', L('Put down','放下'), () => {})
+    drop.disabled = true
+    const tools = element('div','lab-row lab-tools',[currency(128,L('coins','金币')), iconButton('sort', L('Organize','整理'), () => log(L('Pack organized','行囊已整理'))), drop])
+    const side = element('section','inv-side',[tools,slots()])
     win.body.append(element('div','inv-wrap',[card,side]))
   } else if (id === 'settings') {
     win.body.append(element('div','options',[

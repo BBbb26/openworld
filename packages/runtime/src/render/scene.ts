@@ -2610,12 +2610,14 @@ export class WorldScene extends Phaser.Scene {
       if (!isMe && v.snap.tags.includes('creature') && !v.snap.boss && !v.jolt) v.jolt = { at: this.time.now, dx: dx * 4, dy: dy * 4, lunge: true }
       return
     }
-    const [frame] = spriteFrames(this, `ico:${key}`, d)
+    // the weapon in the hand: its own picture for that, else its icon
+    const pic = d.hand ?? d
+    const [frame] = spriteFrames(this, `${d.hand ? 'hand' : 'ico'}:${key}`, pic)
     const [dx, dy] = dirVec(dir)
     // the hand: before the body, to its right side as it faces (behind it, facing away)
     const hand = { down: [5, -6], up: [-5, -8], left: [-4, -7], right: [4, -7] }[dir as 'down'] ?? [5, -6]
     const facing = (Math.atan2(dy, dx) * 180) / Math.PI
-    const img = this.add.image(hand[0], hand[1], d.img, frame)
+    const img = this.add.image(hand[0], hand[1], pic.img, frame)
     if (dir === 'up') v.root.addAt(img, Math.max(0, v.root.getIndex(v.body)))
     else v.root.add(img)
     const gone = (delay = 0) => this.tweens.add({ targets: img, alpha: 0, delay, duration: 90, onComplete: () => img.destroy() })

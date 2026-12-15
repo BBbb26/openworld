@@ -23,14 +23,14 @@
 /* the corner's buttons: a count on one, lit when it calls */
 .cbtn .badge { right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 3px; font: 400 12px/14px var(--ui-font); color: #fff1e6; background: var(--ui-red); border: 1px solid var(--ui-void); box-shadow: 0 0 0 1px #f39a82; }
 .cbtn .badge.calm { background: var(--ui-slate-light); box-shadow: 0 0 0 1px var(--ui-line-light); }
-.cbtn.flash { background: var(--ui-primary-grad); border-color: var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void), 0 0 12px #ffe19a80; }
+.cbtn.flash { background: var(--ui-primary-bg); border-color: var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void), 0 0 12px #ffe19a80; }
 .cbtn kbd { left: -4px; bottom: -6px; font: 400 12px/14px var(--ui-font); }
 
 /* a trainer's professions */
 .pf-section { margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
 .pf-sub { margin: 12px 0 8px; font: 400 var(--ui-body)/1.4 var(--ui-font); color: var(--ui-gold); }
 .pf-card { gap: 14px; align-items: center; padding: 10px 14px; border: 2px solid var(--ui-void); }
-.pf-card.mine { background: var(--ui-selected-grad); border-color: var(--ui-gold); box-shadow: inset 0 1px #8177c4, 0 2px 0 var(--ui-void), 0 0 14px #d8a84e40; }
+.pf-card.mine { background: var(--ui-selected-bg); border-color: var(--ui-gold); box-shadow: inset 0 1px #8177c4, 0 2px 0 var(--ui-void), 0 0 14px #d8a84e40; }
 .pf-icon { width: 48px; height: 48px; border-radius: 0; background: var(--ui-well-bg); border: 2px solid var(--ui-void); box-shadow: 0 0 0 1px var(--ui-gold-dark); }
 .pf-body b { font: 400 var(--ui-body)/1.4 var(--ui-font); color: var(--ui-gold-light); }
 .pf-doc { margin: 2px 0; color: var(--ui-ink); }
@@ -85,16 +85,16 @@
 .keys-page .kp-head { top: 52px; padding-block: 4px; font-weight: 400; color: var(--ui-gold); background: #1b1836; border-bottom: 1px solid var(--ui-gold-deep); }
 .keys-page .kp-bar { background: #1b1836; border-bottom: 1px solid var(--ui-line); }
 .keys-page .kp-state { color: var(--ui-muted); }
-.keys-page .kp-save:not([disabled]) { font-weight: 400; color: var(--ui-ink-dark); background: var(--ui-primary-grad); border-color: var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void); text-shadow: 0 1px #ffe9ab; }
+.keys-page .kp-save:not([disabled]) { font-weight: 400; color: var(--ui-ink-dark); background: var(--ui-primary-bg); border-color: var(--ui-void); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void); text-shadow: 0 1px #ffe9ab; }
 .keys-page .kp-ask { color: var(--ui-ink); background: #d8a84e1f; border: 1px solid var(--ui-gold-dark); border-radius: 0; }
 .keys-page .kp-key { min-height: 28px; padding: 2px 8px; font: 400 var(--ui-label)/1.5 var(--ui-font); border-radius: 0; }
 .keys-page .kp-key.new { box-shadow: inset 0 0 0 1px var(--ui-gold), 0 2px 0 var(--ui-void); color: var(--ui-gold-light); }
-.keys-page .kp-key.asking { color: var(--ui-ink-dark); background: var(--ui-primary-grad); }
+.keys-page .kp-key.asking { color: var(--ui-ink-dark); background: var(--ui-primary-bg); }
 .keys-page .kp-reset { min-height: 28px; padding: 2px 8px; }
 .options input.vol { accent-color: var(--ui-gold); }
 
 /* a lesson's key over what is taught, and the tick when it is done */
-.lesson-key b { padding: 2px 10px; font: 400 var(--ui-body)/1.4 var(--ui-font); color: var(--ui-ink-dark); background: var(--ui-primary-grad); border: 2px solid var(--ui-void); border-radius: 0; box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 3px 0 var(--ui-void), 0 0 14px #ffe19a80; text-shadow: 0 1px #ffe9ab; }
+.lesson-key b { padding: 2px 10px; font: 400 var(--ui-body)/1.4 var(--ui-font); color: var(--ui-ink-dark); background: var(--ui-primary-bg); border: 2px solid var(--ui-void); border-radius: 0; box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 3px 0 var(--ui-void), 0 0 14px #ffe19a80; text-shadow: 0 1px #ffe9ab; }
 .lesson-key span { font: 400 var(--ui-label)/1.5 var(--ui-font); color: var(--ui-ink); text-shadow: 1px 0 var(--ui-void), -1px 0 var(--ui-void), 0 1px var(--ui-void), 0 -1px var(--ui-void); }
 .lesson-done { font: 400 var(--ui-cover)/1 var(--ui-font); color: var(--ui-good); text-shadow: 0 4px var(--ui-void), 2px 0 var(--ui-void), -2px 0 var(--ui-void), 0 -2px var(--ui-void); }
 
@@ -145,7 +145,7 @@
 .fade #fadeText { font: 400 var(--ui-title)/1.6 var(--ui-font); letter-spacing: 0.08em; color: var(--ui-ink); }
 /* experience: a thin gilt line over the bar, the level on it */
 .xpbar { height: 8px; background: #0d0b1c; border: 2px solid var(--ui-void); border-radius: 0; box-shadow: 0 1px 0 var(--ui-line); }
-.xpbar .fill { background: linear-gradient(180deg, var(--ui-gold-light), var(--ui-gold)); }
+.xpbar .fill { background: var(--ui-gold); }
 .xpbar .lv { top: -14px; font: 400 var(--ui-body)/1 var(--ui-font); color: var(--ui-gold-light); text-shadow: 1px 0 var(--ui-void), -1px 0 var(--ui-void), 0 1px var(--ui-void), 0 -1px var(--ui-void), 0 2px var(--ui-void); }
 /* the world map's words */
 .wm-name { font: 400 var(--ui-label)/1.5 var(--ui-font); color: var(--ui-ink); }

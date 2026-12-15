@@ -388,7 +388,7 @@ export class Hud {
     $('#obTitle').textContent = tx(q.title)
     $('#obProgress').innerHTML = open
       .slice(0, 4)
-      .map((o) => `<div>· ${esc(tx(o.text))}${o.need ? ` ${o.have}/${o.need}` : ''}${o.where ? ` <em>→ ${esc(tx(o.where))}</em>` : ''}</div>`)
+      .map((o) => `<div class="ob-goal"><i class="ob-mark" aria-hidden="true"></i><span>${esc(tx(o.text))}${o.need ? ` <b>${o.have}/${o.need}</b>` : ''}${o.where ? ` <em>→ ${esc(tx(o.where))}</em>` : ''}</span></div>`)
       .join('')
   }
 

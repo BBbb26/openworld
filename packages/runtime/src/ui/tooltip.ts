@@ -1,6 +1,7 @@
 // The item tooltip (after Minecraft's): hover an item in the toolbar, the bag, a chest or the crafting panel and a dark
 // box in a gilt line follows the cursor. The name in its quality's colour (the same its slot is framed in); what kind
-// of thing it is; "When held:" with its attack in green; what a tool does and what food restores in blue and gold;
+// of thing it is and where it is worn; its numbers in green — a group of lines is told from the next by a gap and by
+// its colour, never by a heading over it (2026-12-15) —; what a tool does and what food restores in blue and gold;
 // its traits as lore in the companion's violet; statuses and an owner in red. The colours are the interface's own
 // (docs/ui.md, tokens.css), a little brighter where a line must read as its element.
 
@@ -102,47 +103,47 @@ export function tooltipHtml(it: ItemInfo, ctx: TipContext): string {
   // what a tier is, in the game's words (its texts' `tier:<quality>`: OpenWorld's Vowbound and Stigmatic)
   const tier = quality && gameText(`tier:${quality}`)
   if (tier) out.push(line(esc(tier), QUALITY_COLOR[quality!] ?? TIP.name, 'lore'))
+  // what kind of thing it is, and where on the body it goes (a weapon's place is the hand that holds it: not said)
   const family = it.type.split('/')[1]
-  if (KIND[family]) out.push(line(L(...KIND[family]), TIP.note))
-  // when held: the blow it makes (Minecraft's attributes, dark green)
+  const worn = typeof p.slot === 'string' && p.slot !== 'weapon' && SLOT[p.slot] ? L(...SLOT[p.slot]) : ''
+  const kind = [KIND[family] ? L(...KIND[family]) : '', worn].filter(Boolean).join(' · ')
+  if (kind) out.push(line(kind, TIP.note))
+  // its numbers (Minecraft's attributes, green), a group of them after a gap: no heading says when they count —
+  // a weapon's are the blow it makes, a worn piece's what it gives where it is worn
+  const group = (lines: string[]) => lines.length && out.push('<div class="gap"></div>', ...lines)
+  // held: the blow it makes
   const power = typeof p.power === 'number' ? p.power : undefined
   const range = typeof p.range === 'number' ? p.range : 1
   const element = typeof p.element === 'string' ? ELEMENT[p.element] : undefined
-  if (power !== undefined || element) {
-    out.push('<div class="gap"></div>', line(L('When held:', '拿在手上时：'), TIP.note))
-    if (power !== undefined) out.push(line(` ${ctx.atk + power} ${L('Attack Damage', '攻击伤害')}`, TIP.good))
-    if (range > 1) out.push(line(` ${range} ${L('Reach', '攻击距离')}`, TIP.good))
-    if (element) out.push(line(` ${L('Element', '元素')}: ${L(element[0], element[1])}`, element[2]))
-  }
+  const numbers: string[] = []
+  if (power !== undefined) numbers.push(line(`${ctx.atk + power} ${L('Attack Damage', '攻击伤害')}`, TIP.good))
+  if ((power !== undefined || element) && range > 1) numbers.push(line(`${range} ${L('Reach', '攻击距离')}`, TIP.good))
+  if (element) numbers.push(line(`${L('Element', '元素')}: ${L(element[0], element[1])}`, element[2]))
   // a weapon's own traits (the legendary arms; a piece worn elsewhere says its own below)
   const pct = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.round(v * 100) : 0)
   const wornElsewhere = typeof p.slot === 'string' && p.slot !== 'weapon'
-  if (!wornElsewhere && pct(p.critChance)) out.push(line(` +${pct(p.critChance)}% ${L('Critical Chance', '暴击率')}`, TIP.good))
-  if (pct(p.attackHaste)) out.push(line(` +${pct(p.attackHaste)}% ${L('Attack Speed', '攻击速度')}`, TIP.good))
-  if (typeof p.lifesteal === 'number' && p.lifesteal > 0 && !wornElsewhere) out.push(line(` +${p.lifesteal} ${L('Health per hit', '生命/每次命中')}`, TIP.good))
+  if (!wornElsewhere && pct(p.critChance)) numbers.push(line(`+${pct(p.critChance)}% ${L('Critical Chance', '暴击率')}`, TIP.good))
+  if (pct(p.attackHaste)) numbers.push(line(`+${pct(p.attackHaste)}% ${L('Attack Speed', '攻击速度')}`, TIP.good))
+  if (typeof p.lifesteal === 'number' && p.lifesteal > 0 && !wornElsewhere) numbers.push(line(`+${p.lifesteal} ${L('Health per hit', '生命/每次命中')}`, TIP.good))
   // worn in the off hand (the arm slot): its defence and block (at most half the blows)
   if (p.slot === 'arm') {
-    out.push('<div class="gap"></div>', line(L('In the off hand:', '装备在副手时：'), TIP.note))
-    if (typeof p.def === 'number' && p.def > 0) out.push(line(` +${p.def} ${L('Defence', '防御')}`, TIP.good))
-    if (pct(p.block)) out.push(line(` ${Math.min(50, pct(p.block))}% ${L('Block Chance', '格挡率')}`, TIP.good))
+    if (typeof p.def === 'number' && p.def > 0) numbers.push(line(`+${p.def} ${L('Defence', '防御')}`, TIP.good))
+    if (pct(p.block)) numbers.push(line(`${Math.min(50, pct(p.block))}% ${L('Block Chance', '格挡率')}`, TIP.good))
   }
-  // worn anywhere else on the body: what it gives (a cost in red: the Stigmatic ask something back); in the off hand,
-  // said under the off hand's line above
+  // worn anywhere on the body: what it gives (a cost in red: the Stigmatic ask something back)
   if (typeof p.slot === 'string' && SLOT[p.slot]) {
     const stat = (v: unknown, en: string, zh: string, pctOf = false) => {
       if (typeof v !== 'number' || !v) return
       const n = pctOf ? Math.round(v * 100) : v
-      out.push(line(` ${n > 0 ? '+' : ''}${n}${pctOf ? '%' : ''} ${L(en, zh)}`, n > 0 ? TIP.good : TIP.bad))
+      numbers.push(line(`${n > 0 ? '+' : ''}${n}${pctOf ? '%' : ''} ${L(en, zh)}`, n > 0 ? TIP.good : TIP.bad))
     }
-    if (p.slot !== 'arm') {
-      out.push('<div class="gap"></div>', line(L(`When worn (${SLOT[p.slot][0]}):`, `穿戴在${SLOT[p.slot][1]}时：`), TIP.note))
-      stat(p.def, 'Defence', '防御')
-    }
+    if (p.slot !== 'arm') stat(p.def, 'Defence', '防御')
     stat(p.atk, 'Attack', '攻击')
     stat(p.xpRate, 'Experience', '经验', true)
   }
+  group(numbers)
   // the traits a Vowbound piece keeps of its vow (and any piece that has them), wherever it is worn or held
-  const trait = (v: unknown, en: string, zh: string) => typeof v === 'number' && v > 0 && out.push(line(` ${L(en, zh)}`, '#c77dff'))
+  const trait = (v: unknown, en: string, zh: string) => typeof v === 'number' && v > 0 && out.push(line(L(en, zh), '#c77dff'))
   const pctv = (v: unknown) => Math.round(Number(v) * 100)
   if (typeof p.slot === 'string' && p.slot !== 'arm' && p.slot !== 'weapon') {
     trait(p.critChance, `+${pctv(p.critChance)}% Critical Chance`, `暴击率 +${pctv(p.critChance)}%`)
@@ -164,10 +165,8 @@ export function tooltipHtml(it: ItemInfo, ctx: TipContext): string {
   }
   // the small extras it rolled when it was made (engine affixes.ts), named as the world's table of them names them
   const subs = Object.entries(p).filter((kv): kv is [string, number] => kv[0].startsWith('sub:') && typeof kv[1] === 'number' && kv[1] !== 0)
-  if (subs.length) {
-    out.push('<div class="gap"></div>', line(L('Affixes:', '词条：'), TIP.note))
-    for (const [k, v] of subs) out.push(line(` ${affixLine(k.slice(4), v)}`, '#6cb6ff'))
-  }
+  // (told from its own numbers by their blue)
+  group(subs.map(([k, v]) => line(affixLine(k.slice(4), v), '#6cb6ff')))
   // a creature's own piece: whose it is (the kind whose `trophy` it is)
   if (tags.has('trophy')) {
     const kind = Object.values(ontology().types).find((d) => d.props?.trophy === it.type)
@@ -178,7 +177,7 @@ export function tooltipHtml(it: ItemInfo, ctx: TipContext): string {
   if (set) {
     const n = ctx.sets?.[set.id] ?? 0
     out.push('<div class="gap"></div>', line(`◆ ${esc(tx(set.name))} ${L('Set', '套装')} (${n}/${set.pieces})`, TIP.gilt))
-    for (const b of set.bonuses) out.push(line(` (${b.pieces}) ${esc(tx(b.text))}`, n >= b.pieces ? TIP.good : TIP.dim))
+    for (const b of set.bonuses) out.push(line(`(${b.pieces}) ${esc(tx(b.text))}`, n >= b.pieces ? TIP.good : TIP.dim))
   }
   // a Stigmatic piece's power: one of its kind in the world
   const relic = typeof p.relic === 'string' ? game().items.relics[p.relic] : undefined
@@ -203,7 +202,7 @@ export function tooltipHtml(it: ItemInfo, ctx: TipContext): string {
     const role = professionById()[need]
     const name = role ? L(role.name.en, role.name.zh) : need
     out.push(line(esc(L(`${name} only`, `${name}专属`)), ctx.profession === need ? TIP.gold : TIP.bad))
-  } else if (family === 'weapon' && hasModule('classes')) out.push(line(L('Common weapon: no profession talents', '通用武器：不受职业天赋加成'), TIP.note))
+  } else if (family === 'weapon' && hasModule('classes') && ctx.profession) out.push(line(L('Common weapon: no profession talents', '通用武器：不受职业天赋加成'), TIP.note))
   // what it does
   const abilities = ABILITY.filter(([tag]) => tags.has(tag))
   // food: what it restores, with the hunger bar's drumsticks (Minecraft's AppleSkin)

@@ -38,6 +38,11 @@ export type Swing = 'sweep' | 'shoot' | 'point'
 /** An item's icon, and a weapon's swing. */
 export interface ItemSpriteDef extends SpriteDef {
   swing?: Swing
+  /**
+   * The weapon as it is seen in the hand, where its icon is not drawn the way its swing asks (an icon lies on the
+   * diagonal; a sweep turns a picture whose point is up). None: the icon is swung.
+   */
+  hand?: SpriteDef
 }
 
 /** The body slots in the order of the frames of the catalogue's `ui.equipSlots` strip (a second ring is a ring). */

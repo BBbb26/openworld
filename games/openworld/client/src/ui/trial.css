@@ -6,7 +6,7 @@
 /* a step's heading: gilt words and a hairline run out to the right */
 .tr-page h3 { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; font: 400 var(--ui-body)/1.4 var(--ui-font); color: var(--ui-gold); }
 .tr-page h3:first-child { margin-top: 0; }
-.tr-page h3::after { content: ''; flex: 1 1 24px; min-width: 24px; height: 1px; background: linear-gradient(90deg, var(--ui-gold-deep), transparent); }
+.tr-page h3::after { content: ''; flex: 1 1 24px; min-width: 24px; height: 1px; background: var(--ui-line); }
 .tr-page .tr-small { margin: 0; font: 400 var(--ui-label)/1.7 var(--ui-font); color: var(--ui-muted); }
 .tr-page > button { align-self: flex-start; }
 
@@ -30,8 +30,8 @@
 /* the skill bar: wells, the one being filled in a lit ring */
 .tr-bar { display: flex; flex-wrap: wrap; gap: 6px; }
 .tr-slot { position: relative; width: 52px; height: 52px; min-height: 52px; padding: 0; background: var(--ui-well-bg); border: 2px solid var(--ui-void); box-shadow: inset 0 0 0 1px #2a2550, 0 1px 0 var(--ui-line); }
-.tr-slot:hover:not(:disabled) { background: linear-gradient(180deg, #1c1838 0%, #262249 100%); box-shadow: inset 0 0 0 1px var(--ui-gold-dark), 0 0 10px #d8a84e73; }
-.tr-slot.on { border-color: var(--ui-gold-light); background: linear-gradient(180deg, #2a2552 0%, #3a3470 100%); box-shadow: inset 0 0 0 1px var(--ui-gold-dark), 0 0 0 1px var(--ui-void), 0 0 12px #ffe19a8c; }
+.tr-slot:hover:not(:disabled) { background: #2c2756; box-shadow: inset 0 0 0 1px var(--ui-gold-dark); }
+.tr-slot.on { border-color: var(--ui-gold-light); background: #332e62; box-shadow: inset 0 0 0 1px var(--ui-gold-dark), 0 0 0 1px var(--ui-void); }
 .tr-slot i { position: absolute; left: 3px; top: 2px; font: 400 12px/1 var(--ui-font); font-style: normal; color: var(--ui-faint); text-shadow: 0 1px var(--ui-void); }
 .tr-slot.on i { color: var(--ui-gold-light); }
 .tr-slot img { width: 40px; height: 40px; image-rendering: pixelated; }

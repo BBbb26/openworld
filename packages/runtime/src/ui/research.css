@@ -13,7 +13,7 @@
 #recipeResearch textarea::placeholder { color: var(--ui-faint); }
 #recipeResearch textarea:focus { outline: none; border-color: var(--ui-gold); box-shadow: inset 0 2px 0 #07060f, 0 0 0 1px var(--ui-gold-deep), 0 0 10px #d8a84e59; }
 /* a button: the interface's own, raised and lit from above */
-#recipeResearch button { min-height: 36px; padding: 4px 14px; font: 400 var(--ui-control)/1.4 var(--ui-font); color: var(--ui-ink); background: var(--ui-button-grad); border: 2px solid var(--ui-void); border-radius: 0; box-shadow: inset 0 1px var(--ui-line-light), inset 0 -2px #211d42, 0 2px 0 var(--ui-void); cursor: pointer; }
+#recipeResearch button { min-height: 36px; padding: 4px 14px; font: 400 var(--ui-control)/1.4 var(--ui-font); color: var(--ui-ink); background: var(--ui-button-bg); border: 2px solid var(--ui-void); border-radius: 0; box-shadow: inset 0 1px var(--ui-line-light), inset 0 -2px #211d42, 0 2px 0 var(--ui-void); cursor: pointer; }
 #recipeResearch button:hover:not(:disabled) { color: var(--ui-gold-light); background: var(--ui-button-hover); box-shadow: inset 0 1px #7a71b8, inset 0 -2px #2a2552, 0 2px 0 var(--ui-void), 0 0 0 1px var(--ui-gold-dark); }
 #recipeResearch button:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 2px 0 #1a1736; }
 #recipeResearch button:disabled { opacity: 0.42; cursor: not-allowed; filter: saturate(0.4); }
@@ -39,7 +39,7 @@
 #recipeResearch .research-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--ui-line); }
 #recipeResearch .research-tools button { min-height: 32px; padding: 2px 12px; color: var(--ui-muted); background: transparent; border-color: transparent; box-shadow: none; }
 #recipeResearch .research-tools button:hover:not(:disabled) { color: var(--ui-ink); background: #ffffff0d; box-shadow: none; }
-#recipeResearch .research-tools button[aria-pressed="true"] { color: var(--ui-gold-light); background: var(--ui-selected-grad); border-color: var(--ui-void); box-shadow: inset 0 1px var(--ui-line-light), inset 0 -2px var(--ui-gold); }
+#recipeResearch .research-tools button[aria-pressed="true"] { color: var(--ui-gold-light); background: var(--ui-selected-bg); border-color: var(--ui-void); box-shadow: inset 0 1px var(--ui-line-light), inset 0 -2px var(--ui-gold); }
 #recipeResearch .research-tools .research-extend { margin-left: auto; }
 #recipeResearch .research-summary { margin: 8px 0 11px; font-size: var(--ui-label); line-height: 1.7; }
 #recipeResearch .research-version { margin-top: 5px; }
@@ -66,7 +66,7 @@
 #recipeResearch .research-trial-report p span { padding-left: 15px; color: var(--ui-muted); overflow-wrap: anywhere; }
 #recipeResearch .research-adopt-note { margin-top: 10px; }
 /* the one to press: the design kept */
-#recipeResearch [data-research-action="adopt"] { color: var(--ui-ink-dark); background: var(--ui-primary-grad); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void); text-shadow: 0 1px #ffe9ab; }
+#recipeResearch [data-research-action="adopt"] { color: var(--ui-ink-dark); background: var(--ui-primary-bg); box-shadow: inset 0 1px #fff3c8, inset 0 -2px #a87428, 0 2px 0 var(--ui-void); text-shadow: 0 1px #ffe9ab; }
 #recipeResearch [data-research-action="adopt"]:hover:not(:disabled) { color: var(--ui-ink-dark); background: var(--ui-primary-hover); box-shadow: inset 0 1px #fffbe6, inset 0 -2px #b98434, 0 2px 0 var(--ui-void), 0 0 0 1px var(--ui-gold-light), 0 0 14px #ffe19a66; }
 #recipeResearch .research-trial { box-shadow: inset 0 1px #4d4585, inset 4px 0 0 var(--ui-info); }
 #recipeResearch .research-notebook { margin-top: 10px; border-top: 1px solid var(--ui-line); font-size: var(--ui-label); }

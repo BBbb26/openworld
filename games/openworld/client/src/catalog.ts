@@ -63,6 +63,8 @@ function px(img: string, x: number, y: number, w: number, h: number, ax = w / 2,
 function icon(img: string, w: number, h: number): SpriteDef {
   return { img, x: 0, y: 0, w, h, ax: Math.floor(w / 2), ay: h }
 }
+/** A common piece of gear's icon, the project's own (tools/src/art/gear-icons.ts). */
+const gear = (name: string): SpriteDef => icon(`lsw/Items/Gear/${name}.png`, 16, 16)
 /** UI piece: whole image, anchored top-left. */
 function ui(img: string, w: number, h: number, extra: Partial<SpriteDef> = {}): SpriteDef {
   return { img, x: 0, y: 0, w, h, ax: 0, ay: 0, ...extra }
@@ -840,8 +842,10 @@ export const CATALOG: Catalog = {
   // -------------------------------------------------------------------------------------------
   items: {
     'item:acorn': icon('Items/Food/Nut.png', 15, 15),
-    // a weapon's swing (scene.ts swingWeapon): the sword sweeps, the bow shoots, the staff points
-    'item:sword': { ...icon('Items/Weapons/Sword2/Sprite.png', 6, 15), swing: 'sweep' },
+    // The common gear, weapons and worn pieces alike, is the project's own (tools/src/art/gear-icons.ts): one family
+    // with the sets' pieces, drawn from the same shapes. A weapon's swing (scene.ts swingWeapon): the sword sweeps, the
+    // bow shoots, the staff points — and as its icon lies on the diagonal, the pack's upright sprite is what the hand holds.
+    'item:sword': { ...gear('Sword'), swing: 'sweep', hand: icon('Items/Weapons/Sword2/Sprite.png', 6, 15) },
     // the swordsman's katana and its scabbard (tools/src/art/swordsman.ts): the blade points up, as a sword's
     'item:katana': { ...icon('lsw/Items/Katana.png', 16, 16), swing: 'sweep' },
     'item:scabbard': icon('lsw/Items/Scabbard.png', 16, 16),
@@ -852,25 +856,32 @@ export const CATALOG: Catalog = {
     'item:parrying_dagger': icon('lsw/Items/ParryingDagger.png', 16, 16),
     'item:quiver': icon('lsw/Items/Quiver.png', 16, 16),
     'item:tome': icon('lsw/Items/Tome.png', 16, 16),
-    'item:dagger': icon('Items/Projectile/Kunai.png', 16, 16),
-    'item:axe': icon('Items/Tool/Axe.png', 16, 16),
-    'item:club': icon('Items/Weapons/Club/Sprite.png', 8, 14),
-    'item:mace': icon('Items/Weapons/Hammer/Sprite.png', 9, 16),
+    'item:dagger': gear('Dagger'),
+    'item:axe': gear('Axe'),
+    'item:club': gear('Club'),
+    'item:mace': gear('Mace'),
+    'item:warhammer': gear('Warhammer'),
     'item:hammer': icon('Items/Tool/Hammer.png', 16, 16),
-    'item:spear': icon('Items/Weapons/Lance2/Sprite.png', 7, 21),
+    'item:spear': gear('Spear'),
     // the project's own (tools/src/art/gear.ts): the pack's bow is its in-hand arc, which reads as a bowl
     'item:bow': { ...icon('lsw/Items/Bow.png', 16, 16), swing: 'shoot' },
-    'item:wand': icon('Items/Weapons/MagicWand/SpriteInHand.png', 5, 10),
-    'item:staff': { ...icon('Items/Weapons/MagicWand/Sprite.png', 5, 18), swing: 'point' },
-    // Armour pieces only exist as 24x24 skill icons (with their coloured badge background).
-    'item:helmet': icon('lsw/Items/Gear/Helmet.png', 24, 24),
-    'item:armor': icon('lsw/Items/Gear/Armor.png', 24, 24),
-    'item:boots': icon('lsw/Items/Gear/Boot.png', 24, 24),
-    // Red cloth hanging on the clothes line (TilesetElement (15,3)).
-    'item:cloak': t(ELEM, 15, 3),
-    // Conical straw (kasa) hat shape, TilesetHouse (29,17).
-    'item:hat': t(HOUSE, 29, 17),
-    'item:gloves': icon('Items/Action/Interact.png', 16, 16),
+    'item:wand': gear('Wand'),
+    'item:staff': { ...gear('Staff'), swing: 'point', hand: icon('Items/Weapons/MagicWand/Sprite.png', 5, 18) },
+    'item:helmet': gear('Helmet'),
+    'item:hat': gear('Hat'),
+    'item:hood': gear('Hood'),
+    'item:crown': gear('Crown'),
+    'item:pauldrons': gear('Pauldrons'),
+    'item:cloak': gear('Cloak'),
+    'item:armor': gear('Breastplate'),
+    'item:jerkin': gear('Jerkin'),
+    'item:robe': gear('Robe'),
+    'item:gloves': gear('Gloves'),
+    'item:belt': gear('Belt'),
+    'item:boots': gear('Boots'),
+    'item:ring': gear('Ring'),
+    'item:amulet': gear('Amulet'),
+    'item:earring': gear('Earring'),
     'item:pickaxe': icon('Items/Tool/Pickaxe.png', 16, 16),
     'item:shovel': icon('Items/Tool/Shovel.png', 16, 16),
     'item:hoe': icon('Items/Tool/Hoe.png', 16, 16),
@@ -964,10 +975,7 @@ export const CATALOG: Catalog = {
     ...Object.fromEntries(SET_PIECES.map((p) => [p.sprite, icon(`lsw/Items/Sets/${p.set.id}/${p.piece.slot}.png`, 16, 16)])),
     'item:gem': icon('Items/Resource/GemRed.png', 15, 15),
     'item:coins': icon('Items/Object/MoneyBag.png', 14, 15),
-    'item:ring': icon('lsw/Items/Gear/Ring.png', 24, 24),
-    'item:amulet': icon('lsw/Items/Gear/Amulet.png', 24, 24),
     'item:goblet': icon('Items/Treasure/GoldCup.png', 9, 11),
-    'item:crown': icon('Items/Resource/GemYellow.png', 14, 14),
     'item:shard': icon('Items/Resource/GemPurple.png', 16, 16),
     'item:book': icon('Items/Object/Book.png', 16, 16),
     'item:scroll': icon('Items/Scroll/ScrollEmpty.png', 16, 16),
@@ -989,10 +997,6 @@ export const CATALOG: Catalog = {
     'item:ferry_coin': icon('lsw/Items/FerryCoin.png', 16, 16),
     'item:jory_kite': icon('lsw/Items/JoryKite.png', 16, 16),
     'item:holy_lance': icon('lsw/Items/HolyLance.png', 16, 16),
-    // the project's own (tools/src/art/gear.ts): what the pack has no picture of
-    'item:pauldrons': icon('lsw/Items/Pauldrons.png', 16, 16),
-    'item:belt': icon('lsw/Items/Belt.png', 16, 16),
-    'item:earring': icon('lsw/Items/Earring.png', 16, 16),
     'item:oath_thorn': icon('lsw/Items/OathThorn.png', 16, 16),
     // an ingot (life.ts): the project's own (tools/src/art/skill-life-smithing.ts)
     'item:ingot': icon('lsw/Items/Ingot.png', 16, 16),

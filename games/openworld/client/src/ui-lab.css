@@ -1,7 +1,7 @@
 /* The interface workshop (ui-lab.html): the components on the night they are drawn for. */
 @layer layout {
   body.ui-lab { overflow: auto; height: auto; min-height: 100dvh; color: var(--ui-ink); font: 400 var(--ui-body)/1.6 var(--ui-font);
-    background: var(--ui-weave), radial-gradient(120% 70% at 50% 0%, #2b2652 0%, #121026 55%, #0a0912 100%) fixed; }
+    background: var(--ui-night); }
   #lab { width: min(1120px,100%); margin: auto; padding: 32px; }
   .lab-header { display: flex; align-items: center; gap: 16px; padding-block: 8px 24px; border-bottom: 1px solid var(--ui-gold-deep); }
   .lab-header a { color: var(--ui-gold-light); text-decoration: none; }
@@ -22,6 +22,8 @@
   .lab-states progress { margin-block: 24px; }
   .lab-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .lab-row h3 { margin: 0; flex: 1; }
+  /* the bag sample's purse and buttons: the purse first, the buttons at the row's end */
+  .lab-tools .ui-currency { margin-right: auto; }
   .lab-status { font-size: var(--ui-label); color: var(--ui-muted); }
   .lab-figure { min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--ui-well-bg); border: 1px solid var(--ui-well-border); box-shadow: var(--ui-well-shadow); }
   .lab-figure .ui-icon { width: 64px; height: 64px; font-size: var(--ui-cover); }

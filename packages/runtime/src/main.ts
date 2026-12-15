@@ -489,15 +489,22 @@ const faceset = (id: string, mood?: Mood, frame?: 'blink' | 'talk') => {
 hud.facesetOf = faceset
 menu.facesetOf = faceset
 // the character sheet's whole figure (a look's portrait from head to foot); one with a portrait of their own keeps it
+// (the sheet's own copy of it — a canvas stands in one place only —, one canvas kept for the sheet and drawn on again
+// only when the figure is another: the bag is drawn again at every change, and a copy is megabytes of pixels)
+let sheetFigure: { of: HTMLCanvasElement; copy: HTMLCanvasElement } | undefined
 menu.figureOf = (id: string) => {
   if (catalog().portraits?.[id]) return undefined
   const fig = scene.figureOf(id)
   if (!fig) return undefined
-  const c = document.createElement('canvas')
-  c.width = fig.width
-  c.height = fig.height
-  c.getContext('2d')!.drawImage(fig, 0, 0)
+  if (sheetFigure?.of === fig) return sheetFigure.copy
+  const same = sheetFigure && sheetFigure.copy.width === fig.width && sheetFigure.copy.height === fig.height
+  const c = same ? sheetFigure!.copy : document.createElement('canvas')
+  if (!same) (c.width = fig.width), (c.height = fig.height)
+  const g = c.getContext('2d')!
+  g.clearRect(0, 0, c.width, c.height)
+  g.drawImage(fig, 0, 0)
   c.dataset.full = '1'
+  sheetFigure = { of: fig, copy: c }
   return c
 }
 
