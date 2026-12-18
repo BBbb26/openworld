@@ -247,11 +247,12 @@ export class EffectRunner {
         const owner = typeof inheritedOwner === 'string' && inheritedOwner ? inheritedOwner : ownerId
         // what cannot be carried is not made into a hand or a bag: it is set down where its holder is
         const carried = into === 'tile' || w.onto.resolve(type).tags.includes('portable') ? into : 'tile'
+        const props = { ...(owner && { owner }), ...eff.props, ...Object.fromEntries(Object.entries(eff.reckon ?? {}).map(([k, a]) => [k, Math.round(this.amount(ev, a))])) }
         for (let i = 0; i < n; i++) {
           let place = this.placeFor(at, carried)
           if (!place) continue
           // (what it comes with besides: the game's own script's, a summon's master — never a patch's: mod.ts refuses it)
-          const made = w.create(type, place, owner || eff.props ? { props: { ...(owner && { owner }), ...eff.props } } : {})
+          const made = w.create(type, place, Object.keys(props).length ? { props: { ...props } } : {})
           // an actor never appears on top of another, or in a wall: it takes the nearest free tile
           if (place.on === 'tile' && w.isAgent(made) && !w.walkable(place.map, place.x, place.y, made.id)) {
             const free = eng.nearestFree({ map: place.map, x: place.x, y: place.y })
@@ -265,6 +266,7 @@ export class EffectRunner {
             made.ai = { behaviour, temper, sight: w.num(made, 'sight', 6), home: { map: place.map, x: place.x, y: place.y } }
           }
           eng.touch({ e: made.id })
+          for (const st of eff.statuses ?? []) eng.applyStatus({ e: made.id }, st)
           // an item a rule drops on the ground pops out for the player's magnet (unless it lies still: taken with F)
           if (place.on === 'tile' && w.isPortable(made) && !eff.still) made.dropped = true
         }

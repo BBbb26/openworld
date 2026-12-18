@@ -404,6 +404,18 @@ export interface AppearDef {
   /** A creature's behaviour (its home is where it appears), and statuses it appears with. */
   ai?: Omit<AiData, 'home'>
   statuses?: string[]
+  /**
+   * Now and then one comes rare (Diablo's champions, Ark's alphas): by `chance`, named `name` (`{name}` the kind's), its
+   * numbers `mul` times its kind's (the map's levelled ones where it has them), with `statuses` besides.
+   */
+  rare?: RareDef
+}
+
+export interface RareDef {
+  chance: number
+  name?: Text
+  mul?: Record<string, number>
+  statuses?: string[]
 }
 
 export interface ThresholdDef {
@@ -508,7 +520,7 @@ export interface Entity {
   slots?: (string | null)[]
   /** Stable membership of each physical bag stack. Optional in older saves; aligned with `slots` when present. */
   slotItems?: (Id[] | null)[]
-  /** The skill bar (the one at the keys): the active skills set in its six slots (Shift+1–6), by id. */
+  /** The skill bar (the one at the keys): the active skills set in its six slots (1–6 with the skill bar up: F), by id. */
   skillbar?: (string | null)[]
   /** The player: the selected slot (what is held). */
   selected?: number
@@ -1493,7 +1505,7 @@ export interface SkillDef {
   ability?: boolean
   /** The client's round icon for it (ui/skillIcons.ts). */
   icon?: string
-  /** An active skill: cast from the skill bar (Shift+1–6), then it rests (actives.ts). */
+  /** An active skill: cast from the skill bar (1–6 with the skill bar up: F), then it rests (actives.ts). */
   active?: ActiveDef
   /**
    * A talent that strengthens an active skill (Dungeon Fighter's "enhancements"): learned, its numbers are added to
@@ -2027,7 +2039,7 @@ export type EmitTo =
 export type ModuleOp = 'unleash' | 'rally' | 'boon' | 'feed' | 'own' | 'witness' | 'tell' | 'hear' | 'regard' | 'settle' | 'fear' | 'report' | 'charge' | 'surrender' | 'die' | 'pay' | 'give' | 'plunder' | 'beaten' | 'sell' | 'buy' | 'follow' | 'talk' | 'fine' | 'imprison' | 'jail' | 'arrest' | 'restock' | 'calm' | 'moveIn' | 'conscience' | 'moral' | 'trophy' | 'fishing/start' | 'fishing/step' | 'fishing/input' | 'fishing/land' | 'residentWork/order' | 'residentWork/update'
 
 export type Effect =
-  | { op: 'spawn'; type: string; at: RoleRef; into?: 'tile' | 'contents' | 'hand'; count?: Amount; still?: boolean; owner?: RoleName; ownerFrom?: RoleName; /** The game's own (a summon's master): never a patch's. */ props?: Record<string, PropValue> }
+  | { op: 'spawn'; type: string; at: RoleRef; into?: 'tile' | 'contents' | 'hand'; count?: Amount; still?: boolean; owner?: RoleName; ownerFrom?: RoleName; /** The game's own (a summon's master): never a patch's. */ props?: Record<string, PropValue>; /** The game's own: props reckoned as it is made, each a whole number (a split slime's half its parent's health). */ reckon?: Record<string, Amount>; /** The game's own: statuses it comes with, for good. */ statuses?: string[] }
   | { op: 'destroy' }
   | { op: 'transform'; into: string }
   | { op: 'move'; to: RoleRef; into?: 'tile' | 'contents' | 'hand' }
@@ -2336,6 +2348,8 @@ export type FxEvent =
   | { t: 'vfx'; fx: string; map: string; x: number; y: number; angle?: number; span?: number; /** Identity of a persistent effect, such as a thrown inventory instance. */ instance?: Id; /** Simulation-aligned duration supplied by trusted engine code. */ durationMs?: number; /** Fixed contact tick, allowing the renderer to account for snapshot delivery. */ untilTick?: number; /** who made it (a blow's swing, a bolt loosed): drawn wielding it wherever they are drawn now */ who?: Id }
   | { t: 'say'; who: Id; text: Text; mood?: Mood; scene?: boolean; /** said to another (one person telling another): heard in passing, not a talk with the one at the keys */ to?: Id; /** called out (a companion leading the way): a bubble, never the talk's box */ aside?: boolean }
   | { t: 'emote'; who: Id; mood: Mood }
+  /** a monster that was after a foe has lost it (out of sight, or past its leash) while that foe is still about: a "?" over its head */
+  | { t: 'lost'; who: Id }
   | { t: 'fade'; dir: 'out' | 'in' }
   | { t: 'card'; text: Text; art?: string }
   | { t: 'strike'; map: string; x: number; y: number }

@@ -20,8 +20,8 @@ interface Made {
   index: WorldIndex
 }
 
-/** What the validator says of base rules that only a learned rule must be (design.md §5.16): a base rule is none of it. */
-const PLACEMENT = /host must be exactly|hole required|exact event kind|never inherits|no leaf answers|no default of its own|a quest is the content|may notify only a topic/
+/** What the validator says of base rules that only a learned rule must be (design.md §5.16), or that only a patch may not do (give a spawned thing props): a base rule is none of it. */
+const PLACEMENT = /host must be exactly|hole required|exact event kind|never inherits|no leaf answers|no default of its own|a quest is the content|may notify only a topic|a spawned thing comes as its type is/
 
 export function checkProject(p: Project, made: Made, keep?: Keep<CheckCache>): Problem[] {
   const out: Problem[] = []

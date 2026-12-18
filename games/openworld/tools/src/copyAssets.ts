@@ -24,6 +24,7 @@ export function catalogPaths(): string[] {
   for (const r of Object.values(c.rooms)) paths.add(r.img)
   for (const f of Object.values(c.fixtures)) for (const s of [f.base, f.open, f.lit, ...(f.variants ?? [])]) if (s) paths.add(s.img)
   for (const s of [...Object.values(c.items), ...Object.values(c.ui)]) paths.add(s.img)
+  for (const s of Object.values(c.items)) if (s.hand) paths.add(s.hand.img)
   for (const a of [...Object.values(c.characters), ...Object.values(c.creatures)]) {
     paths.add(`${a.dir}/${a.sheet}`)
     for (const clip of Object.values(a.clips ?? {})) paths.add(`${a.dir}/${clip.sheet}`)
@@ -38,9 +39,9 @@ export function catalogPaths(): string[] {
 
 /**
  * Pack files no catalogue entry names but the project's own tools read from `na/`: the trailer's music
- * (client/src/trailer/film.ts `MUSIC.file`) and the five item-and-weapon skill icons the gear-icon tool cuts
- * (tools/src/art/gear-icons.ts `ICONS`; its shield is drawn, not cut), and the two slimes the recolouring tool
- * redraws (tools/src/art/recolours.ts). They are copied too, so running this script does not delete them.
+ * (client/src/trailer/film.ts `MUSIC.file`) and the two slimes the recolouring tool redraws
+ * (tools/src/art/recolours.ts). They are copied too, so running this script does not delete them.
+ * (The five item-and-weapon skill icons the gear-icon tool used to cut went when the gear was drawn anew, 2026-12-14.)
  */
 export const KEEP = [
   'Audio/Musics/1 - Adventure Begin.ogg',
@@ -48,11 +49,6 @@ export const KEEP = [
   'Actor/Monster/Slime/Slime.png',
   'Actor/Monster/Slime2/Faceset.png',
   'Actor/Monster/Slime2/Slime2.png',
-  'Ui/Skill Icon/Items & Weapon/Amulet.png',
-  'Ui/Skill Icon/Items & Weapon/Armor.png',
-  'Ui/Skill Icon/Items & Weapon/Boot.png',
-  'Ui/Skill Icon/Items & Weapon/Helmet.png',
-  'Ui/Skill Icon/Items & Weapon/Ring.png',
 ]
 
 function main(): void {

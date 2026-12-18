@@ -20,14 +20,14 @@ const MOMENTS: Moment[] = [
 ]
 
 describe('music', () => {
-  it('plays Firstlight’s own daytime theme in all weather and keeps its evening cue', () => {
+  it('plays Firstlight’s own daytime pieces in all weather and keeps its evening cue', () => {
     const { chunks } = buildFord()
     const village = chunks.find((c) => c.map.id === 'meadow')!.map
     const day = { hour: 12, dusk: 19, dawn: 6, weather: 'sun' }
-    const theme = 'lsw/Audio/Musics/che-shui-ma-long.ogg'
+    const theme = ['own/Audio/Musics/depersonalization-40.m4a', 'own/Audio/Musics/depersonalization-39.m4a']
     for (const weather of ['sun', 'cloud', 'rain', 'storm', 'fog']) {
-      expect(resolveCue(cues, village.music!, { ...day, hour: 6.17, weather })?.cue.tracks).toEqual([theme])
-      expect(resolveCue(cues, village.music!, { ...day, weather })?.cue.tracks).toEqual([theme])
+      expect(resolveCue(cues, village.music!, { ...day, hour: 6.17, weather })?.cue.tracks).toEqual(theme)
+      expect(resolveCue(cues, village.music!, { ...day, weather })?.cue.tracks).toEqual(theme)
       expect(resolveCue(cues, village.music!, { ...day, hour: 18, weather })?.name).toBe('village_dusk')
     }
     const store = chunks.find((c) => c.map.id === 'meadow.store')!.map
@@ -36,14 +36,26 @@ describe('music', () => {
     for (const moment of MOMENTS) expect(resolveCue(cues, store.music!, moment)).toEqual(resolveCue(cues, village.music!, moment))
     for (const id of ['waystation', 'emberfall', 'mill', 'meadow.church']) {
       const map = chunks.find((c) => c.map.id === id)!.map
-      expect(resolveCue(cues, map.music!, day)?.cue.tracks).not.toContain(theme)
+      expect(resolveCue(cues, map.music!, day)?.name).not.toBe('firstlight')
     }
     const haven = chunks.find((c) => c.map.id === 'haven')!.map
     for (const moment of [day, { ...day, hour: 23 }, { ...day, weather: 'rain' }]) {
       const cue = resolveCue(cues, haven.music!, moment)?.cue
-      expect(cue?.tracks).toEqual([theme])
+      expect(cue?.tracks).toEqual(['own/Audio/Musics/depersonalization-40.m4a', 'own/Audio/Musics/depersonalization-18.m4a'])
       expect(cue?.rest).toEqual([5, 5])
     }
+  })
+
+  it('plays only the soft pieces on the title and in every place, the pack’s 8-bit ones left to fights, bosses and scenes', () => {
+    const { chunks } = buildFord()
+    const loud: string[] = []
+    for (const mood of [...new Set(['title', 'outdoor', 'indoor', 'dark', ...chunks.map((c) => c.map.music ?? c.map.light ?? 'outdoor')])]) {
+      for (const m of MOMENTS) {
+        const r = resolveCue(cues, mood, m)
+        for (const t of r?.cue.tracks ?? []) if (!t.startsWith('own/')) loud.push(`${mood} (${r?.name}) at ${m.hour}h ${m.weather}: ${t}`)
+      }
+    }
+    expect(loud).toEqual([])
   })
 
   it('chooses the original dry-weather daytime cues and the selected night themes in every weather', () => {

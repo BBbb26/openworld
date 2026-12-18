@@ -13,7 +13,7 @@ import { ORCHARD_RULES } from './orchard.ts'
 import { MARKET_RULES } from './market.ts'
 import { LIFE_RULES } from './life.ts'
 import { CROP_GROWTH_RULE, waterCrop } from './farming.ts'
-import { ELITE_RULES, KIT_RULES, WEB_RULES } from './kits.ts'
+import { ELITE_RULES, KIN_RULES, KIT_RULES, WEB_RULES } from './kits.ts'
 import { DROP_RULES } from './drops.ts'
 import { AFFLICTION_RULES } from './afflictions.ts'
 import { BOSS_KIT_RULES } from './bosses.ts'
@@ -90,6 +90,7 @@ const POWER: Amount = { param: 'power' }
 /** The tools that knock a built thing loose whole (core/strike): it can be picked up and set up again elsewhere. */
 const KNOCKS_LOOSE = ['tool:axe', 'tool:pickaxe', 'tool:hammer']
 const ELEMENT = { param: 'element' }
+const SNEAK_STRIKE: Effect[] = [remove('dozing'), { op: 'hurt', amount: { param: 'power', mul: 2 }, blow: true }, { op: 'foe' }, vfx('hit'), log('{host} is struck in its sleep!', '{host}在睡梦中挨了一记偷袭！')]
 /** What a blow carries beyond its power, passed on to the strike (combat.ts): a bleed it opens, health it draws back, a relic's affliction, a status it ends (Shatter, a detonation). */
 const WOUND = { bleed: { param: 'bleed' }, drain: { param: 'drain' }, afflict: { param: 'afflict' }, afflictFor: { param: 'afflictFor' }, ends: { param: 'ends' } }
 /** What burning takes from a thing with durability (nothing from one without: it cannot break). */
@@ -325,9 +326,15 @@ const DEFEAT: Effect[] = [
   emit('notify', 'actor', { what: 'defeat', xp: { prop: 'maxHp', of: 'host' }, trophy: { prop: 'trophy', of: 'host' }, trophyChance: { prop: 'trophyChance', of: 'host' } }),
   // the story hears what fell, and to whom (quests count it)
   vfx('poof', 'tileOf:host'),
+  // its kin about see it fall, and rage or run as their kind does (kits.ts KIN_FALL)
+  emit('notify', { around: 6 }, { what: 'kin-fell', kind: { typeOf: 'host' } }, { filter: { type: 'actor/creature', notTags: ['boss'] } }),
   log('{host} is defeated.', '{host}被打倒了。'),
   { op: 'breakdown', still: true },
 ]
+
+/** The minor slimes, each of which splits in two when felled, the way Terraria's and Dragon Quest's do; the King splits by its own skill. */
+const SPLITTING = ['green_slime', 'fire_slime', 'frost_slime', 'spark_slime', 'water_slime'].map((k) => `actor/creature/slime/${k}`)
+const HALF: Amount = { prop: 'maxHp', of: 'host', mul: 0.5 }
 
 const BODIES: Rule[] = [
   rule({
@@ -381,16 +388,20 @@ const BODIES: Rule[] = [
   }),
   rule({
     id: 'combat/struck',
-    doc: 'An actor struck takes the blow as anything with durability does — as well as what struck works on what it is made of (world-model.md §6.1, §6.8; a frozen one shatters under a blunt or earthen blow); the one who struck becomes its foe; the element of the blow reaches it.',
+    doc: 'An actor struck takes the blow as anything with durability does — as well as what struck works on what it is made of (world-model.md §6.1, §6.8; a frozen one shatters under a blunt or earthen blow; one dozing takes the first blow twice over, a sneak strike, and wakes: docs/creatures.md §25); the one who struck becomes its foe; the element of the blow reaches it.',
     host: ACTOR,
     on: 'impulse/strike',
     tree: IF(
       all(has('host', 'frozen'), any(param('edge', 'blunt'), param('element', 'earth'))),
       DO(remove('frozen'), { op: 'hurt', amount: { param: 'power', mul: 1.5 }, blow: true }, { op: 'foe' }, vfx('shatter')),
       IF(
-        { param: { key: 'element', cmp: { ne: '' } } },
-        DO({ op: 'hurt', amount: POWER, blow: true }, { op: 'foe' }, vfx('hit'), emit('element', 'host', { element: ELEMENT, power: POWER })),
-        DO({ op: 'hurt', amount: POWER, blow: true }, { op: 'foe' }, vfx('hit')),
+        has('host', 'dozing'),
+        IF({ param: { key: 'element', cmp: { ne: '' } } }, DO(...SNEAK_STRIKE, emit('element', 'host', { element: ELEMENT, power: POWER })), DO(...SNEAK_STRIKE)),
+        IF(
+          { param: { key: 'element', cmp: { ne: '' } } },
+          DO({ op: 'hurt', amount: POWER, blow: true }, { op: 'foe' }, vfx('hit'), emit('element', 'host', { element: ELEMENT, power: POWER })),
+          DO({ op: 'hurt', amount: POWER, blow: true }, { op: 'foe' }, vfx('hit')),
+        ),
       ),
     ),
   }),
@@ -449,6 +460,19 @@ const BODIES: Rule[] = [
       ),
     ),
   }),
+  ...SPLITTING.map((type) =>
+    rule({
+      id: `combat/split/${type.split('/').pop()}`,
+      doc: 'A slime felled splits in two (docs/creatures.md §24): two of its kind come off it half its size, each with half its health and all its strength, then it is defeated as any creature is; one split off is defeated without splitting, and carries no piece of its own.',
+      host: { type },
+      on: 'threshold/cross',
+      tree: IF(
+        param('name', 'broken'),
+        IF(has('host', 'split_off'), DO(...DEFEAT), DO({ op: 'spawn', type, at: 'host', count: 2, statuses: ['split_off'], props: { trophyChance: 0 }, reckon: { maxHp: HALF, hp: HALF, atk: { prop: 'atk', of: 'host' } } }, ...DEFEAT)),
+        'inherit',
+      ),
+    }),
+  ),
   rule({
     id: 'combat/come-to',
     doc: 'The essential come to with half their health.',
@@ -2183,4 +2207,4 @@ const GENERAL: Rule[] = [
   }),
 ]
 
-export const BASE_RULES: Rule[] = [...ROOTS, ...BODIES, ...PEOPLE, ...SOCIAL_RULES, ...FAITH_RULES, ...INSTRUMENTS, ...PLACING, ...GROUND, ...FIRE, ...BUILD, ...FARM, ...WORLD_RULES, ...JOURNEY, ...SITES, ...TENTS, ...BUILDING, ...HOMESTEAD_RULES, ...WATER_RULES, ...PROCESSING_RULES, ...ORCHARD_RULES, ...MARKET_RULES, ...GENERAL, ...LIFE_RULES, ...AFFLICTION_RULES, ...KIT_RULES, ...ELITE_RULES, ...WEB_RULES, ...DROP_RULES, ...BOSS_KIT_RULES, ...ADVANCEMENT_RULES, ...VILLAGE_SHOP_RULES, ...FISHING_RULES, ...DRESSER_RULES]
+export const BASE_RULES: Rule[] = [...ROOTS, ...BODIES, ...PEOPLE, ...SOCIAL_RULES, ...FAITH_RULES, ...INSTRUMENTS, ...PLACING, ...GROUND, ...FIRE, ...BUILD, ...FARM, ...WORLD_RULES, ...JOURNEY, ...SITES, ...TENTS, ...BUILDING, ...HOMESTEAD_RULES, ...WATER_RULES, ...PROCESSING_RULES, ...ORCHARD_RULES, ...MARKET_RULES, ...GENERAL, ...LIFE_RULES, ...AFFLICTION_RULES, ...KIT_RULES, ...ELITE_RULES, ...WEB_RULES, ...KIN_RULES, ...DROP_RULES, ...BOSS_KIT_RULES, ...ADVANCEMENT_RULES, ...VILLAGE_SHOP_RULES, ...FISHING_RULES, ...DRESSER_RULES]

@@ -631,7 +631,7 @@ describe('the advancements (docs/advancement.md)', () => {
     eng.author(() => { for (const e of [s, t, u, hound]) if (w.get(e.id)) w.destroy(e) })
     const prey = slime(eng, x + 1, y, { hp: 1 })
     const next = slime(eng, x + 2, y + 2)
-    eng.author(() => eng.applyStatus({ e: prey.id }, 'hunted', 100))
+    eng.author(() => (eng.applyStatus({ e: prey.id }, 'hunted', 100), eng.applyStatus({ e: prey.id }, 'split_off')))
     know(eng, 'lord-of-the-hunt')
     eng.setCooldown(`skill:mark-prey:${p.id}`, 100)
     expect(eng.attack(p, { e: prey.id })).toBe(true)

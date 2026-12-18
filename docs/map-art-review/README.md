@@ -7,7 +7,7 @@ This draft freezes the current visual direction for maintainer feedback before f
 - Cloudtop: native round/triangular tree silhouettes, courtyard supplies, rope fences, shelter furniture and cloak hooks; imported snowy waymarks, arch and bridge; night lantern lighting.
 - Woundstone Foot: connected worn courtyard paving, broad five-wound stone with a black first wound, preserved readable chalk clue, broken walls/columns and east tower.
 - Hunter's yard and interior: timber storage, hunting rack, chopping area, readable glove pickup on its stone, locally drawn worn table and smaller chair.
-- The current Cloudtop snapshot also enables the map-scoped snow surface (snowSurfaceMaps includes summit), with snow/straw edge treatment. This renderer remains in the current playable version despite an earlier request to roll it back; maintainer review should decide whether to retain, disable or split it.
+- Cloudtop uses the original terrain renderer for snow. The earlier Cloudtop image predates this change.
 - Supporting runtime/editor changes provide per-entity looks, pixel density for imported prefabs, furniture pose alignment and mounted-light layering. Cloak handling includes old-save compatibility.
 
 ## Screenshots
@@ -35,10 +35,9 @@ Run npm install, npm run gen:world, then npm run dev. Open the client with ?lang
 
 - npm run typecheck passed on Windows.
 - npm run gen:world passed.
-- Focused demo regression: three Cloudtop barrel/cloak/save tests passed.
-- Actual browser captures and independent scene/configuration reviews completed.
+- The images here document the earlier art pass. Check the integrated game at the coordinates above before visual approval.
 - Full Linux/Windows/macOS creator checks, merge-gate, broad gameplay and older-save visual review remain for CI/maintainer review. No model calls are needed to play these maps.
-- Imported PNG art was supplied during the scene-design iteration. Maintainers should confirm its provenance and redistribution suitability before merge.
+- See [artwork provenance and CC0 dedication](../../games/openworld/tools/src/art/ASSET_LICENSE.md) and its linked inventory for the contributed PNG files.
 
 ## Feedback requested
 

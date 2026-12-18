@@ -51,6 +51,11 @@ export type Swing = 'sweep' | 'shoot' | 'point'
 /** An item's icon, and a weapon's swing. */
 export interface ItemSpriteDef extends SpriteDef {
   swing?: Swing
+  /**
+   * The weapon as it is seen in the hand, where its icon is not drawn the way its swing asks (an icon lies on the
+   * diagonal; a sweep turns a picture whose point is up). None: the icon is swung.
+   */
+  hand?: SpriteDef
 }
 
 /** The body slots in the order of the frames of the catalogue's `ui.equipSlots` strip (a second ring is a ring). */
@@ -201,8 +206,6 @@ export interface Catalog {
   groundLooks?: Record<string, Record<string, { terrain: string; as: string; when?: Record<string, string> }>>
   /** Map-specific gaps in terrain decoration, applied only while the named terrain is present. */
   terrainObjectGaps?: Record<string, { terrain: string; cells: [number, number][] }>
-  /** Maps whose ground is composed with the detailed snow surface. */
-  snowSurfaceMaps?: readonly string[]
   /**
    * Terrains whose objects sit a little off the grid, never in rows (tall grass, a wood's trees). A terrain's
    * `<id>_inner` objects, where it has them, are drawn where all four of its sides are the same terrain: a wood's heart,

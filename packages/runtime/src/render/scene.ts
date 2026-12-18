@@ -15,7 +15,6 @@ import { RUN_ROW } from '../assets/figure/sprite.ts'
 import { themedFixture } from '../assets/themes.ts'
 import { GroundAtlas, T, groundBeneath, groundTile, hash2, lookCellsWithWhen, objectAt } from '../assets/ground.ts'
 import { SLATE, paintRelief } from '../assets/relief.ts'
-import { paintSnowTile } from '../assets/snow.ts'
 /** What a room's frame is drawn over: its walls (a door or a doorway through them is left open). */
 const ROOM_WALL = new Set(['wall', 'woodwall', 'void'])
 import { depthOf, footOf } from './depth.ts'
@@ -38,6 +37,16 @@ export interface SceneHooks {
   onReady?(): void
 }
 
+/** Does it lie loose, to be taken (World.isLoose): an item, or a built thing come loose, never one set up nor anyone. */
+const lyingLoose = (e: EntitySnap) => !e.tags.includes('agent') && (!!e.loose || (e.tags.includes('portable') && !e.spaces && !e.type.startsWith('structure/')))
+/** The player asks for less motion (their system's setting): what lies loose keeps its edge and glow, but neither floats nor glints. */
+const calmMotion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined
+/** What lies loose: the edge's colour, the glow's under it, how long it takes to float up and down and between glints (ms). */
+const LOOT_EDGE = 0xfffbea
+const LOOT_HALO = 0xffe08a
+const LOOT_FLOAT_MS = 1800
+const LOOT_GLINT_MS = 2600
+
 interface EView {
   snap: EntitySnap
   root: Phaser.GameObjects.Container
@@ -54,6 +63,8 @@ interface EView {
   /** The quest and role marks, placed above the body's current bounds and bobbed on their own. */
   markLayer?: Phaser.GameObjects.Container
   glow?: Phaser.GameObjects.Image
+  /** A thing lying loose, to be taken (lyingLoose): its white edge, its shadow and glow on the ground, its glint (lootLook). */
+  loot?: { edge: Phaser.GameObjects.Sprite[]; shade: Phaser.GameObjects.Ellipse; halo: Phaser.GameObjects.Image; glint: Phaser.GameObjects.Image }
   key: string
   movingUntil: number
   /** The run's frame last shown (the player running), so a foot landing kicks up dust once. */
@@ -69,6 +80,8 @@ interface EView {
   quest?: { mark: string; text: Phaser.GameObjects.Text }
   /** What it is, over its head while no quest mark is: the catalogue's `<tag>Mark` for one of its tags. */
   role?: Phaser.GameObjects.Image
+  /** A "z" rising over one asleep (a monster dozing). */
+  zz?: Phaser.GameObjects.Text
   /** The player: the tile it walks to; drawn chasing it at the walking pace (walk()). */
   walker?: { x: number; y: number; t: number }
   /** A flyer (a companion): where it heads; it is drawn gliding there, not stepped tile by tile. */
@@ -150,7 +163,7 @@ const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [
 
 /** The ground a stocked pond's fish shadows swim in. */
 const FISH_WATER = new Set(['water', 'deepwater'])
-const TINT_OF: Record<string, number> ={ frozen: 0xbfe9ff, burning: 0xffc9a0, wet: 0xc8dcff, electrified: 0xfff6a0, oiled: 0xb9b29a, poisoned: 0xb6ec8c, webbed: 0xd9d2e6, frenzied: 0xff9f9f, shelled: 0xcfc4ad, hunted: 0xffc2a8, branded: 0xffb070, weighing: 0xffe08a, robed: 0xf0f4ff }
+const TINT_OF: Record<string, number> ={ frozen: 0xbfe9ff, burning: 0xffc9a0, wet: 0xc8dcff, electrified: 0xfff6a0, oiled: 0xb9b29a, poisoned: 0xb6ec8c, webbed: 0xd9d2e6, frenzied: 0xff9f9f, shelled: 0xcfc4ad, hunted: 0xffc2a8, branded: 0xffb070, weighing: 0xffe08a, robed: 0xf0f4ff, fierce: 0xffa890 }
 const ELEMENT_COLOR: Record<string, number> = { fire: 0xff7a1a, ice: 0x9fe8ff, lightning: 0xfff27a, water: 0x4aa0ff, wind: 0xe8fff4, earth: 0xb08850, none: 0xffffff }
 
 /** A stable hash of a string (an entity's id), salted. */
@@ -165,7 +178,6 @@ export class WorldScene extends Phaser.Scene {
   hooks!: SceneHooks
   private atlas!: GroundAtlas
   private groundKey = 'ground'
-  private snowSurface?: { texture: Phaser.Textures.CanvasTexture; tile: ImageData }
   private tilemap?: Phaser.Tilemaps.Tilemap
   private layer?: Phaser.Tilemaps.TilemapLayer
   private base?: MapData
@@ -272,6 +284,7 @@ export class WorldScene extends Phaser.Scene {
     this.atlas = new GroundAtlas(catalog(), images)
     this.textures.addCanvas(this.groundKey, this.atlas.canvas)
     this.makeGlowTexture()
+    this.makeGlintTexture()
     this.makeFishTexture()
     this.cameras.main.setZoom(this.fitZoom()).setRoundPixels(true).setBackgroundColor('#0b0d12')
     // the music and the ambience, through the sound manager's own way out (its mute holds for them)
@@ -408,8 +421,6 @@ export class WorldScene extends Phaser.Scene {
     for (const o of this.faded) this.tweens.killTweensOf(o)
     for (const o of this.statics) o.destroy()
     this.statics = []
-    if (this.snowSurface) this.textures.remove(this.snowSurface.texture.key)
-    this.snowSurface = undefined
     this.buildings.clear()
     this.faded = new Set([...this.faded].filter((o) => o.active))
     this.roofs.clear()
@@ -456,11 +467,10 @@ export class WorldScene extends Phaser.Scene {
     }
     // the ground layer reads the ground under buildings and fences as the ground round them (ground.ts groundBeneath)
     this.groundAt = groundBeneath(catalog(), map.stamps, this.terrainAt, map.id)
-    const detailedSnow = catalog().snowSurfaceMaps?.includes(map.id) ?? false
     const data: number[][] = []
     for (let y = 0; y < map.height; y++) {
       const row: number[] = []
-      for (let x = 0; x < map.width; x++) row.push(groundTile(this.atlas, catalog(), this.groundAt, x, y, map.light === 'dark', detailedSnow))
+      for (let x = 0; x < map.width; x++) row.push(groundTile(this.atlas, catalog(), this.groundAt, x, y, this.base?.light === 'dark'))
       data.push(row)
     }
     this.refreshGround()
@@ -468,17 +478,6 @@ export class WorldScene extends Phaser.Scene {
     const ts = this.tilemap.addTilesetImage(this.groundKey, this.groundKey, T, T, 0, 0)!
     this.layer = this.tilemap.createLayer(0, ts, 0, 0) as Phaser.Tilemaps.TilemapLayer
     this.layer.setDepth(-100)
-    if (detailedSnow) {
-      const texture = this.textures.createCanvas('ground:snow-surface', map.width * T, map.height * T)
-      if (texture) {
-        this.snowSurface = { texture, tile: texture.getContext().createImageData(T, T) }
-        for (let y = 0; y < map.height; y++)
-          for (let x = 0; x < map.width; x++) this.paintSnowCell(x, y, data[y][x])
-        texture.refresh()
-        this.layer.setVisible(false)
-        this.statics.push(this.add.image(0, 0, texture.key).setOrigin(0, 0).setDepth(-100))
-      }
-    }
     // decals, terrain objects, prefab stamps, room frames
     for (let y = 0; y < map.height; y++)
       for (let x = 0; x < map.width; x++) {
@@ -502,13 +501,6 @@ export class WorldScene extends Phaser.Scene {
     // (the music hears of the map with its first frame, when the hour and the weather there are known too)
     this.ambienceAt = -Infinity
     this.hooks.onMap?.(map)
-  }
-
-  private paintSnowCell(x: number, y: number, index: number): void {
-    const surface = this.snowSurface
-    if (!surface) return
-    paintSnowTile(surface.tile.data, this.atlas.rgba(index), this.groundAt, this.terrainAt, x, y)
-    surface.texture.getContext().putImageData(surface.tile, x * T, y * T)
   }
 
   private refreshGround(): void {
@@ -844,6 +836,14 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.add({ targets: v.role, y: -2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
       }
       v.role?.setVisible(show)
+      // a monster dozing (docs/creatures.md §25) breathes a "z" over its head
+      const dozing = v.snap.statuses.includes('dozing')
+      if (dozing && !v.zz) {
+        v.zz = this.add.text(5, 0, 'z', { fontFamily: 'Pixelify Sans, monospace', fontSize: '16px', color: '#e8f0ff', stroke: '#22304a', strokeThickness: 3, fontStyle: 'bold' }).setOrigin(0.5, 1).setResolution(2).setScale(0.5)
+        this.markLayer(v).add(v.zz)
+        this.tweens.add({ targets: v.zz, y: -6, alpha: 0.2, duration: 1200, repeat: -1, ease: 'Sine.easeOut' })
+      }
+      if (!dozing && v.zz) (this.tweens.killTweensOf(v.zz), v.zz.destroy(), (v.zz = undefined))
       this.positionHeadMarks(v)
     }
   }
@@ -880,7 +880,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Keep visible marks three pixels above the body's displayed top, regardless of scale or posture. */
   private positionHeadMarks(v: EView): void {
-    if (!v.markLayer || (!v.quest && !v.role?.visible)) return
+    if (!v.markLayer || (!v.quest && !v.role?.visible && !v.zz)) return
     v.markLayer.setPosition(0, v.body.getBounds().top - v.root.y - 3)
   }
 
@@ -1250,12 +1250,9 @@ export class WorldScene extends Phaser.Scene {
       for (const k of redo) {
         const [x, y] = k.split(',').map(Number)
         if (x < 0 || y < 0 || x >= this.base!.width || y >= this.base!.height) continue
-        const index = groundTile(this.atlas, catalog(), this.groundAt, x, y, this.base?.light === 'dark', !!this.snowSurface)
-        this.layer!.putTileAt(index, x, y)
-        this.paintSnowCell(x, y, index)
+        this.layer!.putTileAt(groundTile(this.atlas, catalog(), this.groundAt, x, y, this.base?.light === 'dark'), x, y)
       }
       this.refreshGround()
-      this.snowSurface?.texture.refresh()
     }
     this.refreshPieces(f)
     for (const [k, list] of statusNow) {
@@ -1805,9 +1802,12 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.paint(v)
+    // a fierce one stands a head taller than its kind; a split-off slime is two thirds its kind's size
+    v.root.setScale((e.statuses.includes('fierce') ? 1.3 : 1) * (e.statuses.includes('split_off') ? 0.65 : 1))
     // a thing an act waits on shimmers; one who is down lies on the ground
     v.body.setAlpha(this.alphaOf(v))
     this.drawPose(v, e.boss ? undefined : e.tags.includes('body') ? 'lie' : e.pose)
+    this.lootLook(v)
     // (what is held is not drawn in the hand: a weapon shows only as it is swung, swingWeapon)
     // lights glow at night
     const lit = e.statuses.includes('lit') || e.statuses.includes('burning') || e.statuses.includes('attuned') || (e.id === this.playerId && e.heldTags?.includes('light'))
@@ -1920,6 +1920,64 @@ export class WorldScene extends Phaser.Scene {
     b.setY(v.poseDy)
   }
 
+  /**
+   * A thing lying loose is drawn so the eye finds it (Minecraft's dropped items, Diablo's loot): a white edge round its
+   * picture that breathes, a shadow and a warm glow on the ground under it as it floats, a glint now and then. Made as
+   * it comes to lie loose, taken away as it stops (set up), its edge following its picture.
+   */
+  private lootLook(v: EView): void {
+    const loose = lyingLoose(v.snap)
+    if (!loose) {
+      if (v.loot) {
+        for (const o of [...v.loot.edge, v.loot.shade, v.loot.halo, v.loot.glint]) o.destroy()
+        v.loot = undefined
+        v.body.y = v.poseDy ?? 0
+      }
+      return
+    }
+    const b = v.body
+    if (!v.loot) {
+      const shade = this.add.ellipse(0, -1, 10, 3, 0x000000, 0.28)
+      const halo = this.add.image(0, -3, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(LOOT_HALO).setScale(0.6, 0.38)
+      const edge = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(() => this.add.sprite(0, 0, b.texture.key, b.frame.name).setTint(LOOT_EDGE).setTintMode(Phaser.TintModes.FILL))
+      const glint = this.add.image(0, 0, 'glint').setVisible(false)
+      v.root.addAt([shade, halo, ...edge], 0)
+      v.root.add(glint)
+      v.loot = { edge, shade, halo, glint }
+    }
+    for (const o of v.loot.edge) {
+      if (o.texture.key !== b.texture.key || o.frame.name !== b.frame.name) o.setTexture(b.texture.key, b.frame.name)
+      o.setOrigin(b.originX, b.originY).setScale(b.scaleX, b.scaleY).setFlipX(b.flipX)
+    }
+  }
+
+  /** What lies loose, each frame: it floats over its shadow, its edge and glow breathe, and now and then it glints. */
+  private shimmer(v: EView, time: number): void {
+    const l = v.loot!
+    const b = v.body
+    const calm = !!calmMotion?.matches
+    const t = time + v.phase
+    const breath = 0.5 + 0.5 * Math.sin((t / LOOT_FLOAT_MS) * Math.PI * 4)
+    const lift = calm ? 1 : 1.5 + 1.5 * Math.sin((t / LOOT_FLOAT_MS) * Math.PI * 2)
+    b.y = (v.poseDy ?? 0) - lift
+    const offsets = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+    l.edge.forEach((o, i) => o.setPosition(b.x + offsets[i][0], b.y + offsets[i][1]).setAlpha(b.alpha * (0.7 + 0.3 * breath)).setVisible(b.visible))
+    l.shade.setScale(1 - lift * 0.06).setAlpha(b.alpha)
+    // brighter as the light goes, so a thing dropped at night is found too
+    l.halo.setAlpha(b.alpha * (0.8 + 0.2 * this.darkness) * (0.7 + 0.3 * breath))
+    if (calm) return void l.glint.setVisible(false)
+    // a glint at a corner of its picture, a different one each time, for the first sixth of each round
+    const round = Math.floor(t / LOOT_GLINT_MS)
+    const u = (t % LOOT_GLINT_MS) / LOOT_GLINT_MS
+    const at = Math.abs(Math.sin(round * 12.9898 + v.phase) * 43758.5453) % 1
+    const k = u / 0.17
+    l.glint.setVisible(k < 1 && b.visible)
+    if (k < 1) {
+      const w = b.displayWidth, h = b.displayHeight
+      l.glint.setPosition(b.x + (at < 0.5 ? 0.3 : -0.3) * w + (at * 4 - 2), b.y - h * (0.55 + 0.3 * ((at * 7) % 1))).setScale(Math.sin(Math.PI * k)).setAngle(k * 45).setAlpha(b.alpha)
+    }
+  }
+
   /** How opaque a thing's picture is: shimmering while an act waits on it, faded where it hides the player. */
   private alphaOf(v: EView): number {
     return v.snap.frozen && !v.snap.tags.includes('agent') ? 0.75 : v.fadeFront ? 0.35 : v.over ? 0.45 : 1
@@ -1979,6 +2037,7 @@ export class WorldScene extends Phaser.Scene {
     this.tweens.killTweensOf(v.root)
     if (v.role) this.tweens.killTweensOf(v.role)
     if (v.quest) this.tweens.killTweensOf(v.quest.text)
+    if (v.zz) this.tweens.killTweensOf(v.zz)
     v.head.destroy()
     v.glow?.destroy()
     for (const s of v.dragon?.segments ?? []) s.destroy()
@@ -2101,6 +2160,7 @@ export class WorldScene extends Phaser.Scene {
       if (v.dragon) this.updateDragon(v, time)
       if (!e.boss) this.windupPose(v, time)
       if (v.jolt) this.jolt(v, time)
+      if (v.loot) this.shimmer(v, time)
       this.positionHeadMarks(v)
       if (v.glow) v.glow.setPosition(v.root.x, v.root.y - 8).setAlpha(this.darkness * 1.4 * (0.85 + 0.15 * Math.sin((time + v.phase) / 120)))
     }
@@ -2542,6 +2602,19 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** A glint: a four-pointed star, its arms fading to their tips (what lies loose, shimmer). */
+  private makeGlintTexture(): void {
+    if (this.textures.exists('glint')) return
+    const c = document.createElement('canvas')
+    c.width = c.height = 9
+    const g = c.getContext('2d')!
+    const dot = (x: number, y: number, a: number) => ((g.fillStyle = `rgba(255,255,240,${a})`), g.fillRect(x, y, 1, 1))
+    dot(4, 4, 1)
+    for (const [d, a] of [[1, 1], [2, 0.75], [3, 0.4], [4, 0.15]] as const) for (const [x, y] of [[4 + d, 4], [4 - d, 4], [4, 4 + d], [4, 4 - d]]) dot(x, y, a)
+    for (const [x, y] of [[3, 3], [5, 3], [3, 5], [5, 5]]) dot(x, y, 0.35)
+    this.textures.addCanvas('glint', c)
+  }
+
   private makeGlowTexture(): void {
     if (this.textures.exists('glow')) return
     const c = document.createElement('canvas')
@@ -2606,12 +2679,14 @@ export class WorldScene extends Phaser.Scene {
       if (!isMe && v.snap.tags.includes('creature') && !v.snap.boss && !v.jolt) v.jolt = { at: this.time.now, dx: dx * 4, dy: dy * 4, lunge: true }
       return
     }
-    const [frame] = spriteFrames(this, `ico:${key}`, d)
+    // the weapon in the hand: its own picture for that, else its icon
+    const pic = d.hand ?? d
+    const [frame] = spriteFrames(this, `${d.hand ? 'hand' : 'ico'}:${key}`, pic)
     const [dx, dy] = dirVec(dir)
     // the hand: before the body, to its right side as it faces (behind it, facing away)
     const hand = { down: [5, -6], up: [-5, -8], left: [-4, -7], right: [4, -7] }[dir as 'down'] ?? [5, -6]
     const facing = (Math.atan2(dy, dx) * 180) / Math.PI
-    const img = this.add.image(hand[0], hand[1], d.img, frame)
+    const img = this.add.image(hand[0], hand[1], pic.img, frame)
     if (dir === 'up') v.root.addAt(img, Math.max(0, v.root.getIndex(v.body)))
     else v.root.add(img)
     const gone = (delay = 0) => this.tweens.add({ targets: img, alpha: 0, delay, duration: 90, onComplete: () => img.destroy() })

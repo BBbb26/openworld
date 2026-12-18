@@ -1350,6 +1350,9 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         break
       case 'wear':
         game?.engine.controls.wear(m.item, m.putOn)
+        // with the world stopped (the bag is open) nothing waits for the next tick: the frame that shows the piece on
+        // goes out at once — a stopped loop only draws — instead of up to a tick later
+        if (game && timeStopped(game)) loop()
         break
       case 'craft': {
         if (!game || batchBusy()) break
@@ -1591,6 +1594,10 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         if (a) game!.mods.fallback(a.id, true)
         break
       }
+      // the trial run's panel (ClientGame.trial): the game's own acts, in a world of the trial's alone
+      case 'trial':
+        if (game && played().trial?.(game, m.op)) game.engine.controls.sync()
+        break
       case 'debug': {
         if (!game) break
         const eng = game.engine

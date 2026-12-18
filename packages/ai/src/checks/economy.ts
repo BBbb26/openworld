@@ -15,6 +15,10 @@
 // makes (a condition on what the item is) is the player's: each way is a step of its own. When
 // there is none, the simplex's dual gives prices (every thing at least 1) under which no step
 // gives more value than it takes: the proof that nothing comes from nothing.
+//
+// A thing a rule makes with statuses (a slime split off a felled one) is a thing of its own, counted
+// as `type+status`, and broken as one known to have them: a felled slime gives two split-off ones,
+// which give only their makeup, so the split is no loop.
 
 import { OntologyIndex, cmp, compareSpec, deriveRecipes, isA, isPatch, kindCovers, specOf, type Amount, type Cond, type Effect, type Ontology, type PropValue, type Reader, type Rule, type Selector, type Tree } from '@openworld/engine'
 
@@ -33,6 +37,8 @@ export interface FreeLunch {
 }
 
 const EPS = 1e-9
+const MARK = '+'
+const nameOf = (ctx: Context) => [ctx.host, ...(ctx.statuses ?? [])].join(MARK)
 
 /** Every conversion the ontology and these rules say; unmodelled paths are reported to the caller. */
 export function economySteps(onto: Ontology, rules: Rule[], recovery: number, warnings: string[] = []): Step[] {
@@ -48,6 +54,11 @@ export function economySteps(onto: Ontology, rules: Rule[], recovery: number, wa
     // A receive carries its sender's cost; breaks have their actual event parameters.
     if (!kindCovers(rule.on, 'threshold/cross') && rule.on !== 'impulse/receive') out.push(...conversions.rule(rule))
   }
+  const marked = new Set(out.flatMap((s) => [...s.gives.keys()].filter((t) => t.includes(MARK))))
+  for (const t of marked) {
+    const [id, ...statuses] = t.split(MARK)
+    if (typeof conversions.index.resolve(id).props.maxHp === 'number') out.push(...conversions.broken(id, statuses))
+  }
   return out
 }
 
@@ -58,6 +69,7 @@ export function ruleSteps(rule: Rule, onto: Ontology, rules: Rule[] = [rule], wa
 
 interface Context {
   host: string
+  statuses?: string[]
   roles: Partial<Record<Reader, Selector>>
   params: Record<string, PropValue | undefined>
   complete: boolean
@@ -113,11 +125,11 @@ class Conversions {
     })
   }
 
-  broken(host: string): Step[] {
-    const ctx = { ...this.context(host), params: { name: 'broken', prop: 'hp' }, complete: true, broken: true }
+  broken(host: string, statuses?: string[]): Step[] {
+    const ctx = { ...this.context(host), params: { name: 'broken', prop: 'hp' }, complete: true, broken: true, statuses }
     // Without a rule library, makeup alone still defines the ordinary break conversion.
     const out = this.rules.length ? this.resolve('threshold/cross', ctx, `break ${host}`, []) : this.leaf([{ op: 'breakdown' }], ctx, `break ${host}`, [])
-    return this.steps(out, `break ${host}`)
+    return this.steps(out, `break ${nameOf(ctx)}`)
   }
 
   private condition(c: Cond, ctx: Context): boolean | undefined {
@@ -141,6 +153,7 @@ class Conversions {
       if (sel.tags?.length || sel.notTags?.length || sel.status?.length || sel.notStatus?.length || sel.props || sel.id) return undefined
       return !sel.type || (known.type && isA(known.type, sel.type)) ? true : undefined
     }
+    if ('has' in c && c.has.status && c.has.role === 'host' && ctx.statuses?.includes(c.has.status)) return true
     if ('none' in c) return ctx.roles[c.none] ? false : ctx.complete ? true : undefined
     if ('makeup' in c) {
       const type = ctx.roles[c.makeup]?.type
@@ -199,7 +212,7 @@ class Conversions {
   private leaf(fx: Effect[], ctx: Context, path: string, stack: string[]): Outcome[] {
     const o = empty()
     const usedUp = ctx.broken || fx.some((e) => e.op === 'destroy' || e.op === 'transform' || e.op === 'breakdown')
-    if (usedUp) add(o.takes, ctx.host, 1)
+    if (usedUp) add(o.takes, nameOf(ctx), 1)
     // an input is counted: the host used up, a link of a chain, or a spawn
     const counted = usedUp || stack.length > 0 || fx.some((e) => e.op === 'spawn')
     let out = [o]
@@ -207,7 +220,8 @@ class Conversions {
       if (e.op === 'transform' || e.op === 'spawn') {
         const type = this.named(e.op === 'transform' ? e.into : e.type, ctx)
         const n = e.op === 'transform' ? 1 : this.amount(e.count, ctx)
-        if (type && n !== undefined && Number.isFinite(n)) for (const a of out) add(a.gives, type, Math.max(0, Math.floor(n)))
+        const made = e.op === 'spawn' && e.statuses?.length ? [type, ...[...e.statuses].sort()].join(MARK) : type
+        if (type && made && n !== undefined && Number.isFinite(n)) for (const a of out) add(a.gives, made, Math.max(0, Math.floor(n)))
         else this.warn(path, 'dynamic type or output count')
       } else if (e.op === 'breakdown') {
         // one of a thing made several at once leaves its share of the makeup (the engine divides by its yields)
@@ -247,7 +261,7 @@ class Conversions {
   }
 
   private resolve(kind: string, ctx: Context, path: string, stack: string[]): Outcome[] {
-    const key = `${ctx.host}:${kind}`
+    const key = `${nameOf(ctx)}:${kind}`
     if (stack.includes(key) || stack.length >= 16) {
       this.warn(path, 'a recursive emit chain')
       return [empty()]

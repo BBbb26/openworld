@@ -404,3 +404,166 @@ Checks: `tools/test/motion.test.ts` holds that a monster that takes a foe up sho
 all while it sees nothing, and again when it sees once more after that; and that a wolf three cells off whose first
 act is its lunge has shown it by the time it winds up. Without the kit goal's change that second check fails. In
 the browser, a wolf on Dawnhill showed the "!" within 0.6 s of the player coming into its sight.
+
+## 19. Hit and run, and the dead together (2026-11-28)
+
+Seven kinds moved in a fight beyond walking up and striking (§11); the rest came straight on and stood there. Two
+more ways, each a kind's data in `CREATURE_TACTICS`, read by the tactics goal:
+
+- **Hit and run** (`harry`, cells): its blow struck, it falls back that far and hovers there until it may strike
+  again, then comes on. The bat and the cave spider, at 2. Zelda's keese and Stardew's bats dart in and out the same
+  way; a spider that bites and backs off to spit its web is Hollow Knight's and Minecraft's. The answer is to strike
+  as it comes in, or to follow it.
+- **The dead together** (`rally`, cells): one that sees no foe itself comes toward the foe of one of the rallying
+  kinds within that reach already in a fight (its `ai.state`, the foe that one sees). The zombie and the skeleton, at 8.
+  It takes the foe up as any does, so it shows the "!" of §18. Minecraft's zombies call others to the one who struck
+  them; the hollows of a Souls game wake together. One alone, with none of its kind fighting, stays where it is.
+
+It reads the others and moves only itself. Checks: kits.test.ts (a bat that has bitten falls back until it may bite
+again, then comes on; a zombie out of sight comes toward the foe of a skeleton in a fight; one alone stays).
+## 20. They come back (2026-11-28)
+
+Twelve of the twenty-three kinds with a trophy were only ever placed, one to six of them in the whole world, and
+nothing brought them back: a fire slime's gloves at 4% and a frost wolf's hood at 10% were out of reach for good
+once the few were down, the pity count never got near fifty. Now a minor monster placed on a map comes back to it,
+as the creatures of an area do in Zelda, Monster Hunter's small monsters and an MMO's camps.
+
+- **What.** On every map, each kind with a role (levels.ts `CREATURE_ROLES`) that is not an elite, placed on a tile
+  there, and not already named by one of the map's appearances (demo/kit.ts `comeBack`). The bosses stay one of a
+  kind, and a map's own wolves or zombies that already come back keep their way of it.
+- **How.** One appearance per kind (engine appear.ts): up to as many as were placed, on the grounds they stood on,
+  with the placed one's behaviour, temper, sight and leash, at home where it comes. It comes on the map in hand only
+  (dormant maps are frozen), every 3600 ticks, six game hours: a camp cleared stays clear for the evening, and is
+  back the next day.
+- **Levels.** On the late maps `levelCreatures` adds them first, so one that comes back has the numbers of one
+  placed there (map-levels.test).
+
+Checks: `tools/test/come-back.test.ts` holds that every minor kind placed on a map comes back to it, up to as many
+as were placed, and that the frost wolves of Cinder Pass, all put down, come back on its snow with the placed ones'
+ways. Both fail without the change. A trace of the real tick loop on the pass brought a wolf back 2200 ticks after
+the two were put down (the next six-hour mark) and the second 3600 ticks after that; they then fought the player.
+## 21. Lost (2026-11-28)
+
+The "!" (§18) said when a monster took you up; nothing said when it let you go. A wolf that turned back at its leash
+or lost you behind a rock just walked off, and you could not tell a monster that gave up from one about to come
+round. Now it shows it: a "?" over its head as it gives up, as a guard's does in Metal Gear when you slip out of
+sight.
+
+- **When.** A monster that was chasing (`ai.state` `chase`) turns to anything else (back home, idle) while a foe of
+  its is still on the map and alive (behaviour.ts `notice`). One that fled and stops does not show it; one whose
+  foes are all down does not either.
+- **Once.** At most once in five seconds (`FORGET`, the "!"'s own wait), so one at the edge of its leash or its
+  sight, turning back and coming on again, does not flicker it.
+- **The signal** is a new fx, `{ t: 'lost', who }`, not a mood: a mood is a face every portrait would need. The
+  page draws it as the "!" is drawn (hud.ts `alert`, 0.9 s), with "?" in it.
+
+Checks: `tools/test/motion.test.ts` holds that a wolf that cannot see its foe any more shows "?" once, not again while
+it loses and finds the foe three times in the next 36 ticks, and again once it loses it after five quiet seconds;
+without the five-second wait the second part fails. In the browser, on Dawnhill, two monsters showed "!" as the
+player came near and each a "?" within 0.1 s of the other once the player was moved out of their sight.
+## 22. Honed (2026-11-28)
+
+A kind met on a later map is of the map's level (§8), and its blows grow with it, since a skill's power is its
+attack's. Its kit did not: a level-8 wolf on the Lashmarks wound up, waited and took its Lunge up exactly as a level-2
+wolf on Dawnhill. Monster Hunter's high-rank monsters keep their tells and press harder; so do these now.
+
+- **How much.** Each level over its kind's own (the type's `level`, levels.ts) cuts a skill's cooldown by a
+  twenty-fifth, to half at most, and divides its chance by the same, to a certain take-up at most (kits module
+  `honed`). A Lashmarks wolf (8 over 2) waits 0.76 as long; a skeleton of the late roads (12 over 3) 0.64; one fifteen
+  or more over, half.
+- **What stays.** The wind-up, the marks and the recovery: what the player reads and answers is the same at every
+  level, only more often. Bosses are never over their own level and are untouched.
+
+Checks: `tools/test/kits.test.ts` holds that a wolf at its kind's level is not honed, that one ten over has the same
+wind-up and a Lunge cooldown cut to 0.6, and that one thirty over is at the half. A trace on the Lashmarks, the player
+stepping three cells off whenever bitten, counted 60 Lunges in five minutes from a placed wolf (level 8) against 46
+from the same wolf set to level 2. In the browser the Lashmarks wolves wound up and landed their Lunge as before.
+## 23. Fierce (2026-11-29)
+
+Every wolf of a kind was the same wolf. Now and then one is not: about one in twelve minor monsters is fierce, as
+Diablo's champions, Ark's and Palworld's alphas and Monster Hunter's tempered monsters stand out of their kind, worth
+seeking and worth fearing.
+
+- **What it is.** Thrice its kind's health (and so thrice the experience, which is the health it had), half again its
+  attack, thrice the chance of its own piece of gear, under a name of its own: "fierce wolf", 凶悍的狼. It keeps its
+  kind's kit, temper and drops. It carries the status `fierce` (content levels.ts `FIERCE`, `FIERCE_STATUS`), which the
+  page draws a third larger and flushed red (scene.ts), and which names it in the codex's and the log's words.
+- **Which.** Any minor monster's appearance may bring one (the engine's `AppearDef.rare`: a chance, a name with
+  `{name}` its kind's, multipliers over its kind's numbers or the map's levelled ones, statuses besides), the night's
+  walkers too; and of those placed on the maps about one in twelve is, chosen by where it stands (a hash of the map,
+  the kind and the cell, tools demo/kit.ts `fierce`), so no other draw of a map's making moves, and never one an older save knows by its id (quest/kept-ids.json),
+  which stays as that save had it. Elites and bosses never are.
+- **The engine** draws the chance only for an appearance that has `rare`, so every other appearance's dice fall as
+  before.
+
+Checks: `tools/test/fierce.test.ts` holds that the placed fierce ones are between 4% and 14% of the placed minor
+monsters, each at thrice its level's health, half again its attack and thrice its piece's chance, named fierce in both
+languages; that every minor monster's appearance and the night walkers' carry `FIERCE`, and no other; and that an
+appearance at chance one brings a fierce wolf with those numbers and names, and at chance nought a plain one.
+## 24. Slimes split (2026-11-29)
+
+A slime felled was gone like any other monster. Now an ordinary slime splits in two when felled, as Terraria's, Dragon
+Quest's and Zelda's chuchus do: the blob you hit comes apart and the halves come on.
+
+- **Which.** The five minor slimes: green, fire, frost, spark and water. The Slime King keeps its own Split skill
+  (§10), so it does not split again when it falls.
+- **How.** Content rules.ts `combat/split/<kind>`, a rule per kind on `threshold/cross`, more specific than
+  `combat/defeat`: at `broken` it spawns two of its kind beside it and is then defeated as any creature is. The two
+  have half its maximum health (rounded), as their health and their maximum, and its attack, so a levelled slime's
+  halves are levelled too. They carry the permanent status `split_off` and `trophyChance` 0, and their own rule skips
+  the spawn, so a split-off slime is felled without splitting and never drops the kind's piece. Experience is the
+  victim's maximum health, so the two together give about what the one did.
+- **Engine.** `spawn` takes two more of the game's own fields, refused in a patch as `props` is: `reckon` (props as
+  amounts read when it is made, each a whole number) and `statuses` (applied for good).
+- **Looks.** The runtime draws a `split_off` slime at 0.65 of its kind's size (`scene.ts`).
+
+Checks: `tools/test/split.test.ts` holds that every minor slime has the rule and the King none; and, on the real
+Ford, that a fire slime of 11 health and 6 attack felled leaves two fire slimes of 6 health and 6 attack, split off,
+with no chance of a piece and a mind of their own, and that felling those two leaves none.
+## 25. Asleep (2026-11-29)
+
+A monster was always awake: the only way to come at one was head on. Now the living ones sleep at their hour, as
+Breath of the Wild's camps sleep through the night and Monster Hunter's monsters curl up in their nests, and one
+crept up on can be struck before it knows, as a sneak strike is in Breath of the Wild, Skyrim and Dishonored.
+
+- **Who, and when.** A kind's `dozes` (content kits.ts `CREATURE_TACTICS`, a prop of its type): the wolves, the boar,
+  the crab, the whelp and the five minor slimes at night; the bat and the cave spider by day. The dead, the golems,
+  the wisps, the imp and the sporecap never sleep, nor do the elites and the bosses.
+- **Lying down.** The kits module's `doze` goal (doze.ts), tried after `danger` and before the fight's goals: at its
+  hour, within two cells of where it lives and with no foe in its sight, it asks itself to settle (the `settle`
+  impulse every actor answers) into the status `dozing`, a posture drawn curled up (`sit`) that ends as soon as it
+  moves. While it lasts it holds still and takes nothing up.
+- **Waking.** A foe within three cells that is not sneaking, one that struck it, one of its kind fighting within
+  four cells, or the end of its hour: the goals after `doze` then take it up, and its first step gets it up. So the
+  player who sneaks (V) can come right up to it; one who walks up wakes it at three cells and sees the "!" (§18).
+- **The sneak strike.** The first blow on one dozing is twice its power, and it wakes (content rules.ts
+  `combat/struck`, with a log line). A blow's element still reaches it as before.
+- **Looks.** The page draws a "z" rising over one dozing (scene.ts), and the posture curls the body down.
+
+Checks: `tools/test/doze.test.ts` holds that ten or more minor kinds doze and none of them is an elite, a dead one,
+a golem or a wisp; that a bat by day settles down dozing at home with the player out of its sight, stays asleep as the
+player sneaks up beside it, takes 6 from a blow of 3 and 3 from the next; that one walking up beside it wakes it and
+it comes on; and that a wolf by day does not doze. Without the struck rule's change the second check fails.
+
+## 26. Kin fallen (2026-11-30)
+
+A monster made nothing of one of its own felled beside it: a pack fought on as before, one at a time. Now its kin about
+answer as their kind does. Monster Hunter's monsters rage when hurt and harried, and pack beasts in many games turn
+savage when one of them falls; Diablo's Fallen break and scatter when one of their number drops, and a broken line
+running is the morale of Total War and Mount & Blade.
+
+- **Who tells them.** A thing felled (content rules.ts `combat/defeat`, the shared `DEFEAT` effects) sends news,
+  `notify` with `what: kin-fell` and its own kind, to every creature within six cells of it (`around: 6`, never a boss).
+- **Who answers, and how.** Content kits.ts `KIN_FALL`: a list of kins, each with what its kind does, and a rule per
+  kind made from it (`kin/<rage|rout>/<kind>`, host the kind, on `impulse/notify`; anything else it hears it leaves to
+  the rules above it).
+  - *Rage*: the wolf and the frost wolf (one kin), the boar, the cave spider, the crab. The status `enraged` for
+    twenty seconds: +2 attack, +30% to its pace of moving and of striking. It wakes one dozing (§25).
+  - *Rout*: the bat, the fire imp, the whelp. The status `routed` for eight seconds: the kits module's rout goal
+    (tactics.ts) has it run from its foe as one past its `fleeBelow` does, and, cornered, it fights. It wakes one dozing.
+  - The dead, the golems, the spirits and the slimes make nothing of it; nor does a kind of another kin.
+- **Looks.** An angry emote over one that rages, a sad one over one that runs, and a log line each.
+
+Checks: `tools/test/kinfall.test.ts` holds that a wolf felled beside a frost wolf leaves the frost wolf `enraged` with
+its attack two higher, and a boar beside them not; that a bat felled leaves the bat beside it `routed` and further from
+the one who felled it after three seconds; and that a wolf felled nine cells off goes unseen by its kin.

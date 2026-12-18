@@ -17,7 +17,6 @@ import { LSW_FLOOR, LSW_STAIRS, LSW_WALL } from '@openworld/runtime/src/assets/t
 import { CATALOG } from './bundle.ts'
 import { themedFixture } from '@openworld/runtime/src/assets/themes.ts'
 import { T, groundBeneath, groundTile, hash2, objectAt, type GroundAtlas } from '@openworld/runtime/src/assets/ground.ts'
-import { paintSnowTile } from '@openworld/runtime/src/assets/snow.ts'
 import { SLATE, paintRelief } from '@openworld/runtime/src/assets/relief.ts'
 import { personLook } from '@openworld/runtime/src/assets/looks.ts'
 import type { ActorDef, SpriteDef } from '@openworld/runtime/src/assets/types.ts'
@@ -453,15 +452,10 @@ export function renderMap(g: Game, mapId: string, scale = 1): { w: number; h: nu
 
   // the ground: one tile a cell (a tilemap layer at -100); a dark map's pools have no shore
   at(-100, () => {
-    const detailedSnow = CATALOG.snowSurfaceMaps?.includes(mapId) ?? false
-    const pixels = new Uint8ClampedArray(T * T * 4)
-    const snow = { w: T, h: T, rgba: new Uint8Array(pixels.buffer) }
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
-        const tile = tiles[groundTile(atlas, CATALOG, groundAt, x, y, raw.light === 'dark', detailedSnow)] ?? tiles[0]
-        if (!tile) continue
-        if (detailedSnow) paintSnowTile(pixels, tile.rgba, groundAt, terrainAt, x, y)
-        pic.blit({ img: detailedSnow ? snow : tile, rect: [0, 0, T, T], x: x * T, y: y * T, ox: 0, oy: 0 })
+        const t = tiles[groundTile(atlas, CATALOG, groundAt, x, y, raw.light === 'dark')] ?? tiles[0]
+        if (t) pic.blit({ img: t, rect: [0, 0, T, T], x: x * T, y: y * T, ox: 0, oy: 0 })
       }
   })
 

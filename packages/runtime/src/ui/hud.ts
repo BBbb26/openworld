@@ -2,7 +2,7 @@
 // it, the bag and skill tree buttons bottom right, the toolbar at the bottom with health, hunger and experience above it (Minecraft's way),
 // messages bottom left, the map name as it fades in (what the inputs would do is the pointer's mark and the tip
 // over the framed spot: ui/cursor.ts), the dialogue box and the yes/no question, speech bubbles and floating numbers,
-// and the "!" a creature that notices a foe shows, popped up a moment over it as action games do.
+// and the "!" a creature that notices a foe shows, or the "?" of one that has lost it, popped up a moment over it as action games do.
 
 import { bindSlotKeys, itemSlotHtml, placeFloating, windowManager } from './components/index.ts'
 import { xpToNext, type Frame, type FxEvent, type ItemInfo, type Mood, type TalkOption, type Text } from '@openworld/engine'
@@ -35,6 +35,10 @@ export interface HudSend {
 
 /** The system asks for less motion: the portraits keep still. */
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** A damage number's life on screen, its pop as it appears, and how close blows on one head stack (ms). */
+const FLOAT_MS = 1000
+const FLOAT_POP_MS = 140
+const FLOAT_STACK_MS = 350
 
 export class Hud {
   frame?: Frame
@@ -61,7 +65,7 @@ export class Hud {
 
   private bubbles = new Map<string, { el: HTMLElement; until: number; who: string }>()
   private alerts = new Map<string, { el: HTMLElement; until: number; who: string }>()
-  private floaters: { el: HTMLElement; born: number; who: string }[] = []
+  private floaters: { el: HTMLElement; born: number; who: string; dx: number; dy: number }[] = []
   private flyers: { el: HTMLElement; born: number; from: { x: number; y: number } }[] = []
   private dotEls = new Map<string, HTMLElement>()
   private bossId = ''
@@ -384,7 +388,7 @@ export class Hud {
     $('#obTitle').textContent = tx(q.title)
     $('#obProgress').innerHTML = open
       .slice(0, 4)
-      .map((o) => `<div>· ${esc(tx(o.text))}${o.need ? ` ${o.have}/${o.need}` : ''}${o.where ? ` <em>→ ${esc(tx(o.where))}</em>` : ''}</div>`)
+      .map((o) => `<div class="ob-goal"><i class="ob-mark" aria-hidden="true"></i><span>${esc(tx(o.text))}${o.need ? ` <b>${o.have}/${o.need}</b>` : ''}${o.where ? ` <em>→ ${esc(tx(o.where))}</em>` : ''}</span></div>`)
       .join('')
   }
 
@@ -873,15 +877,23 @@ export class Hud {
       case 'emote':
         // the speaker of the open line shows it on their face too
         if (fx.who === this.dialogWho && !$('#dialog').classList.contains('hidden') && !this.questionOpen) this.showFace(fx.who, fx.mood)
-        if (fx.mood === 'surprised' && this.creature(frame, fx.who)) return this.alert(fx.who)
+        if (fx.mood === 'surprised' && this.creature(frame, fx.who)) return this.alert(fx.who, '!')
         return this.bubble(fx.who, MOOD_GLYPH[fx.mood])
+      case 'lost':
+        return this.alert(fx.who, '?')
       case 'card':
         return this.openCard(tx(fx.text), fx.art)
       case 'fade':
         return void $('#fade').classList.toggle('hidden', fx.dir !== 'out')
-      case 'damage':
+      case 'damage': {
         if (fx.affinity === 'immune') return this.floater(fx.who, t('immune'), `${fx.element ?? 'hit'} f-immune`)
-        return this.floater(fx.who, fx.amount < 0 ? `+${-fx.amount}` : `-${fx.amount}${fx.affinity === 'weak' ? '!' : ''}`, fx.amount < 0 ? 'heal' : `${fx.element ?? 'hit'}${fx.affinity ? ` f-${fx.affinity}` : ''}`)
+        if (fx.amount < 0) return this.floater(fx.who, `+${-fx.amount}`, 'heal')
+        // a blow on the player is its loss, in red; one it lands is the number alone, large over the head it struck
+        const me = frame?.player.id
+        const who = fx.who === me ? 'hurt' : fx.by === me ? 'dealt' : 'hit'
+        const text = `${who === 'hurt' ? '-' : ''}${fx.amount}${fx.affinity === 'weak' ? '!' : ''}`
+        return this.floater(fx.who, text, `${who}${fx.element ? ` f-${fx.element}` : ''}${fx.affinity ? ` f-${fx.affinity}` : ''}`)
+      }
       case 'pickup':
         return this.pickup(fx)
       case 'levelup':
@@ -994,11 +1006,11 @@ export class Hud {
     return !!e && !e.look && !e.tags.includes('person')
   }
 
-  private alert(who: string): void {
+  private alert(who: string, glyph: string): void {
     this.alerts.get(who)?.el.remove()
     const el = document.createElement('div')
     el.className = 'alert'
-    el.innerHTML = '<span>!</span>'
+    el.innerHTML = `<span>${glyph}</span>`
     $('#labels').appendChild(el)
     this.alerts.set(who, { el, until: performance.now() + 900, who })
   }
@@ -1008,7 +1020,12 @@ export class Hud {
     el.className = `floater f-${kind}`
     el.textContent = text
     $('#labels').appendChild(el)
-    this.floaters.push({ el, born: performance.now(), who })
+    // blows close together on one head stack up a little and spread, not drawn over one another; the player's own
+    // lean aside, clear of the foe's just above its head
+    const now = performance.now()
+    const fresh = this.floaters.filter((f) => f.who === who && now - f.born < FLOAT_STACK_MS).length
+    const aside = who === this.frame?.player.id ? 26 : 0
+    this.floaters.push({ el, born: now, who, dx: aside + (Math.random() - 0.5) * 22, dy: fresh * 16 })
   }
 
   /** Reposition the DOM labels to follow sprites (every animation frame). */
@@ -1033,12 +1050,16 @@ export class Hud {
       const above = this.bubbles.get(id)?.el.offsetHeight ?? 0
       a.el.style.transform = `translate(${p.x}px, ${p.y - 30 - (above && above + 8)}px) translate(-50%, -100%)`
     }
+    // a number pops out large, settles, rises as it slows and fades in its last third
     this.floaters = this.floaters.filter((f) => {
       const age = now - f.born
       const p = this.screenOf(f.who)
-      if (age > 900 || !p) return void f.el.remove(), false
-      f.el.style.transform = `translate(${p.x}px, ${p.y - 26 - age / 25}px) translate(-50%, -100%)`
-      f.el.style.opacity = String(1 - age / 900)
+      if (age > FLOAT_MS || !p) return void f.el.remove(), false
+      const k = age / FLOAT_MS
+      const pop = age < FLOAT_POP_MS && !reducedMotion() ? 1.7 - 0.7 * (age / FLOAT_POP_MS) : 1
+      const rise = 40 * (1 - (1 - k) ** 2)
+      f.el.style.transform = `translate(${p.x + f.dx}px, ${p.y - 26 - f.dy - rise}px) translate(-50%, -100%) scale(${pop})`
+      f.el.style.opacity = String(k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35)
       return true
     })
     // picked-up items arc to the player, then shrink into the bag

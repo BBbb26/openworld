@@ -1,6 +1,35 @@
 import { describe, expect, it } from 'vitest'
 import { Game, RuleLibrary, decodeRawChunk, type Entity, type Ontology, type RawChunk, type WorldIndex } from '../src/index.ts'
 import { STDLIB_ONTOLOGY, STDLIB_RULES } from '@openworld/stdlib'
+import { diffPatch, mergePatch } from '../src/sparse.ts'
+
+describe('sparse placement patches', () => {
+  const old = { place: { on: 'tile', map: 'room', x: 1, y: 2, z: 3 } }
+  it('records the full location even for a single changed coordinate', () => {
+    const now = { place: { ...old.place, x: 4 } }
+    const patch = diffPatch(old, now)!
+    expect(patch).toEqual(now)
+    expect(mergePatch({ place: { on: 'inside', holder: 'box' } }, patch)).toEqual(now)
+    expect(diffPatch(now, mergePatch(old, patch))).toBeUndefined()
+  })
+
+  it('keeps legacy coordinate deltas and removes stale keys on a full replacement', () => {
+    expect(mergePatch(old, { place: { y: 4 } })).toEqual({ place: { ...old.place, y: 4 } })
+    const moved = { place: { on: 'tile', map: 'room', x: 4, y: 3 } }
+    expect(mergePatch(old, moved)).toEqual(moved)
+    const held = { place: { on: 'hand', holder: 'player' } }
+    expect(mergePatch(old, held)).toEqual(held)
+    expect(mergePatch(held, { place: { on: 'inside' } })).toEqual({ place: { on: 'inside', holder: 'player' } })
+  })
+
+  it('keeps ordinary nested properties incremental', () => {
+    const before = { props: { place: { x: 1, y: 2 } } }
+    const after = { props: { place: { x: 3, y: 2 } } }
+    const delta = diffPatch(before, after)!
+    expect(delta).toEqual({ props: { place: { x: 3 } } })
+    expect(mergePatch(before, delta)).toEqual(after)
+  })
+})
 
 // A save kept as what differs from its map's file (sparse.ts), loaded onto a newer revision of that file which puts
 // things the save already knows into a fixture the save has never seen. The authored link must not hold a thing the
@@ -37,10 +66,9 @@ const index: WorldIndex = {
 }
 
 /**
- * A game on the first file: one thing taken into the hand, one destroyed, (on the player's map) one moved, the rest
+ * A game on the first file: one thing taken into the hand, one destroyed, one moved, the rest
  * left alone; saved with the room as the player's map (lean) or put away (the player in the yard); loaded on the
- * revision. (A thing moved on a map put away is not covered: the save keeps it as a patch against the first file's
- * place, which the revision's place under it does not answer.)
+ * revision.
  */
 function resume(room: 'lean' | 'away') {
   const onto = ontology()
@@ -52,7 +80,7 @@ function resume(room: 'lean' | 'away') {
   eng.author(() => {
     eng.teleport(w.player, { map: 'room', x: 1, y: 2 })
     w.place(w.get('taken')!, { on: 'hand', holder: w.player.id })
-    if (room === 'lean') w.place(w.get('moved')!, { on: 'tile', map: 'room', x: 5, y: 3 })
+    w.place(w.get('moved')!, { on: 'tile', map: 'room', x: 5, y: 3 })
     w.destroy(w.get('broken')!)
     if (room === 'away') eng.teleport(w.player, { map: 'yard', x: 1, y: 1 })
   })
@@ -64,22 +92,15 @@ function resume(room: 'lean' | 'away') {
 }
 
 describe('a save loaded onto a revised map file that puts its things in a new fixture (sparse.ts)', () => {
-  it('keeps what the player took, moved or destroyed where the save left it, on the player\'s own map', () => {
-    const w = resume('lean')
-    expect(w.get('chest')?.contents).toEqual(['kept'])
-    expect(w.get('kept')?.place).toEqual({ on: 'inside', holder: 'chest' })
-    expect(w.get('taken')?.place).toEqual({ on: 'hand', holder: 'player' })
-    expect(w.player.held).toBe('taken')
-    expect(w.get('moved')?.place).toEqual({ on: 'tile', map: 'room', x: 5, y: 3 })
-    expect(w.get('broken')).toBeUndefined()
-  })
-
-  it('keeps what the player took or destroyed where the save left it, on a map the save put away', () => {
-    const w = resume('away')
-    expect(w.get('chest')?.contents).toEqual(['moved', 'kept'])
-    for (const id of ['moved', 'kept']) expect(w.get(id)?.place).toEqual({ on: 'inside', holder: 'chest' })
-    expect(w.get('taken')?.place).toEqual({ on: 'hand', holder: 'player' })
-    expect(w.player.held).toBe('taken')
-    expect(w.get('broken')).toBeUndefined()
-  })
+  for (const mode of ['lean', 'away'] as const) {
+    it(`preserves moved, carried and destroyed things with the room saved as ${mode}`, () => {
+      const w = resume(mode)
+      expect(w.get('chest')?.contents).toEqual(['kept'])
+      expect(w.get('kept')?.place).toEqual({ on: 'inside', holder: 'chest' })
+      expect(w.get('taken')?.place).toEqual({ on: 'hand', holder: 'player' })
+      expect(w.player.held).toBe('taken')
+      expect(w.get('moved')?.place).toEqual({ on: 'tile', map: 'room', x: 5, y: 3 })
+      expect(w.get('broken')).toBeUndefined()
+    })
+  }
 })

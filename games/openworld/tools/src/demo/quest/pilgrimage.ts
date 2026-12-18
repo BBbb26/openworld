@@ -432,10 +432,14 @@ export function buildAbbeyCrypt(): MapBuilder {
   const N = V.y
   const S = V.y + V.h - 2
   for (const [x, y] of [[V.x, N], [V.x + V.w - 1, N], [V.x, S], [V.x + V.w - 1, S]] as const) m.fixture('fixture/light/brazier', x, y, { statuses: { lit: -1 } })
-  for (const [x, y] of [[V.x + 1, N], [V.x + V.w - 3, N], [V.x + 1, S], [V.x + V.w - 2, S]] as const) m.fixture('fixture/light/candles', x, y, { statuses: { lit: -1 } })
+  for (const [x, y] of [[V.x + 2, N], [V.x + V.w - 3, N], [V.x + 1, S], [V.x + V.w - 2, S]] as const) m.fixture('fixture/light/candles', x, y, { statuses: { lit: -1 } })
   for (const [x, y] of [[V.x + V.w - 6, N], [V.x + V.w - 3, S]] as const) m.building('decor_stones', x, y)
-  // the priors, each in the niche the wall's picture has over its cell
-  for (const [x, y] of ABBEY_CRYPT.niches) m.fixture('fixture/sacred/gravestone', x, y, { name: L("A prior's niche", '院长的壁龛'), props: { text: 'The niche of a prior of the abbey, a ring of thorns carved over it. The name has been chiselled off and cut again lower down, smaller. Below that it has been cut a third time.', text_zh: '修道院一位院长的壁龛，上方刻着一圈荆棘。名字被凿掉过，在下面重刻了一遍，字小了些；再往下，又刻了第三遍。' } })
+  // Each solid niche replaces a wall volume. Keep the shell's solid backing beneath it
+  // so clearing volumes cannot turn the wall into a doorway. Leave its approach clear.
+  for (const [x, y] of ABBEY_CRYPT.niches) {
+    m.set(x, y, 'void')
+    m.fixture('fixture/sacred/gravestone', x, y, { name: L("A prior's niche", '院长的壁龛'), props: { text: 'The niche of a prior of the abbey, a ring of thorns carved over it. The name has been chiselled off and cut again lower down, smaller. Below that it has been cut a third time.', text_zh: '修道院一位院长的壁龛，上方刻着一圈荆棘。名字被凿掉过，在下面重刻了一遍，字小了些；再往下，又刻了第三遍。' } })
+  }
   m.creature('undead/skeleton', V.x + 6, V.y + 3, HUNT(4))
   m.creature('undead/ghost', V.x + 16, V.y + 3, { behaviour: 'ranged', temper: 'aggressive', sight: 5, leash: 5 })
   // the arch at its head into the priors' tomb, its fog across it: through it one is sealed in with the last keeper
