@@ -119,8 +119,8 @@ keys. The pictures for this are the runtime's own 12 × 12 drawings (`components
 The bag (`inventory.css`, `menu.ts` `inventoryHead` and `inventoryHtml`; 2026-12-14, its words cut back and its
 parts laid out again 2026-12-15) has no box inside a box, and where there is room (980px and wider) it is two panels
 side by side on the dimmed world, their heads level, each in the window's frame. Left, the character: a bar that
-says who one is (`Lv` and the number in gilt, the profession once there is one), then the figure standing in a plain
-niche (four gilt ticks at its corners) between the body's slots — six a side, a hand at the foot of each column, so
+says who one is (`Lv` and the number in gilt, the profession once there is one), then the figure standing in a
+niche (four gilt ticks at its corners; plain, or the game's picture of where the story is: below) between the body's slots — six a side, a hand at the foot of each column, so
 the niche is as tall as six slots —, a bar each for health and food with its picture before it and its number
 after (side by side where two fit), and under a hairline the numbers, small (12px on an 18–20px line), a table read
 across, three to a row: attack and defence always, every other only once it says something (a number that is nought
@@ -132,6 +132,18 @@ lists the bag's keys and the close button; under it the pack, ten slots a row, t
 in gilt and a gilt line along each slot's foot, the rest scrolling by itself when it runs long. The pack's panel is
 only as tall as the pack; the world shows under it, and a click there closes the bag as a click beside a window
 does. No part has a heading and nothing has a foot.
+Behind the figure (2026-12-16) the niche shows a picture where the game has one: the catalogue's `sheetBackgrounds`,
+a list in the story's order, each picture with the fact that brings it. The bag shows the last whose fact the world
+holds (`ui/sheetBackground.ts`), so the figure stands in the country of the chapter the story has come to; a game
+with no list keeps the plain niche. A picture is upright, three wide to five high, and in flat colours only, as the
+interface is; what it has to show is to one side, because the figure stands in the middle, and the figure's ground
+is at its foot. It covers the niche and is held at the foot, so a niche of another shape cuts its top or its sides.
+The menu fetches the picture as the story comes to it, before the bag is opened, so it is never seen arriving, and
+though the bag is drawn again at every change it does not blink (every frame the browser showed over sixteen
+redrawings had it). OpenWorld's six — the Frostfang Coast, Cinder Peak and the Scarred March, the Vale of Scales, the
+Pale Fens, the White Altar Heights, the Holy City — are drawn by code, `tools/src/art/sheet-backgrounds.ts` →
+`public/assets/lsw/Ui/Sheet/` (filled polygons, drawn three times the size and averaged down), and held by
+`tools/test/sheet-backgrounds.test.ts`: one for each chapter, in order, each a file of that size.
 How it is built: `#menuSheet` stays the one window (its head is the pack's bar, so the close button and the label
 are where every window has them), but at this width it draws no frame of its own and lays its parts on a grid — the
 body's wrappers are `display: contents` — with the character's panel framed on the left and one frame (the sheet's
