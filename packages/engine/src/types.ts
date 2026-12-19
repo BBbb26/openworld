@@ -397,6 +397,10 @@ export interface AppearDef {
   /** When: at night, however long the story's night has grown (World.isNight; instead of hours). */
   night?: boolean
   weather?: string[]
+  /** Only the first dry appearance period after rain or a storm. */
+  afterRain?: boolean
+  /** Only outdoors, clear of walls, roofs, areas, exits and the edges of the map. */
+  openGround?: boolean
   /** Which maps (for the world's own): by the map's zone and light. */
   where?: { zone?: 'peaceful' | 'combat'; light?: 'outdoor' | 'indoor' | 'dark' }
   /** A tag what appears carries (counted by `max`). */
@@ -1321,6 +1325,10 @@ export interface AiData {
   /** A goal no way led to (one shut in a house): it does not look for a way there again until then. */
   noWay?: { x: number; y: number; until: number }
   cooldown?: number
+  /** The next world tick at which this creature may forage after a meal. */
+  forageAfter?: number
+  /** The next world tick at which this creature may drink at a bank. */
+  drinkAfter?: number
   loot?: string[] // item type ids
   /** Where it roams at night (creatures come out after dark); by day it keeps to `home`. */
   night?: Pos

@@ -1120,6 +1120,7 @@ export const CATALOG: Catalog = {
     'creature:fungus:sporecap': SPORECAP,
     'creature:whelp': mon('Dragon'),
     // the meadow's animals: the project's own art (tools/src/art/animals.ts), not the pack's
+    'creature:hare': { dir: 'lsw/Animal/Hare', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:cow': { dir: 'lsw/Animal/Cow', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:chicken': { dir: 'lsw/Animal/Chicken', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     // the young (homestead.ts): their parents, smaller
