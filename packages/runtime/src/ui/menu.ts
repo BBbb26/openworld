@@ -6,7 +6,7 @@ import { mountWindow, itemSlotHtml } from './components/index.ts'
 
 import type { AiQuality, CodexEntry, CodexView, Frame, ItemInfo, Look, Plan, Recipe, Rule, Text, Tree } from '@openworld/engine'
 import { splitStacks, stackKey } from '@openworld/engine'
-import { catalog, game, hasModule, itemIconSignature, ontology, professionById, type ShopDef, type TrialOpData } from '../game.ts'
+import { catalog, game, gameIfAny, hasModule, itemIconSignature, ontology, professionById, type ShopDef, type TrialOpData } from '../game.ts'
 import { personLook } from '../assets/looks.ts'
 import { FH, FW, IDLE_ROW, composeSprite } from '../assets/figure/sprite.ts'
 import { artEpoch, assetUrl } from '../render/assets.ts'
@@ -22,6 +22,7 @@ import { PanelRegistry, type PanelFactory } from './panels.ts'
 import { boonPanel } from './boons.ts'
 import { QuestLog } from './questlog.ts'
 import { SkillPanel } from './skillpanel.ts'
+import { sheetBackground } from './sheetBackground.ts'
 import { AiOptions } from './quality.ts'
 import { ContextMenu } from './context-menu.ts'
 import { $, SLOT_KEYS, controlsTable, esc, kbd, locale, prefs, t, tx, gearFrame, itemBadgeHtml, volumeRows, wireVolumes } from './common.ts'
@@ -571,8 +572,18 @@ export class Menu {
     this.ai.stop()
   }
 
+  /** The sheet's background, fetched as the story comes to it and kept: the bag opens with it there, never arriving. */
+  private sheetWarm?: { img: string; kept: HTMLImageElement }
+
   onFrame(f: Frame): void {
     this.frame = f
+    // (asked of the game if one is handed over yet: a frame is taken whether or not there is a picture to fetch)
+    const behind = sheetBackground(gameIfAny()?.catalog.sheetBackgrounds, f.facts)
+    if (behind && behind !== this.sheetWarm?.img && typeof Image === 'function') {
+      const kept = new Image()
+      kept.src = assetUrl(behind)
+      this.sheetWarm = { img: behind, kept }
+    }
     this.settlePickedMove()
     // the chest panel follows the open container the worker names
     if (f.container && !this.chestOpen) ($('#chest').classList.remove('hidden'), (this.chestSig = ''))
@@ -837,13 +848,15 @@ export class Menu {
     const level = Math.max(1, num(p.props.level) || 1)
     const prof = classes && typeof p.props.profession === 'string' ? professionById()[p.props.profession] : undefined
     // the character: a bar of its own (who one is), the figure between the body's slots — six a side, a hand at the
-    // foot of each column —, the two bars, and under a hairline the numbers that say something, small
+    // foot of each column —, the two bars, and under a hairline the numbers that say something, small; behind the
+    // figure, the country the story has come to (the catalogue's sheetBackgrounds)
+    const behind = sheetBackground(catalog().sheetBackgrounds, f.facts)
     const sheet = `<section class="cs" aria-label="${esc(t('csCharacter'))}">
         <div class="cs-head"><span class="cs-lv">${esc(t('csLevel'))}<b>${level}</b></span>${prof ? `<span class="cs-prof">${esc(tx(prof.name))}</span>` : ''}</div>
         <div class="cs-body">
           <div class="cs-doll">
             ${col(['head', 'ear', 'neck', 'shoulders', 'body', 'weapon'])}
-            <div class="cs-figure"><div class="cs-stage"><div class="cs-portrait" data-portrait="${p.id}"></div></div></div>
+            <div class="cs-figure"><div class="cs-stage"${behind ? ` style="background-image:url('${esc(assetUrl(behind))}')"` : ''}><div class="cs-portrait" data-portrait="${p.id}"></div></div></div>
             ${col(['hands', 'ring', 'ring.2', 'waist', 'feet', 'arm'])}
           </div>
           <div class="cs-vitals">${vitals}</div>

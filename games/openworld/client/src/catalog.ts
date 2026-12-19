@@ -17,7 +17,7 @@ import FACES from './faces.json'
 import BUILDINGS_JSON from './buildings.json'
 import LOUDNESS from './loudness.json'
 import { CROP_FIXTURES, CROP_ITEMS, FLOWER_FIXTURES, FLOWER_ITEMS } from './crops.ts'
-import { SET_PIECES } from '@openworld-game/content'
+import { CHAPTER_FIVE, CHAPTER_FOUR, CHAPTER_THREE, CHAPTER_TWO, FINALE, SET_PIECES } from '@openworld-game/content'
 
 // ---------------------------------------------------------------------------------------------
 // Sheet paths
@@ -1340,6 +1340,17 @@ export const CATALOG: Catalog = {
     // (her panel picture in layers too: tools/src/art/portraits/panel-layers.py — her panel flutters her wings and blinks)
     pip: { dir: 'lsw/Portraits/lumi', moods: ['neutral', 'happy', 'sad', 'angry', 'surprised', 'shy'], blink: true, talk: true, panel: true, panelLayers: true },
   },
+
+  // behind the figure in the bag, the country of the chapter the story has come to: each chapter's fact brings its
+  // picture (drawn by tools/src/art/sheet-backgrounds.ts)
+  sheetBackgrounds: [
+    { img: 'lsw/Ui/Sheet/frostfang.png' },
+    { img: 'lsw/Ui/Sheet/march.png', when: CHAPTER_TWO },
+    { img: 'lsw/Ui/Sheet/vale.png', when: CHAPTER_THREE },
+    { img: 'lsw/Ui/Sheet/fens.png', when: CHAPTER_FOUR },
+    { img: 'lsw/Ui/Sheet/heights.png', when: CHAPTER_FIVE },
+    { img: 'lsw/Ui/Sheet/holy.png', when: FINALE },
+  ],
 
   sfx: {
     step: SND + 'Elemental/Grass.wav',
