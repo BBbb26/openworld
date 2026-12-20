@@ -9,6 +9,7 @@ import {
 import { ContextMenu } from '@openworld/runtime/src/ui/context-menu.ts'
 import { locale } from '@openworld/runtime/src/ui/common.ts'
 import { createQuestSample } from './ui-lab-quests.ts'
+import { ITEM_ICONS } from './itemIcons.ts'
 import './ui-lab.css'
 
 // A development-only, simulation-free component workbench. It is not a build entry.
@@ -55,15 +56,23 @@ const states = element('section', 'lab-states', [element('h2', '', [L('Small det
 root.append(header, intro, palette, launchers, states, status)
 
 const items = [
-  ['A well-worn sword','旧铁剑','lsw/Items/Gear/Sword.png'],
-  ['A traveller’s fishing rod','旅人的鱼竿','na/Items/Weapons/Fishing Rod/Sprite.png'],
-  ['Oak hammer','橡木锤','lsw/Items/Gear/Warhammer.png'],
-  ['Amber ring','琥珀戒指','lsw/Items/Gear/Ring.png'],
-  ['Leather boots','旅途短靴','lsw/Items/Gear/Boots.png'],
-  ['A letter from the far bank','来自河对岸的一封长信','na/Items/Other/Letter.png'],
+  ['A well-worn sword','旧铁剑','item:sword'],
+  ['A traveller’s fishing rod','旅人的鱼竿','item:rod'],
+  ['Oak hammer','橡木锤','item:warhammer'],
+  ['Amber ring','琥珀戒指','item:ring'],
+  ['Leather boots','旅途短靴','item:boots'],
+  ['A letter from the far bank','来自河对岸的一封长信','item:letter'],
 ]
-function itemArt(index: number): HTMLImageElement {
-  const img = element('img'); img.src = `/assets/${items[index % items.length][2]}`; img.alt = ''; img.draggable = false; return img
+function itemArt(index: number): HTMLCanvasElement {
+  const d = ITEM_ICONS[items[index % items.length][2]]
+  const canvas = element('canvas')
+  canvas.width = d.w
+  canvas.height = d.h
+  canvas.style.imageRendering = 'pixelated'
+  const img = new Image()
+  img.onload = () => canvas.getContext('2d')!.drawImage(img, d.x, d.y, d.w, d.h, 0, 0, d.w, d.h)
+  img.src = `/assets/${d.img}`
+  return canvas
 }
 function slots(): HTMLElement {
   const grid = itemGrid(Array.from({ length: 30 }, (_, i) => {

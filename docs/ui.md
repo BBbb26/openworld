@@ -116,6 +116,20 @@ waits behind a small hint mark and is shown when it is pointed at. What is left 
 keys. The pictures for this are the runtime's own 12 × 12 drawings (`components/icons.ts`: `sort`, `drop`, `help`,
 `heart`, `food` …), one colour, drawn twice over.
 
+OpenWorld's inventory and ground drops use `lsw/Items/Inventory.png`, a transparent atlas of 16×16 sprites.
+Each row in [itemIconRows.json](../games/openworld/client/src/itemIconRows.json) corresponds to one row
+of the atlas. Each came from a six-column, four-row sheet made with the built-in image generator.
+Read each sheet from left to right, starting at the top. The first sheet established the palette,
+ink contours and upper-left lighting for the other nineteen. At native size a sprite has at most ten
+opaque colours and a transparent background. Keep nearest-neighbour sampling when scaling it.
+
+The bag, toolbar and ground share `itemPicture`. It uses the forged recipe key when available, then
+the item type, then the sprite key. A packed fixture uses its contents' sprite until placed. Regional
+goods share their base form's picture. The codex and wiki show the form. The sprites in
+`Catalog.items` still supply hand animations and workshop prototypes. Games without
+`Catalog.itemIcons` use those sprites in the interface too. To check new art, run
+`npx vitest run games/openworld/tools/test/item-icons.test.ts` and inspect `/preview.html?s=1#items`.
+
 The bag (`inventory.css`, `menu.ts` `inventoryHead` and `inventoryHtml`; 2026-12-14, its words cut back and its
 parts laid out again 2026-12-15) has no box inside a box, and where there is room (980px and wider) it is two panels
 side by side on the dimmed world, their heads level, each in the window's frame. Left, the character: a bar that

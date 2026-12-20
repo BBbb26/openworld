@@ -33,7 +33,7 @@ function img(path: string): HTMLImageElement {
       failed.push(path)
       status()
     }
-    im.src = encodeURI(BASE + path)
+    im.src = encodeURI((/^(lsw|own)\//.test(path) ? '/assets/' : BASE) + path)
     images.set(path, im)
   }
   return im
@@ -336,7 +336,7 @@ function drawPrefab(ctx: CanvasRenderingContext2D, p: PrefabDef, ox: number, oy:
 // ------------------------------------------------------------------------------------------
 {
   const g = section('items', 'Items')
-  for (const [key, s] of Object.entries(catalog().items)) {
+  for (const [key, s] of Object.entries({ ...catalog().items, ...catalog().itemIcons })) {
     const w = Math.max(24, s.w + 4), h = Math.max(24, s.h + 4)
     const ctx = card(g, key, w, h)
     drawers.push(() => {

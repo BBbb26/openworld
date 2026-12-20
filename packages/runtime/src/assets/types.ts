@@ -245,6 +245,8 @@ export interface Catalog {
   fixtureThemes?: { rules: { match: string; theme: string }[]; looks: Record<string, Record<string, ThemeLook | ThemeLook[]>> }
   /** Posture contact points keyed by authored entity ID or fixture sprite. */
   furniturePoses?: Record<string, FurniturePose>
+  /** Optional icons for slots and loose items, keyed by sprite with type and itemIconKey overrides. */
+  itemIcons?: Record<string, SpriteDef>
   /** Character looks for NPCs and the player: key -> sheet. */
   characters: Record<string, ActorDef>
   /** NPC role ('farmer', 'guard', …, and 'player') -> character keys that suit it (variety). */

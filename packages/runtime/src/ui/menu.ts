@@ -118,7 +118,8 @@ function paintCell(el: HTMLElement, path: string, cell: (img: HTMLImageElement) 
 /** The codex's pictures: items from their sprite, people and creatures by their sheet's first frame. */
 function paintCodex(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('[data-cx-item]').forEach((el) => {
-    const d = catalog().items[el.dataset.cxItem!]
+    const key = el.dataset.cxItem!
+    const d = catalog().itemIcons?.[key] ?? catalog().items[key]
     if (d) paintCell(el, d.img, () => [d.x, d.y, d.w, d.h])
   })
   const actor = (el: HTMLElement, a: { dir: string; sheet: string; faceset?: string; cols: number; rows: number } | undefined) => {
@@ -1160,7 +1161,8 @@ export class Menu {
   private codexGrid(list: CodexEntry[]): string {
     const card = (e: CodexEntry) => {
       const person = !e.group && !e.stats && !e.sprite?.startsWith('creature:')
-      const pic = person && typeof e.look === 'object' ? `data-cx-fig="${esc(JSON.stringify(e.look))}"` : person ? `data-cx-look="${esc(personLook(e.id, e.type ?? '', typeof e.look === 'string' ? e.look : undefined))}"` : e.group ? `data-cx-item="${esc(e.sprite ?? '')}"` : `data-cx-actor="${esc(actorKey(e))}"`
+      const icon = catalog().itemIcons?.[e.id] ? e.id : e.sprite
+      const pic = person && typeof e.look === 'object' ? `data-cx-fig="${esc(JSON.stringify(e.look))}"` : person ? `data-cx-look="${esc(personLook(e.id, e.type ?? '', typeof e.look === 'string' ? e.look : undefined))}"` : e.group ? `data-cx-item="${esc(icon ?? '')}"` : `data-cx-actor="${esc(actorKey(e))}"`
       const name = e.known ? esc(tx(e.name)) : '???'
       const extra = !e.known ? '' : e.stats ? `<div class="cx-sub">❤ ${e.stats.hp} · ⚔ ${e.stats.atk} · 🛡 ${e.stats.def}</div>` : e.where ? `<div class="cx-sub">${esc(tx(e.where))}</div>` : ''
       return `<div class="cx-card${e.known ? '' : ' unknown'}" title="${name}"><div class="cx-pic" ${pic}></div><div class="cx-name">${name}</div>${extra}</div>`

@@ -32,6 +32,7 @@ export function imagePaths(c: Catalog): string[] {
   for (const i of Object.values(c.items)) (sd(i), sd(i.hand))
   for (const byTheme of Object.values(c.fixtureThemes?.looks ?? {})) for (const l of Object.values(byTheme).flat()) (sd(l.sprite), sd(l.lit), sd(l.left))
   for (const p of Object.values(c.placedSprites ?? {})) (sd(p.sprite), sd(p.open), sd(p.filled), Object.values(p.statuses ?? {}).forEach(sd))
+  Object.values(c.itemIcons ?? {}).forEach(sd)
   for (const a of [...Object.values(c.characters), ...Object.values(c.creatures)]) {
     s.add(`${a.dir}/${a.sheet}`)
     for (const clip of Object.values(a.clips ?? {})) s.add(`${a.dir}/${clip.sheet}`)
