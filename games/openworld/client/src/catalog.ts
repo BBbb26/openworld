@@ -16,6 +16,7 @@ import { SLATE, type ReliefPalette } from '@openworld/runtime/src/assets/relief.
 import FACES from './faces.json'
 import BUILDINGS_JSON from './buildings.json'
 import LOUDNESS from './loudness.json'
+import { ITEM_ICONS } from './itemIcons.ts'
 import { CROP_FIXTURES, CROP_ITEMS, FLOWER_FIXTURES, FLOWER_ITEMS } from './crops.ts'
 import { CHAPTER_FIVE, CHAPTER_FOUR, CHAPTER_THREE, CHAPTER_TWO, FINALE, SET_PIECES } from '@openworld-game/content'
 
@@ -838,8 +839,9 @@ export const CATALOG: Catalog = {
   },
 
   // -------------------------------------------------------------------------------------------
-  // Item icons.
+  // Icons for slots and ground drops, plus sprites for hand animations and workshop prototypes.
   // -------------------------------------------------------------------------------------------
+  itemIcons: ITEM_ICONS,
   items: {
     'item:acorn': icon('Items/Food/Nut.png', 15, 15),
     // The common gear, weapons and worn pieces alike, is the project's own (tools/src/art/gear-icons.ts): one family
@@ -1000,7 +1002,7 @@ export const CATALOG: Catalog = {
     'item:oath_thorn': icon('lsw/Items/OathThorn.png', 16, 16),
     // an ingot (life.ts): the project's own (tools/src/art/skill-life-smithing.ts)
     'item:ingot': icon('lsw/Items/Ingot.png', 16, 16),
-    // gear on the ground, before it is picked up (scene.ts): a wrapped bundle with a glint
+    // Fallback for gear without an individual picture.
     'item:loot': icon('lsw/Items/Loot.png', 16, 16),
     // one's belongings, bundled where one fell (content body/rise)
     'item:bundle': icon('Items/Object/Bag.png', 16, 16),

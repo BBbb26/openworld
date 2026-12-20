@@ -187,6 +187,8 @@ export interface Catalog {
   fixtures: Record<string, { base: SpriteDef; open?: SpriteDef; lit?: SpriteDef; variants?: SpriteDef[]; ground?: boolean; loose?: boolean; /** Reuse an authored prop at the world's tile scale. */ scale?: number; /** its picture turned east or west (a fence running north-south) */ across?: SpriteDef }>
   /** Item sprite keys used by the ontology ('item:sword', …) -> 16x16 icon; a weapon's, how it is seen as it strikes (`swing`). */
   items: Record<string, ItemSpriteDef>
+  /** Optional icons for slots and loose items, keyed by sprite with type and itemIconKey overrides. */
+  itemIcons?: Record<string, SpriteDef>
   /** Character looks for NPCs and the player: key -> sheet. */
   characters: Record<string, ActorDef>
   /** NPC role ('farmer', 'guard', …, and 'player') -> character keys that suit it (variety). */

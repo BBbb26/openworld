@@ -4,7 +4,7 @@
 
 import Phaser from 'phaser'
 import { cellId, type Aim, type Dir, type EntitySnap, type Frame, type FxEvent, type LightPool, type Look, type MapData, type Mood, type Ref, type RegionLook, type Text, type Vista, type WindupPose } from '@openworld/engine'
-import { catalog, game, hasLooks, ontology } from '../game.ts'
+import { catalog, game, hasLooks, itemPicture, ontology } from '../game.ts'
 import { Soundscape } from '../audio/soundscape.ts'
 import { MapEnvironmentView, environmentLook, waterfallLevel } from './environment.ts'
 import { hexRgb, installWorldFilter, signalCamera } from './worldfilter.ts'
@@ -1358,7 +1358,14 @@ export class WorldScene extends Phaser.Scene {
         return { img: d.img, frame, ax: d.ax, ay: d.ay, scale: f.scale }
       }
     }
-    // gear lying on the ground is a bundle, all alike: what it is shows once it is picked up (its own icon in the bag)
+    // Several types can share the same hand sprite. Cache the drop by its actual atlas rectangle.
+    const icon = itemPicture(e)
+    if (icon) {
+      const { img, x, y, w, h } = icon
+      const [frame] = spriteFrames(this, `drop:${x},${y},${w},${h}`, icon)
+      return { img, frame, ax: w / 2, ay: h - 2, scale: Math.min(1, T / Math.max(w, h)) }
+    }
+    // Games without individual icons can still use a bundle for gear.
     const gear = e.tags.includes('wearable') || e.type.startsWith('item/weapon') || e.type.startsWith('item/armor')
     const key = gear ? 'item:loot' : e.sprite
     const d = catalog().items[key] ?? catalog().items['item:bag'] ?? Object.values(catalog().items)[0]
@@ -1593,9 +1600,8 @@ export class WorldScene extends Phaser.Scene {
     const body = this.add.sprite(0, 0, t.img, t.frame)
     body.setOrigin(t.ax / body.width, t.ay / body.height)
     if (t.actor?.scale || t.scale) body.setScale(t.actor?.scale ?? t.scale!)
-    if (e.type.startsWith('item/') && !e.spaces) body.setScale(0.8)
-    // a built thing come loose lies as a thing does: its own picture, as small as an item's
-    if (e.loose) body.setScale(Math.min(0.8, 14 / Math.max(body.width, body.height)))
+    if (!t.scale && e.type.startsWith('item/') && !e.spaces) body.setScale(0.8)
+    if (!t.scale && e.loose) body.setScale(Math.min(0.8, 14 / Math.max(body.width, body.height)))
     // small growth and litter sit a little off the grid, never in rows
     if ((!e.tags.includes('agent') && !e.tags.includes('portable')) && this.fixtureDef(e)?.loose) body.setPosition((hashStr(e.id, 23) % 9) - 4, (hashStr(e.id, 29) % 5) - 2)
     const hp = this.add.graphics()
@@ -1721,6 +1727,7 @@ export class WorldScene extends Phaser.Scene {
         v.key = k
         v.body.setTexture(t.img, t.frame)
         v.body.setOrigin(t.ax / v.body.width, t.ay / v.body.height)
+        if (t.scale) v.body.setScale(t.scale)
       }
     } else if (!v.actor || (prev.type !== e.type && !first) || (typeof e.look === 'object' && v.actor.key !== `fig:${figureId(e.look)}`)) {
       // (a look changed in the world — a restyle — is a new sheet)
