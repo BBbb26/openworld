@@ -149,11 +149,16 @@ export interface WorldFilterDef {
   full: WorldFilterParams
 }
 
+/** Ground snapshots carry an item's identity and name, but omit inventory properties. */
+export type IconItem = Pick<ItemInfo, 'type' | 'sprite' | 'name'> & { props?: ItemInfo['props']; loose?: boolean }
+
 export interface ClientGame extends GameDef {
   /** Load trusted game-owned mechanism modules before restoring save-local use packages. */
   creationMechanisms?(liveEngines?: Iterable<Engine>): Promise<void>
   /** Extra tooltip lines supplied by the game, including the item's current state. Code belongs in its plugin. */
   describeItem?(item: ItemInfo): Text[]
+  /** A named variant of a shared item type can have its own catalogue icon. */
+  itemIconKey?(item: IconItem): string | undefined
   /** A small game-owned sprite drawn over an item icon; x, y and size are fractions of that icon's dimensions. */
   itemIconDecoration?(item: ItemInfo): { sprite: string; x: number; y: number; size: number } | undefined
   /** A short text the game shows in an item icon's lower left, beside the stack's count (what is left in a vessel: "9/10"). */
@@ -267,7 +272,20 @@ export function game(): ClientGame {
  * the hand, a bucket filled: the same id, another type, its stack key with it) or its game-owned overlay changes.
  */
 export function itemIconSignature(items: readonly ItemInfo[]): string {
-  return JSON.stringify(items.map((item) => [item.id, item.stackKey ?? item.type, game().itemIconDecoration?.(item) ?? null, game().itemIconBadge?.(item) ?? null]))
+  return JSON.stringify(items.map((item) => [item.id, item.stackKey ?? item.type, game().itemIconKey?.(item), game().itemIconDecoration?.(item) ?? null, game().itemIconBadge?.(item) ?? null]))
+}
+
+/** The same atlas cell in a slot and on the ground. A loose fixture's sprite identifies its contents. */
+export function itemPicture(item: IconItem) {
+  const icons = catalog().itemIcons
+  if (!icons || item.loose) return icons?.[item.sprite]
+  const key = game().itemIconKey?.(item)
+  return (key ? icons[key] : undefined) ?? icons[item.type] ?? icons[item.sprite]
+}
+
+export function itemIconFor(item: ItemInfo) {
+  const c = catalog()
+  return itemPicture(item) ?? c.items[item.sprite] ?? c.fixtures[item.sprite]?.base
 }
 
 /** The game's worker entry, which hands the game over in the worker too: the page that plays the game sets it. */
