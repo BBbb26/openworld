@@ -16,8 +16,9 @@ import { SLATE, type ReliefPalette } from '@openworld/runtime/src/assets/relief.
 import FACES from './faces.json'
 import BUILDINGS_JSON from './buildings.json'
 import LOUDNESS from './loudness.json'
+import { ITEM_ICONS } from './itemIcons.ts'
 import { CROP_FIXTURES, CROP_ITEMS, FLOWER_FIXTURES, FLOWER_ITEMS } from './crops.ts'
-import { SET_PIECES } from '@openworld-game/content'
+import { CHAPTER_FIVE, CHAPTER_FOUR, CHAPTER_THREE, CHAPTER_TWO, FINALE, SET_PIECES } from '@openworld-game/content'
 
 // ---------------------------------------------------------------------------------------------
 // Sheet paths
@@ -844,8 +845,9 @@ export const CATALOG: Catalog = {
   },
 
   // -------------------------------------------------------------------------------------------
-  // Item icons.
+  // Icons for slots and ground drops, plus sprites for hand animations and workshop prototypes.
   // -------------------------------------------------------------------------------------------
+  itemIcons: ITEM_ICONS,
   items: {
     'item:acorn': icon('Items/Food/Nut.png', 15, 15),
     // The common gear, weapons and worn pieces alike, is the project's own (tools/src/art/gear-icons.ts): one family
@@ -1006,7 +1008,7 @@ export const CATALOG: Catalog = {
     'item:oath_thorn': icon('lsw/Items/OathThorn.png', 16, 16),
     // an ingot (life.ts): the project's own (tools/src/art/skill-life-smithing.ts)
     'item:ingot': icon('lsw/Items/Ingot.png', 16, 16),
-    // gear on the ground, before it is picked up (scene.ts): a wrapped bundle with a glint
+    // Fallback for gear without an individual picture.
     'item:loot': icon('lsw/Items/Loot.png', 16, 16),
     // one's belongings, bundled where one fell (content body/rise)
     'item:bundle': icon('Items/Object/Bag.png', 16, 16),
@@ -1126,6 +1128,7 @@ export const CATALOG: Catalog = {
     'creature:fungus:sporecap': SPORECAP,
     'creature:whelp': mon('Dragon'),
     // the meadow's animals: the project's own art (tools/src/art/animals.ts), not the pack's
+    'creature:hare': { dir: 'lsw/Animal/Hare', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:cow': { dir: 'lsw/Animal/Cow', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:chicken': { dir: 'lsw/Animal/Chicken', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     // the young (homestead.ts): their parents, smaller
@@ -1346,6 +1349,17 @@ export const CATALOG: Catalog = {
     // (her panel picture in layers too: tools/src/art/portraits/panel-layers.py — her panel flutters her wings and blinks)
     pip: { dir: 'lsw/Portraits/lumi', moods: ['neutral', 'happy', 'sad', 'angry', 'surprised', 'shy'], blink: true, talk: true, panel: true, panelLayers: true },
   },
+
+  // behind the figure in the bag, the country of the chapter the story has come to: each chapter's fact brings its
+  // picture (drawn by tools/src/art/sheet-backgrounds.ts)
+  sheetBackgrounds: [
+    { img: 'lsw/Ui/Sheet/frostfang.png' },
+    { img: 'lsw/Ui/Sheet/march.png', when: CHAPTER_TWO },
+    { img: 'lsw/Ui/Sheet/vale.png', when: CHAPTER_THREE },
+    { img: 'lsw/Ui/Sheet/fens.png', when: CHAPTER_FOUR },
+    { img: 'lsw/Ui/Sheet/heights.png', when: CHAPTER_FIVE },
+    { img: 'lsw/Ui/Sheet/holy.png', when: FINALE },
+  ],
 
   sfx: {
     step: SND + 'Elemental/Grass.wav',

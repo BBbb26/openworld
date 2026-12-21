@@ -446,9 +446,9 @@ const actorTypes: TypeDef[] = [
   P('actor/creature/slime/water_slime', 'water slime', '水史莱姆', { tags: ['watery'], props: { element: 'water' } }),
   P('actor/creature/slime/king_slime', 'Slime King', '史莱姆王', { tags: ['boss', 'large'], sprite: 'boss:slime', props: { speed: 9 } }),
   P('actor/creature/beast', 'beast', '野兽', { tags: ['beast', 'furry', 'flammable'], sprite: 'creature:wolf' }),
-  P('actor/creature/beast/wolf', 'wolf', '狼', { props: { speed: 4 } }),
+  P('actor/creature/beast/wolf', 'wolf', '狼', { props: { speed: 4, drinksAt: 'pilgrimway', drinksFrom: 'water' } }),
   P('actor/creature/beast/frost_wolf', 'frost wolf', '霜狼', { tags: ['icy'], props: { element: 'ice', speed: 4 } }),
-  P('actor/creature/beast/boar', 'boar', '野猪', { sprite: 'creature:boar', props: { speed: 5 } }),
+  P('actor/creature/beast/boar', 'boar', '野猪', { sprite: 'creature:boar', props: { speed: 5, forageFood: 'item/food/mushroom/raw' } }),
   P('actor/creature/beast/bat', 'bat', '蝙蝠', { sprite: 'creature:bat', tags: ['flying'], props: { speed: 3, stance: 'air' } }),
   P('actor/creature/undead', 'undead', '亡灵', { tags: ['undead'], sprite: 'creature:skeleton' }),
   // the night's walkers (engine/src/nightspawn.ts): slow, and gone at dawn
@@ -471,6 +471,11 @@ const actorTypes: TypeDef[] = [
   P('actor/companion/fairy', 'fairy', '精灵', { tags: ['fairy', 'winged'], sprite: 'creature:fairy' }),
   // the meadow's animals: passive, they run when struck, and leave food behind (drop × drops)
   P('actor/creature/animal', 'animal', '动物', { tags: ['animal'], props: { behaviour: 'passive', temper: 'wary', sight: 4 } }),
+  P('actor/creature/animal/hare', 'hare', '野兔', {
+    tags: ['furry', 'grazer'], sprite: 'creature:hare',
+    props: { hp: 4, maxHp: 4, atk: 0, speed: 4, dozes: 'night', fleesFrom: 'faction:folk', grazePlant: 'fixture/nature/tuft' },
+    makeup: [{ type: 'item/material/leather', count: 1 }],
+  }),
   P('actor/creature/animal/cow', 'cow', '牛', { tags: ['livestock', 'furry'], sprite: 'creature:cow', props: { hp: 10, maxHp: 10, atk: 0, speed: 7, babyType: 'actor/creature/animal/calf', meat: 'item/food/meat/raw', hide: 'item/material/leather' }, makeup: [{ type: 'item/food/meat/raw', count: 4 }] }),
   P('actor/creature/animal/chicken', 'chicken', '鸡', { tags: ['livestock', 'bird', 'feathered', 'lays-eggs'], sprite: 'creature:chicken', stage: LAYS, props: { hp: 4, maxHp: 4, atk: 0, speed: 5, babyType: 'actor/creature/animal/chick', meat: 'item/food/chicken/raw', hide: 'item/material/feather' }, makeup: [{ type: 'item/food/chicken/raw', count: 2 }] }),
   // the young of a pair fed together (homestead.ts, Minecraft's breeding): they grow up in two days
@@ -827,7 +832,7 @@ export function buildOntology(): Ontology {
     kits: { ...KITS, ...ELITE_KITS, ...BOSS_KITS },
     encounters: BOSS_ENCOUNTERS,
     // danger first of all (but a boss's fight): what harms one is left or put right (engine wellbeing.ts)
-    goals: ['encounter', 'danger', 'doze', 'rout', 'kit', 'tactics', 'threat', 'social', 'follow', 'need', 'residentWork', 'schedule', 'home', 'idle'],
+    goals: ['encounter', 'danger', 'doze', 'rout', 'kit', 'tactics', 'threat', 'social', 'follow', 'need', 'residentWork', 'schedule', 'forage', 'home', 'idle'],
     // the people's social life (docs/npc-sandbox.md): deeds and their fines, the watches, the numbers, the talk panel's verbs
     deeds: DEEDS,
     laws: LAWS,

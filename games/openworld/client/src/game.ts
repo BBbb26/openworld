@@ -4,6 +4,7 @@
 
 import type { ClientGame } from '@openworld/runtime/src/game.ts'
 import { prepareCreator } from './creator.ts'
+import { forgedIconKey } from './itemIcons.ts'
 import { describeItem, fishingBaitContextAction, fishingRodIconDecoration, vesselIconBadge } from './itemTips.ts'
 import {
   BOON_BY_ID,
@@ -112,6 +113,7 @@ const CRAFT_KINDS = [
 export const CLIENT_GAME: ClientGame = {
   creationMechanisms: async (engines) => (await import('./creationMechanisms.ts')).loadCreationMechanisms(engines),
   describeItem,
+  itemIconKey: forgedIconKey,
   itemIconDecoration: (item) => fishingRodIconDecoration(item, FORM_BY_ID),
   itemIconBadge: vesselIconBadge,
   itemContextAction: fishingBaitContextAction,

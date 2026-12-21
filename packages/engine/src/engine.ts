@@ -929,6 +929,15 @@ export class Engine {
     return this.factionsOf(a).some((f) => (factions[f]?.hostile ?? []).some((h) => theirs.includes(h)))
   }
 
+  /** A passive creature may flee from someone it would never attack. */
+  threatenedBy(a: Entity, b: Entity): boolean {
+    if (this.hostileTo(a, b)) return true
+    const w = this.world
+    const tag = a.ai?.behaviour === 'passive' && w.prop(a, 'fleesFrom')
+    return typeof tag === 'string' && a.id !== b.id && b.place.on === 'tile' && w.isAgent(b) &&
+      w.hasTag(b, tag) && !w.hasStatus({ e: b.id }, 'down')
+  }
+
   /** Where fire burns on a map: lit things and burning things and tiles. */
   fires(map: string): Pos[] {
     const w = this.world
