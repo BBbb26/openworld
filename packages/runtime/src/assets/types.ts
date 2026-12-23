@@ -245,6 +245,8 @@ export interface Catalog {
   fixtureThemes?: { rules: { match: string; theme: string }[]; looks: Record<string, Record<string, ThemeLook | ThemeLook[]>> }
   /** Posture contact points keyed by authored entity ID or fixture sprite. */
   furniturePoses?: Record<string, FurniturePose>
+  /** Optional icons for slots and loose items, keyed by sprite with type and itemIconKey overrides. */
+  itemIcons?: Record<string, SpriteDef>
   /** Character looks for NPCs and the player: key -> sheet. */
   characters: Record<string, ActorDef>
   /** NPC role ('farmer', 'guard', …, and 'player') -> character keys that suit it (variety). */
@@ -279,6 +281,20 @@ export interface Catalog {
    * composes. None: everyone's portrait is their look's.
    */
   portraits?: Record<string, PortraitSet>
+  /**
+   * The character sheet's backgrounds (docs/ui.md): what stands behind the figure in the bag, by how far the story has
+   * come — the last of the list whose `when` the world's facts hold (`Frame.facts`); one with no `when` is there from
+   * the start. None: the niche's plain ground.
+   */
+  sheetBackgrounds?: SheetBackground[]
+}
+
+/** A picture behind the figure in the character sheet: upright, about three wide to five high, the figure's ground at its foot (it covers the niche, held at the foot). */
+export interface SheetBackground {
+  /** The picture, relative to the pack root (`lsw/Ui/Sheet/<name>.png`). */
+  img: string
+  /** The fact that brings it: shown once the world holds it. None: from the start. */
+  when?: string
 }
 
 /**

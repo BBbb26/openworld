@@ -42,8 +42,9 @@ import FIRSTLIGHT_GRAVES_JSON from './firstlight-graves.json'
 import LIGHTS_JSON from './lights.json'
 import OUTDOOR_JSON from './outdoor.json'
 import LOUDNESS from './loudness.json'
+import { ITEM_ICONS } from './itemIcons.ts'
 import { CROP_FIXTURES, CROP_ITEMS, FLOWER_FIXTURES, FLOWER_ITEMS } from './crops.ts'
-import { FORD_CAMP, SET_PIECES, WATCH_SHELTER } from '@openworld-game/content'
+import { FORD_CAMP, SET_PIECES, WATCH_SHELTER, CHAPTER_FIVE, CHAPTER_FOUR, CHAPTER_THREE, CHAPTER_TWO, FINALE } from '@openworld-game/content'
 
 // ---------------------------------------------------------------------------------------------
 // Sheet paths
@@ -767,6 +768,9 @@ export const CATALOG: Catalog = {
     water: { img: WATER, col: 0, row: 6 },
     // Same block as water (the pack has no darker water on grass). Outside: grass.
     deepwater: { img: WATER, col: 0, row: 6 },
+    // An irrigation ditch (docs/logs/0019): the same block as water for now, so it joins the pond it is dug from with no
+    // bank between. A placeholder (register 0007 A10): a narrow channel of its own is wanted.
+    ditch: { img: WATER, col: 0, row: 6 },
     // Darker furrowed soil. Outside: the DARK green grass of TilesetFloor (11,12) — on the
     // yellow-green grass this shows as a thin darker-green hedge ring around the field.
     farmland: { img: FLOOR, col: 11, row: 7 },
@@ -1439,12 +1443,14 @@ export const CATALOG: Catalog = {
     'fixture:berry_ripe': { base: t(NATURE, 4, 14) },
     'fixture:oak': { base: t(NATURE, 5, 9) },
     'fixture:oak_sapling': { base: t(NATURE, 5, 9) },
-    // the Held Ground's water and machines (docs/logs/0005, 0006): the pack's tub for a rain barrel and its tall barrel for a
-    // cask; the mill's own millstones (tools/src/art/mill.ts); a sprinkler and an apple tree drawn for them (the tree is the
-    // pack's small tree, in fruit with apples on it)
-    'fixture:rain_barrel': { base: t(ELEM, 6, 1) },
+    // the Held Ground's water and machines (docs/logs/0005, 0006): the pack's tall barrel for a cask; the mill's own
+    // millstones (tools/src/art/mill.ts); a sprinkler and an apple tree drawn for them (the tree is the pack's small tree,
+    // in fruit with apples on it). (The rain barrel, the pack's tub, went in docs/logs/0026.)
     'fixture:sprinkler': { base: px('lsw/Fixtures/Sprinkler.png', 0, 0, 16, 16, 8, 15) },
     'fixture:millstone': { base: px('lsw/Fixtures/Millstones.png', 0, 0, 32, 32, 16, 31) },
+    // the waterwheel (docs/logs/0020): the Millbrook mill's wheel (tools/src/art/mill.ts) at its full 48×48, wider than its
+    // one cell — a placeholder (register 0007 A11)
+    'fixture:waterwheel': { base: px('lsw/Fixtures/WaterWheel.png', 0, 0, 48, 48, 24, 47) },
     'fixture:cask': { base: t(ELEM, 9, 1) },
     'fixture:apple_sapling': { base: t(NATURE, 5, 9) },
     'fixture:apple_tree': { base: px('lsw/Fixtures/AppleTree.png', 0, 0, 32, 32, 16, 31) },
@@ -1472,8 +1478,9 @@ export const CATALOG: Catalog = {
   },
 
   // -------------------------------------------------------------------------------------------
-  // Item icons.
+  // Icons for slots and ground drops, plus sprites for hand animations and workshop prototypes.
   // -------------------------------------------------------------------------------------------
+  itemIcons: ITEM_ICONS,
   items: {
     'item:acorn': icon('Items/Food/Nut.png', 15, 15),
     // The common gear, weapons and worn pieces alike, is the project's own (tools/src/art/gear-icons.ts): one family
@@ -1529,9 +1536,10 @@ export const CATALOG: Catalog = {
     'item:torch': px('FX/Particle/Fire.png', 0, 0, 8, 12),
     'item:candle': t(CAMP, 13, 7),
     'item:lantern': t(HOUSE, 30, 17),
-    'item:bucket': t(ELEM, 4, 0),
-    'item:bucket_water': t(ELEM, 5, 0),
-    'item:bucket_oil': t(ELEM, 4, 1),
+    // the wooden bucket, one for all it holds (tools/src/art/homestead.ts, docs/logs/0027; the pack's orange pot before)
+    'item:bucket': icon('lsw/Items/Bucket.png', 16, 16),
+    'item:bucket_water': icon('lsw/Items/BucketWater.png', 16, 16),
+    'item:bucket_oil': icon('lsw/Items/BucketOil.png', 16, 16),
     'item:flask': icon('Items/Potion/EmptyPot.png', 9, 11),
     'item:flask_water': icon('Items/Potion/WaterPot.png', 9, 11),
     'item:flask_oil': icon('Items/Potion/MilkPot.png', 9, 11),
@@ -1634,7 +1642,7 @@ export const CATALOG: Catalog = {
     'item:oath_thorn': icon('lsw/Items/OathThorn.png', 16, 16),
     // an ingot (life.ts): the project's own (tools/src/art/skill-life-smithing.ts)
     'item:ingot': icon('lsw/Items/Ingot.png', 16, 16),
-    // gear on the ground, before it is picked up (scene.ts): a wrapped bundle with a glint
+    // Fallback for gear without an individual picture.
     'item:loot': icon('lsw/Items/Loot.png', 16, 16),
     // one's belongings, bundled where one fell (content body/rise)
     'item:bundle': icon('Items/Object/Bag.png', 16, 16),
@@ -1754,6 +1762,7 @@ export const CATALOG: Catalog = {
     'creature:fungus:sporecap': SPORECAP,
     'creature:whelp': mon('Dragon'),
     // the meadow's animals: the project's own art (tools/src/art/animals.ts), not the pack's
+    'creature:hare': { dir: 'lsw/Animal/Hare', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:cow': { dir: 'lsw/Animal/Cow', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     'creature:chicken': { dir: 'lsw/Animal/Chicken', sheet: 'SpriteSheet.png', cols: 4, rows: 4 },
     // the young (homestead.ts): their parents, smaller
@@ -1974,6 +1983,17 @@ export const CATALOG: Catalog = {
     // (her panel picture in layers too: tools/src/art/portraits/panel-layers.py — her panel flutters her wings and blinks)
     pip: { dir: 'lsw/Portraits/lumi', moods: ['neutral', 'happy', 'sad', 'angry', 'surprised', 'shy'], blink: true, talk: true, panel: true, panelLayers: true },
   },
+
+  // behind the figure in the bag, the country of the chapter the story has come to: each chapter's fact brings its
+  // picture (drawn by tools/src/art/sheet-backgrounds.ts)
+  sheetBackgrounds: [
+    { img: 'lsw/Ui/Sheet/frostfang.png' },
+    { img: 'lsw/Ui/Sheet/march.png', when: CHAPTER_TWO },
+    { img: 'lsw/Ui/Sheet/vale.png', when: CHAPTER_THREE },
+    { img: 'lsw/Ui/Sheet/fens.png', when: CHAPTER_FOUR },
+    { img: 'lsw/Ui/Sheet/heights.png', when: CHAPTER_FIVE },
+    { img: 'lsw/Ui/Sheet/holy.png', when: FINALE },
+  ],
 
   sfx: {
     step: SND + 'Elemental/Grass.wav',

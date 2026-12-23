@@ -6,7 +6,7 @@ import { ResearchWindow, pixelArtOf } from './ui/research.ts'
 
 import Phaser from 'phaser'
 import { CEILING, type Dir, type Frame, type FxEvent, type ItemInfo, type Key, type LibraryData, type Mood, type PixelArt, type Text } from '@openworld/engine'
-import { catalog, game, hasModule, libraryKey, newWorker, savesKey, worldBase } from './game.ts'
+import { catalog, game, hasModule, itemIconFor, libraryKey, newWorker, savesKey, worldBase } from './game.ts'
 import { FishingInputLatch, routeFishingEscape, routeSpaceKeyDown, type FromWorker, type Tile, type ToWorker, type WorkshopView } from './protocol.ts'
 import { assetUrl, cssAssetUrl, registerArt } from './render/assets.ts'
 import { WorldScene } from './render/scene.ts'
@@ -510,15 +510,18 @@ menu.figureOf = (id: string) => {
 
 const paintIcons = (items: ItemInfo[]) => {
   for (const it of items) {
+    // Crafting can supply the whole recipe book for a single shelf.
+    const slots = document.querySelectorAll<HTMLElement>(`[data-icon="${CSS.escape(it.id)}"]`)
+    if (!slots.length) continue
     // an item's own icon, else (a thing that is built: a workbench, a bed) the picture it stands as
-    const d = it.sprite.startsWith('art:') && scene.textures.exists(it.sprite) ? { img: it.sprite, x: 0, y: 0, w: 16, h: 16 } : (catalog().items[it.sprite] ?? catalog().fixtures[it.sprite]?.base)
+    const d = it.sprite.startsWith('art:') && scene.textures.exists(it.sprite) ? { img: it.sprite, x: 0, y: 0, w: 16, h: 16 } : itemIconFor(it)
     if (!d) continue
     const c = crop(d.img, d.x, d.y, d.w, d.h)
     if (!c) continue
     const decoration = game().itemIconDecoration?.(it)
-    const decoDef = decoration && catalog().items[decoration.sprite]
+    const decoDef = decoration && (catalog().itemIcons?.[decoration.sprite] ?? catalog().items[decoration.sprite])
     const deco = decoDef && crop(decoDef.img, decoDef.x, decoDef.y, decoDef.w, decoDef.h)
-    document.querySelectorAll<HTMLElement>(`[data-icon="${CSS.escape(it.id)}"]`).forEach((slot) => {
+    slots.forEach((slot) => {
       const copy = document.createElement('canvas')
       copy.width = c.width
       copy.height = c.height
@@ -559,7 +562,9 @@ building.paint = (sprite, across) => {
   // a learned thing's own picture (a texture `art:<id>`)
   if (sprite.startsWith('art:') && scene.textures.exists(sprite)) return crop(sprite, 0, 0, 16, 16)
   const f = catalog().fixtures[sprite]
-  const d = (across && f?.across) || f?.base || catalog().items[sprite]
+  // Only the placement ghost passes a facing. It needs the fixture at world scale.
+  const icon = across === undefined ? catalog().itemIcons?.[sprite] : undefined
+  const d = icon ?? ((across && f?.across) || f?.base || catalog().items[sprite])
   return d ? crop(d.img, d.x, d.y, d.w, d.h) : undefined
 }
 
@@ -751,7 +756,7 @@ worker.onmessage = (ev: MessageEvent<FromWorker>) => {
       const panels = m.frame.fx.filter((x): x is Extract<FxEvent, { t: 'panel' }> => x.t === 'panel')
       for (const x of panels) {
         if (x.panel === 'profession') menu.openProfession()
-        else if (x.panel === 'board') x.by && menu.openBoard(x.by)
+        else if (x.panel === 'board') x.by && menu.openBoard(x.by, x.only)
         else if (x.panel === 'shop' || x.panel.startsWith('shop:')) menu.openShop(x.panel === 'shop' ? undefined : x.panel.slice(5))
         else if (x.panel.startsWith('station:')) x.by && menu.openStation(x.panel.slice(8), x.by)
         else if (menu.openPanel(x.panel, x.by)) break
