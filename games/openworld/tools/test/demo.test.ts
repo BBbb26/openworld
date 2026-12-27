@@ -7,6 +7,7 @@
 // state outside an outcome throws (§5.13, A2). Then the event model's own checks (§5.13), and the
 // converse: every placed thing witnesses some requirement.
 
+import { peopleViews } from '@openworld/modules'
 import { describe, expect, it } from 'vitest'
 import { boardOffers, textOf, isPatch, restoreLibrary, EVENT_KINDS, FIRE_RADIUS, FIGHT_TICKS, APPEAR_EVERY, Game, RuleLibrary, SLOT_COUNT, TICKS_PER_HOUR, isRoot, kindCovers, leaves, rulesTie, tickAt, xpToNext, astar, performPlacement, snapshot, regionId, madeOf, CEILING, type Engine, type Entity, type GameEvent, type Key, type Patch, type Plan, type Ref, type World } from '@openworld/engine'
 import { travelToWaypoint, activeBoon, boonsOf, PROFESSION_LEVEL, takeProfession, socialOf, kitsOf } from '@openworld/modules'
@@ -4936,9 +4937,12 @@ req('H5', 'the Held Ground grows three ways: new grounds of their own (a quarry,
   ticks(f, 2)
   expect(w.fact('haven.zone.quarry')).toBe(1)
   // gone to: into the quarry, with its rock and veins; its south edge leads back to the heart
+  const open = { talk: { who: 'npc.alberic' }, trade: 'npc.alberic', pockets: 'npc.alberic', gift: 'npc.alberic' }
+  expect(Object.keys(peopleViews(f.eng, open))).toEqual(['talk', 'trade', 'pockets', 'gift'])
   c.talk('npc.alberic', 'haven', 'go:quarry')
   ticks(f, 3)
   expect(w.posOf(w.player)!.map).toBe('haven.quarry')
+  expect(Object.keys(peopleViews(f.eng, open))).toEqual([])
   expect(w.map('haven.quarry')!.portals.every((p) => p.to === 'haven')).toBe(true)
   for (const id of ['haven.timber', 'haven.lake', 'haven.springs']) expect([id, !!w.map(id)]).toEqual([id, true])
   // a building: the workshop's plot, built, becomes a workbench at the heart (beside the steward, wherever his day has him)
@@ -4957,6 +4961,54 @@ req('H5', 'the Held Ground grows three ways: new grounds of their own (a quarry,
   ticks(f, 900, () => w.get('haven.plot.workshop')?.type === 'fixture/craft/workbench')
   expect(w.get('haven.plot.workshop')!.type).toBe('fixture/craft/workbench')
 })
+
+it('funds every Held Ground upgrade in one settlement and visits each unlocked ground', () => {
+  const f = fresh()
+  const w = W(f), c = f.eng.controls
+  const [x, y] = HAVEN.heart
+  const besideSteward = () => {
+    author(f, () => w.place(w.get('npc.alberic')!, { on: 'tile', map: 'haven', x: x + 1, y: y + 1 }))
+    stand(f, x + 1, y + 2, 'up', 'haven')
+    c.sync()
+  }
+  author(f, () => {
+    w.setFact('sins.defeated.alberic', 1)
+    w.setFact('seen.haven_first', 1)
+    w.setFact('seen.oath_thorn', 1)
+  })
+  for (const u of HAVEN_UPGRADES) {
+    besideSteward()
+    const before = c.count('item/misc/thornmark')
+    const build = () => {
+      besideSteward()
+      c.talk('npc.alberic', 'haven', `build:${u.id}`)
+      ticks(f, 2)
+    }
+    build()
+    expect(w.fact(u.fact) ?? 0, u.id).toBe(u.value - 1)
+    for (const { type, count } of u.needs) {
+      const items = author(f, () => Array.from({ length: count }, () => w.create(type, { on: 'inside', holder: 'player' })))
+      besideSteward()
+      c.offer('npc.alberic', items[0].id, count)
+      ticks(f, 2)
+      expect(w.fact(`haven.stock.${type}`), u.id).toBe(count)
+    }
+    build()
+    expect(w.fact(u.fact), u.id).toBe(u.value)
+    for (const { type } of u.needs) expect(w.fact(`haven.stock.${type}`), u.id).toBe(0)
+    build()
+    expect(c.count('item/misc/thornmark') - before, u.id).toBe(u.coins)
+    if (u.map) {
+      besideSteward()
+      c.talk('npc.alberic', 'haven', `go:${u.id}`)
+      ticks(f, 3)
+      expect(w.posOf(w.player)?.map).toBe(u.map)
+      expect(w.map(u.map)?.portals.some((p) => p.to === 'haven')).toBe(true)
+    }
+  }
+  const complete = () => HAVEN_UPGRADES.every((u) => !u.plot || w.get(`haven.plot.${u.id}`)?.type === u.becomes)
+  expect(ticks(f, 900, complete)).toBe(true)
+}, 30000)
 
 req('H6', "the Held Ground's people: one in full regard (ten hearts), not bound to the main story, is asked to come and live there once it is one's own — a bed by the camp from the first, two before each residents' tent the steward raises (a plot at the heart's edge; three tents, seven beds in all); moved in, their days are the Held Ground's", ['fixture/build/plot/lodge1', 'fixture/build/plot/lodge2', 'fixture/build/plot/lodge3'], () => {
   const f = fresh()
@@ -5073,6 +5125,45 @@ req('H8', "the Held Ground's market day: every third day, once the ground is one
   stand(f, at.x, at.y + 1, 'up', 'haven')
   expect(ticks(f, 600, () => { f.eng.story.advance(); return !!w.fact('seen.gisela_first') && !w.scene })).toBe(true)
   expect(seeds()).toBe(before + 1)
+
+  const { index, chunks } = buildFord()
+  const saved = f.game.save()
+  const library = restoreLibrary([...BASE_RULES, ...STORY_RULES], saved.library, onto)
+  const resumed = Game.load(JSON.parse(JSON.stringify(saved)), index, onto, library)
+  for (const chunk of chunks) resumed.loadChunk(decodeChunk(chunk))
+  for (let i = 0; i < 40; i++) {
+    resumed.engine.tick()
+    resumed.engine.story.advance()
+  }
+  expect(resumed.engine.world.fact('seen.gisela_first')).toBe(w.fact('seen.gisela_first'))
+  expect(resumed.engine.controls.count('item/seed/apple')).toBe(before + 1)
+})
+
+it("meeting Tobin at the Held Ground leaves Gisela's first gift pending", () => {
+  const f = fresh({ ai: false })
+  const w = W(f)
+  const s = socialOf(f.eng)
+  const tobin = w.get('npc.tobin')!
+  author(f, () => {
+    w.setFact('sins.defeated.alberic', 1)
+    w.setFact('seen.oath_thorn', 1)
+    w.setFact('seen.haven_first', 1)
+    s.changeRegard(tobin, 'player', 1000)
+  })
+  const village = w.posOf(tobin)!
+  stand(f, village.x, village.y + 1, 'up', village.map)
+  f.eng.controls.talk(tobin.id, 'invite')
+  ticks(f, 2)
+  expect(tobin.npc?.resident?.slot).toBe('home.camp')
+
+  const camp = w.posOf(tobin)!
+  expect(camp.map).toBe('haven')
+  expect(w.posOf(w.get('npc.gisela')!)?.map).toBe('offstage')
+  const seeds = f.eng.controls.count('item/seed/apple')
+  stand(f, camp.x, camp.y + 1, 'up', camp.map)
+  ticks(f, 40, () => { f.eng.story.advance(); return !!w.fact('seen.gisela_first') && !w.scene })
+  expect(w.fact('seen.gisela_first')).toBeUndefined()
+  expect(f.eng.controls.count('item/seed/apple')).toBe(seeds)
 })
 
 req('H2', "the homestead: Alberic's stall sells seeds, fertilizer, feed, beasts in crates and bait for Dawnmarks and buys back what one grows, raises and catches; a fed cow gives milk to a bucket once a day; a crated hen set down walks out; a rod made at hand, baited, fishes the pond", [
