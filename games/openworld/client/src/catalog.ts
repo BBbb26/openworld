@@ -10,7 +10,7 @@
 //   trunk / base / feet at (ax, ay) and overhang upwards (and sideways, for 2-3 tile wide art).
 // - UI SpriteDefs use (0, 0) (top-left) — they are screen-space pieces.
 
-import { LSW_FLOOR, LSW_STAIRS, LSW_WALL, type ActorDef, type Catalog, type FxDef, type PrefabDef, type SpriteDef } from '@openworld/runtime/src/assets/types.ts'
+import { LSW_FLOOR, LSW_STAIRS, LSW_WALL, type ActorDef, type Catalog, type FxDef, type MusicCue, type PrefabDef, type SpriteDef } from '@openworld/runtime/src/assets/types.ts'
 import { SIN_ACTORS, SIN_FX } from '@openworld/runtime/src/assets/bosses.ts'
 import { SLATE, type ReliefPalette } from '@openworld/runtime/src/assets/relief.ts'
 import FACES from './faces.json'
@@ -219,6 +219,15 @@ const M = (name: string) => `${MUS}${name}.ogg`
 /** A piece of 喵法自然's music for the game Depersonalization (the README's credits) by its number in their collection:
  * the first three taken were encoded as Ogg Vorbis, the rest kept as the AAC they came in. */
 const DP = (n: number) => `own/Audio/Musics/depersonalization-${String(n).padStart(2, '0')}.${n === 22 || n === 23 || n === 26 ? 'ogg' : 'm4a'}`
+
+// A regional daytime theme inherits the surrounding playlist at dawn, dusk, night and in wet weather.
+function outsideDaylight(base: string): MusicCue['at'] {
+  return { dawn: base, dusk: base, night: base, rain: base, storm: base, snow: base, fog: base }
+}
+
+function daylight(track: number, volume: number): MusicCue {
+  return { tracks: [DP(track)], volume, rest: [60, 120], at: outsideDaylight('field') }
+}
 
 /** The Holy City's built ground (docs/showcase.md §3.5): its terraces, quays and walls in the pale warm limestone of its
  * buildings (tools/src/art/arch/materials.ts `s`), not the hills' slate. */
@@ -1250,8 +1259,8 @@ export const CATALOG: Catalog = {
   // file is levelled by its measured loudness (loudness.json, `npm run loudness`). The places play 喵法自然's soft
   // pieces; the pack's 8-bit ones are left to fights, bosses and scenes.
   music: {
-    firstlight_route_night: { tracks: [DP(22)], enterImmediately: true },
-    hollow_route_night: { tracks: [DP(23)], enterImmediately: true },
+    firstlight_route_night: { tracks: [DP(22)], volume: 0.4, enterImmediately: true },
+    hollow_route_night: { tracks: [DP(23)], volume: 0.38, enterImmediately: true },
     cloudtop_route: { tracks: [DP(43)], volume: 0.38, rest: [60, 120], ignoreWeather: true, at: { night: 'firstlight_route_night' } },
     firstlight_route: { like: 'firstlight', ignoreWeather: true, at: { night: 'firstlight_route_night' } },
     village_afterglow: { tracks: ['own/Audio/Musics/village-afterglow.ogg'], volume: 0.45, rest: [45, 90] },
@@ -1273,6 +1282,14 @@ export const CATALOG: Catalog = {
     // waking on Cloudtop: a starlit emptiness, wonder and loneliness in the snow
     cloudtop: { tracks: [DP(23), DP(38)], rest: [45, 120], at: { night: 'field_night', storm: 'storm' } },
     // the wilds: a piece now and then, long rests between (Breath of the Wild, Minecraft)
+    snowfield: daylight(20, 0.24),
+    marsh: daylight(8, 0.29),
+    march: daylight(45, 0.32),
+    salt_flats: daylight(34, 0.31),
+    white_heights: daylight(23, 0.31),
+    holy_streets: daylight(13, 0.35),
+    holy_square: { like: 'holy_streets', at: outsideDaylight('village') },
+    haven_waters: daylight(43, 0.29),
     field: { tracks: [DP(18), DP(37), DP(39)], volume: 0.4, rest: [60, 150], at: { dawn: 'field_dawn', dusk: 'field_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
     field_dawn: { tracks: [DP(22), DP(18)], volume: 0.35, rest: [45, 110] },
     field_dusk: { tracks: [DP(38), DP(11)], volume: 0.34, rest: [50, 120] },
@@ -1286,7 +1303,8 @@ export const CATALOG: Catalog = {
     village_dusk: { tracks: [DP(37), DP(39)], volume: 0.36, rest: [30, 65] },
     village_night: { tracks: [DP(22), DP(24)], volume: 0.26, rest: [120, 260] },
     village_rain: { like: 'soft_rain' },
-    haven: { tracks: ['lsw/Audio/Musics/che-shui-ma-long.ogg'], rest: [5, 5] },
+    haven: { tracks: ['lsw/Audio/Musics/che-shui-ma-long.ogg'], rest: [5, 5], at: { night: 'haven_night' } },
+    haven_night: { tracks: [DP(22)], volume: 0.28, rest: [120, 120], enterImmediately: true },
     // the mill on its brook, the river at the Reed Bend, the Ford
     millbrook: { tracks: [DP(39), DP(18)], volume: 0.37, rest: [30, 90], at: { dusk: 'village_dusk', night: 'village_night', rain: 'village_rain', storm: 'village_rain' } },
     river: { tracks: [DP(18), DP(22)], volume: 0.34, rest: [40, 110], at: { dusk: 'river_dusk', night: 'field_night', rain: 'field_rain', storm: 'storm' } },
@@ -1298,7 +1316,7 @@ export const CATALOG: Catalog = {
     hollow: { tracks: [DP(47), DP(26)], volume: 0.32, rest: [40, 100], at: { night: 'dark_forest', storm: 'storm' } },
     dell: { tracks: [DP(38), DP(18)], rest: [50, 120], at: { dusk: 'dark_forest', night: 'dark_forest', rain: 'field_rain', storm: 'storm' } },
     ruins: { tracks: [DP(11), DP(47)], volume: 0.33, rest: [40, 100], at: { storm: 'storm' } },
-    kneelfield: { tracks: [DP(24), DP(11)], rest: [30, 90], at: { storm: 'storm' } },
+    kneelfield: { tracks: [DP(24), DP(11)], volume: 0.39, rest: [30, 90], at: { storm: 'storm' } },
     // under a roof: quiet, quieter by night; the shop; the chapel's meditation
     interior: { tracks: [DP(22), DP(18)], volume: 0.34, rest: [50, 120], at: { night: 'interior_night' } },
     interior_night: { tracks: [DP(24)], volume: 0.25, rest: [120, 240] },
@@ -1307,7 +1325,7 @@ export const CATALOG: Catalog = {
     // the dark: caves, the barrow and its crypts, the abbey's hall
     cave: { tracks: [DP(47)], volume: 0.32, rest: [60, 110] },
     crypt: { tracks: [DP(47), DP(11)], volume: 0.34, rest: [40, 100] },
-    barrow_floors: DP(26),
+    barrow_floors: { tracks: [DP(26)], volume: 0.36 },
     dungeon: { tracks: [DP(26), DP(47)], volume: 0.35, rest: [40, 100] },
     // the world map: the road
     worldmap: { tracks: ['own/Audio/Musics/the-long-road.ogg'], volume: 0.56, rest: [25, 50] },
@@ -1316,9 +1334,12 @@ export const CATALOG: Catalog = {
     indoor: { like: 'interior' },
     dark: { like: 'cave' },
     // Ordinary encounters share one cue across dusk. The scripted battle on the Lashmarks keeps its own score.
-    battle: { tracks: ['own/Audio/Musics/crossed-blades.ogg'], volume: 0.75 },
-    lashmarks_battle: { tracks: [M('17 - Fight'), M('34  - Fight')], at: { night: 'battle_night' } },
-    battle_night: { tracks: [M('28 - Tension'), M('34  - Fight')] },
+    battle: { like: 'battle_normal', at: { rain: 'battle_rain' } },
+    battle_rain: { like: 'battle_normal', at: { night: 'battle_rain_night' } },
+    battle_normal: { tracks: ['own/Audio/Musics/crossed-blades.ogg'], volume: 0.75 },
+    battle_rain_night: { tracks: ['own/Audio/Musics/crossed-blades.ogg'], volume: 0.44, fightFade: 1.6 },
+    lashmarks_battle: { tracks: [M('17 - Fight'), DP(46)], volume: 0.6, at: { night: 'battle_night' } },
+    battle_night: { tracks: [M('28 - Tension'), DP(46)], volume: 0.6 },
     // a boss fight, while the camera holds over the arena (scene.ts frameBossFight); a kind's own, and its later phase
     boss: { tracks: [M('24 - Final Area')] },
     'boss:alberic': { tracks: [M('24 - Final Area')] },
@@ -1331,18 +1352,18 @@ export const CATALOG: Catalog = {
     'boss:ele:2': { tracks: [M('17 - Fight')] },
     'boss:nacht': { tracks: [M('40 - Crypt')] },
     'boss:nacht:2': { tracks: [M('34  - Fight')] },
-    'boss:witnesses': { tracks: [M('12 - Temple')] },
+    'boss:witnesses': { tracks: [DP(4)], volume: 0.59 },
     'boss:witnesses:2': { tracks: [M('19 - Ascension')] },
     'boss:astra': { tracks: [M('24 - Final Area')] },
     'boss:astra:2': { tracks: [M('10 - Dark Castle')] },
     'boss:astra:3': { tracks: [M('28 - Tension')] },
-    'boss:dragon': { tracks: ['lsw/Audio/Musics/battle-thrill.ogg'] },
+    'boss:dragon': { tracks: ['lsw/Audio/Musics/battle-thrill.ogg'], volume: 0.72 },
     // the scenes' music (a scene's `music` command)
     severin: { tracks: [M('14 - Curse')] },
-    sorrow: { tracks: [M('7 - Sad Theme'), M('29 - Lament')] },
+    sorrow: { tracks: [DP(36), M('29 - Lament')], volume: 0.43 },
     revelation: { tracks: [M('3 - Revelation')] },
     fennick_memory: { tracks: [DP(17)], volume: 0.28, rest: [90, 150] },
-    ending: { tracks: [M('8 - End Theme'), M('25 - End Theme 2')] },
+    ending: { tracks: [DP(2), M('25 - End Theme 2')], volume: 0.45 },
     credits: { tracks: [M('15 - Credit Theme')] },
   },
   noBattleMusic: [
