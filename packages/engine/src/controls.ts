@@ -1068,7 +1068,18 @@ export class Controls {
         slots[free] = k
         slotItems[free] = missing.map((e) => e.id)
         for (const e of missing) assigned.add(e.id)
-      } else if (here) for (const e of missing) this.posture(e, { on: 'tile', ...here })
+      } else if (here) {
+        for (const e of missing) this.posture(e, { on: 'tile', ...here })
+        if (p.id !== w.player.id) continue
+        // A normal HUD message would expire while the player is still reading the scene.
+        const item = { e: missing[0]!.id }
+        const text = {
+          en: `Bag full. Make room and pick up ${this.eng.nameOf(item, 'en')} at your feet.`,
+          zh: `背包已满，${this.eng.nameOf(item, 'zh')}落在了脚下。腾出空格后即可拾取。`,
+        }
+        if (w.scene && w.story) (w.story.pendingDrops ??= []).push(text)
+        else w.fx.push({ t: 'log', tone: 'warn', text })
+      }
     }
     // the hand holds one of the selected stack (or nothing)
     const want = slots[p.selected]
