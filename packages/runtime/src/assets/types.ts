@@ -338,6 +338,8 @@ export interface MusicCue {
   rest?: [number, number]
   /** How loud against the others, 0–1 (default 1). */
   volume?: number
+  /** Seconds to crossfade into an ordinary fight (defaults to the director's fight fade). */
+  fightFade?: number
   /** Crossfade in when this place cue is selected, even if the previous piece is still playing. */
   enterImmediately?: boolean
   /** Select versions by time of day only, including through the fallback cue. */

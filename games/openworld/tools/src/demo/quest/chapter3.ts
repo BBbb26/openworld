@@ -373,7 +373,7 @@ const PANS = { works: [4, 3, 14, 8] as const, rows: [20, 4, 26, 22] as const, mo
  */
 export function buildSaltPans(): MapBuilder {
   const P = VALE.pans
-  const m = new MapBuilder('saltpans', L('The White Pans', '白盐滩'), 'wild', P.w, P.h, 'salt', 'field', 'outdoor', 'tithe')
+  const m = new MapBuilder('saltpans', L('The White Pans', '白盐滩'), 'wild', P.w, P.h, 'salt', 'salt_flats', 'outdoor', 'tithe')
   m.gearLevel = 12
   m.raise(0, 0, m.w, m.h, 2)
   // sand along the edges and in streaks; the salt everywhere else

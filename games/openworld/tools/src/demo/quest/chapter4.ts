@@ -249,7 +249,7 @@ const GRAVES = { kite: [9, 25] as Cell }
  */
 export function buildDrownedGraves(): MapBuilder {
   const P = FEN.graves
-  const m = new MapBuilder('drowned', L('The Drowned Graves', '沉墓地'), 'wild', P.w, P.h, 'mud', 'field', 'outdoor', 'palefen')
+  const m = new MapBuilder('drowned', L('The Drowned Graves', '沉墓地'), 'wild', P.w, P.h, 'mud', 'marsh', 'outdoor', 'palefen')
   m.gearLevel = 15
   for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (noise(x, y, 5, 921) < 0.32) m.set(x, y, 'water')
   for (const [x, y, rx, ry] of [[36, 28, 5, 3], [5, 6, 4, 3], [40, 5, 4, 2]]) m.organic(x, y, rx, ry, 'deepwater', { rough: 0.4 })

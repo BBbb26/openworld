@@ -120,7 +120,7 @@ const inRavine = (r: (typeof RAVINES)[number], x: number, y: number) => {
  */
 export function buildLashmarks(): MapBuilder {
   const P = MARCH.lash
-  const m = new MapBuilder('lashmarks', L('The Lashmarks', '鞭痕原'), 'wild', P.w, P.h, 'dirt', 'field', 'outdoor', 'redmarch')
+  const m = new MapBuilder('lashmarks', L('The Lashmarks', '鞭痕原'), 'wild', P.w, P.h, 'dirt', 'march', 'outdoor', 'redmarch')
   m.gearLevel = 8
   m.raise(0, 0, m.w, m.h, PLAIN)
   // red dirt, dry grass where the noise swells, drifted sand in its hollows

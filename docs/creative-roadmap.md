@@ -75,6 +75,8 @@ Cross-media references were explicitly deferred by the user and are outside the 
 
 ## 6. Checkpoints
 
+- **POLISH-03, global music round two** — Regional themes, softer night transitions and quieter wet-night fights. Music tests cover regional fallbacks, scene pairs, boss phases and changes to a playing combat loop. Compare a storm encounter with a clear night and listen across the Holy City streets.
+
 - **POLISH-03, fire** — Use a soft ignition cue for fire bursts. Check a fire slime touching dry hay at Vesper Ford and repeated fire spread against the independent campfire and explosion sounds.
 
 - **POLISH-03, weather audio** — Rain and drops measured 45% of their former RMS in eight offline browser checks covering indoor and outdoor rain and storms. Lightning now uses a gradual roll alone. Check the balance with nearby rivers during play.
