@@ -17,6 +17,8 @@ import FACES from './faces.json'
 import BUILDINGS_JSON from './buildings.json'
 import LOUDNESS from './loudness.json'
 import { ITEM_ICONS } from './itemIcons.ts'
+import { weaponSamples } from '@openworld/runtime/src/render/fx/weapon-sound.ts'
+import { fieldVoices } from './weapon-sounds.ts'
 import { CROP_FIXTURES, CROP_ITEMS, FLOWER_FIXTURES, FLOWER_ITEMS } from './crops.ts'
 import { CHAPTER_FIVE, CHAPTER_FOUR, CHAPTER_THREE, CHAPTER_TWO, FINALE, SET_PIECES, VALLEY, wildId } from '@openworld-game/content'
 
@@ -852,28 +854,28 @@ export const CATALOG: Catalog = {
     // The common gear, weapons and worn pieces alike, is the project's own (tools/src/art/gear-icons.ts): one family
     // with the sets' pieces, drawn from the same shapes. A weapon's swing (scene.ts swingWeapon): the sword sweeps, the
     // bow shoots, the staff points — and as its icon lies on the diagonal, the pack's upright sprite is what the hand holds.
-    'item:sword': { ...gear('Sword'), swing: 'sweep', hand: icon('Items/Weapons/Sword2/Sprite.png', 6, 15) },
+    'item:sword': { ...gear('Sword'), voice: fieldVoices.sword, swing: 'sweep', hand: icon('Items/Weapons/Sword2/Sprite.png', 6, 15) },
     // the swordsman's katana and its scabbard (tools/src/art/swordsman.ts): the blade points up, as a sword's
-    'item:katana': { ...icon('lsw/Items/Katana.png', 16, 16), swing: 'sweep' },
+    'item:katana': { ...icon('lsw/Items/Katana.png', 16, 16), swing: 'sweep', carry: 'blade' },
     'item:scabbard': icon('lsw/Items/Scabbard.png', 16, 16),
-    // the cleric's cross and rosary (tools/src/art/cleric.ts): the cross swung as a mace is
-    'item:cross': { ...icon('lsw/Items/Cross.png', 16, 16), swing: 'sweep' },
+    // The cleric presents the cross upright, then sends the seal one cell ahead.
+    'item:cross': { ...icon('lsw/Items/Cross.png', 16, 16), swing: 'seal' },
     'item:rosary': icon('lsw/Items/Rosary.png', 16, 16),
     // the professions' other off-hand pieces, each its own (tools/src/art/offhands.ts)
     'item:parrying_dagger': icon('lsw/Items/ParryingDagger.png', 16, 16),
     'item:quiver': icon('lsw/Items/Quiver.png', 16, 16),
     'item:tome': icon('lsw/Items/Tome.png', 16, 16),
-    'item:dagger': gear('Dagger'),
-    'item:axe': gear('Axe'),
-    'item:club': gear('Club'),
-    'item:mace': gear('Mace'),
-    'item:warhammer': gear('Warhammer'),
+    'item:dagger': { ...gear('Dagger'), swing: 'sweep', carry: 'knife', hand: { ...icon('lsw/Items/TrialHands.png', 16, 16), y: 32 } },
+    'item:axe': { ...gear('Axe'), voice: fieldVoices.axe },
+    'item:club': { ...gear('Club'), voice: fieldVoices.club },
+    'item:mace': { ...gear('Mace'), voice: fieldVoices.mace },
+    'item:warhammer': { ...gear('Warhammer'), voice: fieldVoices.warhammer },
     'item:hammer': icon('Items/Tool/Hammer.png', 16, 16),
-    'item:spear': gear('Spear'),
+    'item:spear': { ...gear('Spear'), voice: fieldVoices.spear },
     // the project's own (tools/src/art/gear.ts): the pack's bow is its in-hand arc, which reads as a bowl
     'item:bow': { ...icon('lsw/Items/Bow.png', 16, 16), swing: 'shoot' },
-    'item:wand': gear('Wand'),
-    'item:staff': { ...gear('Staff'), swing: 'point', hand: icon('Items/Weapons/MagicWand/Sprite.png', 5, 18) },
+    'item:wand': { ...gear('Wand'), voice: fieldVoices.wand },
+    'item:staff': { ...gear('Staff'), swing: 'point', carry: 'staff', hand: icon('Items/Weapons/MagicWand/Sprite.png', 5, 18) },
     'item:helmet': gear('Helmet'),
     'item:hat': gear('Hat'),
     'item:hood': gear('Hood'),
@@ -1004,7 +1006,7 @@ export const CATALOG: Catalog = {
     'item:holy_wood': icon('lsw/Items/HolyWood.png', 16, 16),
     'item:ferry_coin': icon('lsw/Items/FerryCoin.png', 16, 16),
     'item:jory_kite': icon('lsw/Items/JoryKite.png', 16, 16),
-    'item:holy_lance': icon('lsw/Items/HolyLance.png', 16, 16),
+    'item:holy_lance': { ...icon('lsw/Items/HolyLance.png', 16, 16), voice: fieldVoices.holy_lance },
     'item:oath_thorn': icon('lsw/Items/OathThorn.png', 16, 16),
     // an ingot (life.ts): the project's own (tools/src/art/skill-life-smithing.ts)
     'item:ingot': icon('lsw/Items/Ingot.png', 16, 16),
@@ -1175,6 +1177,7 @@ export const CATALOG: Catalog = {
     'bolt:none': fx('Projectile/ShurikenMagic.png', 16, 16, 2, 12),
     // what a weapon looses instead of a bolt (its `missile` prop): a bow's arrow, head to the right
     'missile:arrow': fx('Projectile/Arrow.png', 13, 5, 1, 1),
+    'missile:pellet': { img: 'lsw/Items/Pellet.png', fw: 6, fh: 3, frames: 1, fps: 1 },
     // a thrown knife (Throwing Knives): the pack's kunai, point to the right
     'missile:knife': fx('Projectile/Kunai.png', 14, 5, 1, 1),
     // Status overlays (loop). Particle/Fire has 12 shrinking flames; the first 5 loop as a flicker.
@@ -1380,7 +1383,9 @@ export const CATALOG: Catalog = {
     { img: 'lsw/Ui/Sheet/holy.png', when: FINALE },
   ],
 
+  preloadSfx: weaponSamples,
   sfx: {
+    ...Object.fromEntries(weaponSamples.map(name => [name, 'own/Audio/Weapons/' + name + '.wav'])),
     step: SND + 'Elemental/Grass.wav',
     take: SND + 'Bonus/Bonus2.wav',
     put: SND + 'Menu/Move5.wav',

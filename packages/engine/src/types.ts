@@ -708,6 +708,8 @@ export interface CombatState {
   fleetUntil?: number
   /** Mage: magic hits landed (every fourth echoes). */
   spellHits?: number
+  /** Last element a mage successfully cast with a staff, for unaligned staves. */
+  attunedElement?: string
   /** Swiftness: the last dodge (Untouchable readies a critical from it), and blows pass by until this tick (Phantom Step, Phoenix). */
   dodgeTick?: number
   guardUntil?: number
@@ -1782,7 +1784,7 @@ export interface Plan {
   key: 'hands' | 'take' | 'put' | 'use' | 'self'
   /** The tile aimed at. */
   at: Pos
-  /** A blow or a cast toward `at` (weapons, wands): the act is aimed along the facing. */
+  /** A blow or a cast toward `at`. */
   attack?: boolean
   verb?: Verb
   target: Ref
@@ -1808,6 +1810,8 @@ export interface Plan {
   steal?: boolean
   /** A swing at the air (in a fight, where the aim meets no foe and nothing the world knows): it strikes a body on its way, never the ground. */
   whiff?: boolean
+  /** Original bearing for a clipped pointer or a shot awaiting confirmation. */
+  shotAt?: Pos
   /** Not made (in a fight, an experiment the world has never seen: a slip of the finger mid-blow): the label says so, the press does nothing. */
   idle?: boolean
 }
@@ -2406,7 +2410,7 @@ export interface CastFx {
   /** Others it moved (a beast sent at a foe): who, from where, to where. */
   moves?: { id: Id; x: number; y: number; tx: number; ty: number }[]
   /** The shafts it loosed: from a cell, a way, so many cells; which of them (`n`), in what element when each has its own. */
-  lines?: { x: number; y: number; dir: Dir; len: number; n?: number; element?: string }[]
+  lines?: { x: number; y: number; dir: Dir; len: number; offset?: [number, number]; n?: number; element?: string }[]
   /** What it made: creatures called (their ids), hazards laid (their cells). */
   made?: { id?: Id; x: number; y: number }[]
   /** Those it was laid on that it did not strike (the mended, the blessed). */
@@ -2425,7 +2429,7 @@ export interface CastFx {
 }
 
 export type FxEvent =
-  | { t: 'vfx'; fx: string; map: string; x: number; y: number; angle?: number; span?: number; /** Identity of a persistent effect, such as a thrown inventory instance. */ instance?: Id; /** Simulation-aligned duration supplied by trusted engine code. */ durationMs?: number; /** Fixed contact tick, allowing the renderer to account for snapshot delivery. */ untilTick?: number; /** who made it (a blow's swing, a bolt loosed): drawn wielding it wherever they are drawn now */ who?: Id; /** Of a cast's blow (the cast's `seq`, which of its `hits`): it waits for the blow to land in the cast's show, and a plain `hit` is left to the show. */ cast?: number; hit?: number }
+  | { t: 'vfx'; fx: string; map: string; x: number; y: number; angle?: number; span?: number; /** Identity of a persistent effect, such as a thrown inventory instance. */ instance?: Id; /** Simulation-aligned duration supplied by trusted engine code. */ durationMs?: number; /** Fixed contact tick, allowing the renderer to account for snapshot delivery. */ untilTick?: number; /** who made it (a blow's swing, a bolt loosed): drawn wielding it wherever they are drawn now */ who?: Id; /** Grid displacement for a basic attack that leaves the facing axis. */ offset?: [number, number]; /** Primary target aimed at by a basic attack, even if that target dodges. */ target?: Id; /** The target's hit marker when its anchor differs from the projectile endpoint. */ hitAt?: [number, number]; /** Of a cast's blow (the cast's `seq`, which of its `hits`): it waits for the blow to land in the cast's show, and a plain `hit` is left to the show. */ cast?: number; hit?: number }
   | { t: 'say'; who: Id; text: Text; mood?: Mood; scene?: boolean; /** said to another (one person telling another): heard in passing, not a talk with the one at the keys */ to?: Id; /** called out (a companion leading the way): a bubble, never the talk's box */ aside?: boolean }
   | { t: 'emote'; who: Id; mood: Mood }
   /** a monster that was after a foe has lost it (out of sight, or past its leash) while that foe is still about: a "?" over its head */

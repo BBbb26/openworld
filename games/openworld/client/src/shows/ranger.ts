@@ -105,7 +105,6 @@ export const RANGER: Record<string, Show> = {
     const k = s.kit
     k.show('note', s.me.x + 5, s.me.y - 14, { look: 'beast', ms: 600, dy: -8, dx: 4, fade: 220 })
     k.sfx('bird', 0.25, 1.4)
-    k.swing(s.c.who, s.c.dir)
     ;(s.c.made ?? []).forEach((m, i) => {
       runIn(s, m.id, m, 160 + i * 120, i % 2 ? 1 : -1, 'beast')
       s.after(390 + i * 120, () => (k.sfx('dog', 0.4), k.show('paw', m.x * T + 8, m.y * T + 13, { look: 'beast', ms: 900, fade: 400, depth: -43, alpha: 0.8 })))
@@ -184,7 +183,6 @@ export const RANGER: Record<string, Show> = {
       k.shot(s.me, p, { art: 'shackle', look: 'earth', ms: 190, arc: 12, spin: 24 })
       s.after(190, () => (k.sigil(p.x, p.y + 2, { pattern: 'trap', r: 8, look: 'earth', ms: 800 }), k.spark(p.x, p.y + 2, { look: 'steel', size: 11, n: 4 }), k.puff(p.x, p.y + 3, { look: 'earth', r: 4 }), k.sfx('stab', 0.3, 1.3)))
     }
-    k.swing(s.c.who, s.c.dir)
   },
 
   /** Spikes driven up out of the ground one cell after another. */
@@ -198,7 +196,6 @@ export const RANGER: Record<string, Show> = {
     const k = s.kit
     if (!s.c.at) return
     const p = s.cell(s.c.at)
-    k.swing(s.c.who, s.c.dir)
     k.sfx('whoosh', 0.34)
     k.shot(s.me, { x: p.x, y: p.y - 6 }, { art: 'net', look: 'earth', ms: 260, arc: 26, spin: 14, scale: 0.6 })
   },
@@ -219,7 +216,6 @@ export const RANGER: Record<string, Show> = {
   'killing-field': (s) => {
     const k = s.kit
     const made = [...(s.c.made ?? [])].sort((a, b) => Math.atan2(a.y - s.c.y, a.x - s.c.x) - Math.atan2(b.y - s.c.y, b.x - s.c.x))
-    k.swing(s.c.who, s.c.dir)
     made.forEach((m, i) => {
       const p = s.cell(m)
       k.shot(s.me, p, { art: 'orb', look: 'fire', ms: 230, delay: i * 24, arc: 16, trail: 6 })
@@ -305,20 +301,20 @@ export const RANGER: Record<string, Show> = {
     k.glow(hand.x, hand.y, { look: 'war', r: 6, ms: WIND, alpha: 0.9, grow: 3.4 })
     for (let i = 0; i < 3; i++) k.ring(s.feet.x, s.feet.y, { look: 'war', r: 30 - i * 7, ms: 300, inward: true, delay: i * 110 })
     k.sfx('charge', 0.45)
-    k.recoil(s.c.who, -dx * 2, -dy * 2)
+    if (s.c.missile !== 'pellet') k.recoil(s.c.who, -dx * 2, -dy * 2)
     const far = Math.hypot(end.x - hand.x, end.y - hand.y)
     const fly = far / 2.2
     s.after(WIND, () => {
-      k.swing(s.c.who, s.c.dir)
-      k.recoil(s.c.who, -dx * 7, -dy * 7)
+      s.swing()
+      if (s.c.missile !== 'pellet') k.recoil(s.c.who, -dx * 7, -dy * 7)
       k.flash(0xfff6d0, 0.16, 160)
       k.shake(4, 260)
-      k.sfx('blast', 0.5)
-      k.sfx('launch', 0.4, 0.7)
+      // The held cannon already plays the complete recorded discharge.
+      if (s.c.missile !== 'pellet') k.sfx('bow-string', 0.62, 0.93)
       k.spark(hand.x, hand.y, { look: 'war', size: 23, n: 14 })
       k.ring(s.feet.x, s.feet.y, { look: 'war', r: 30, ms: 320 })
       k.puff(s.feet.x - dx * 6, s.feet.y - dy * 6, { look: 'earth', n: 5, spread: 10, r: 6 })
-      k.shot(hand, end, { art: 'bolt', look: 'war', ms: fly, scale: 2, glow: 20, trail: 2 })
+      k.shot(hand, end, { art: s.c.missile === 'pellet' ? 'pellet' : 'bolt', look: 'war', ms: fly, scale: 2, glow: 20, trail: 2 })
       k.beam(hand, end, { look: 'war', w: 9, ms: 420, delay: fly * 0.4 })
       k.beam(hand, end, { look: 'steel', w: 2, ms: 700, delay: fly * 0.4 })
     })
@@ -347,7 +343,7 @@ export const RANGER: Record<string, Show> = {
   'pinning-shot': all(
     loose({ art: 'spear', look: 'steel', speed: 0.7, trail: 4, streak: 1, recoil: 2.5, muzzle: true, pow: { size: 2, look: 'steel', sound: 'stab' } }),
     onHits((s, p) => {
-      s.kit.show('spear', p.x - 3, p.y + 1, { look: 'steel', angle: 64, ms: 1200, fade: 400, scale: 1 })
+      if (s.c.missile !== 'pellet') s.kit.show('spear', p.x - 3, p.y + 1, { look: 'steel', angle: 64, ms: 1200, fade: 400, scale: 1 })
       s.kit.sigil(p.x, p.y + 9, { pattern: 'trap', r: 9, look: 'steel', ms: 1100 })
       s.kit.puff(p.x, p.y + 7, { look: 'earth', n: 2, spread: 5, r: 4 })
     }),
@@ -385,12 +381,12 @@ export const RANGER: Record<string, Show> = {
     k.sfx('charge', 0.4, 1.2)
     const fly = Math.hypot(end.x - hand.x, end.y - hand.y) / 1.5
     s.after(WIND, () => {
-      k.swing(s.c.who, s.c.dir)
-      k.recoil(s.c.who, -dx * 5, -dy * 5)
+      s.swing()
+      if (s.c.missile !== 'pellet') k.recoil(s.c.who, -dx * 5, -dy * 5)
       k.flash(0xfff6d0, 0.16, 160)
       k.shake(3)
-      k.sfx('fireball', 0.45)
-      k.shot(hand, end, { art: 'bolt', look: 'war', ms: fly, scale: 2, glow: 26, trail: 2 })
+      if (s.c.missile !== 'pellet') k.sfx('bow-string', 0.58)
+      k.shot(hand, end, { art: s.c.missile === 'pellet' ? 'pellet' : 'bolt', look: 'war', ms: fly, scale: 2, glow: 26, trail: 2 })
       k.beam(hand, end, { look: 'war', w: 7, ms: 520, delay: fly * 0.35 })
       // its way left burning
       const n = Math.floor(Math.hypot(end.x - hand.x, end.y - hand.y) / 12)
@@ -483,13 +479,15 @@ export const RANGER: Record<string, Show> = {
     const k = s.kit
     let from = { x: s.me.x + s.dv[0] * 7, y: s.me.y + s.dv[1] * 7 }
     let t = 0
-    k.swing(s.c.who, s.c.dir)
-    k.sfx('launch', 0.3)
-    k.recoil(s.c.who, -s.dv[0] * 2, -s.dv[1] * 2)
+    s.swing()
+    if (s.c.missile !== 'pellet') {
+      k.sfx('bow-string', 0.45)
+      k.recoil(s.c.who, -s.dv[0] * 2, -s.dv[1] * 2)
+    }
     s.hits().forEach((h, i) => {
       const to = s.hitP(h)
       const ms = Math.max(50, Math.hypot(to.x - from.x, to.y - from.y) / 0.6)
-      k.shot(from, to, { art: 'arrow', look: 'wind', ms, delay: t, trail: 5, spin: i ? 30 : 0 })
+      k.shot(from, to, { art: s.c.missile === 'pellet' ? 'pellet' : 'arrow', look: 'wind', ms, delay: t, trail: 5, spin: i ? 30 : 0 })
       k.beam(from, to, { look: 'wind', w: 1, ms: 220, delay: t + ms * 0.5 })
       t += ms
       s.land(h, t, { size: 2, look: 'steel', sound: 'hit3' })
