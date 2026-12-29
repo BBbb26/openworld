@@ -1126,8 +1126,8 @@ export interface StepCond {
   skill?: boolean | string
   /** Another step has played. */
   after?: string
-  /** Something of a type starting with this stands within r tiles of the leader (in view), with this status if one is named (a lit fire); `exact`: of that type itself (a shut door, not an open one). */
-  near?: { type: string; r: number; status?: string; exact?: boolean }
+  /** Something of a type starting with this stands within r tiles of the leader (in view), matching any specified ID and status; `exact`: of that type itself (a shut door, not an open one). */
+  near?: { type: string; r: number; status?: string; exact?: boolean; id?: Id }
   /** The leader holds (in hand) something of a type starting with this. */
   holding?: string
   /** The leader stands within r tiles of this spot (of their map). */
