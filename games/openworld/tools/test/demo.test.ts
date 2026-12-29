@@ -2655,6 +2655,8 @@ req('PR1', "the Pilgrim's Road (docs/chapter-1.md §14), played through the play
   give(f, 'item/weapon/blunt/mace', 1)
   hold(f, Object.values(w.state.entities).find((e) => e.type === 'item/weapon/blunt/mace' && holderOf(f, e.id) === 'player'))
   const k0 = w.posOf(keeper)!
+  const sealTarget = () => f.eng.quests.targets().find((t) => t.objective === 'seal' && !t.way)
+  expect(sealTarget()).toMatchObject(k0)
   let blows = 0
   for (; blows < 200 && w.get(ABBOT_ID); blows++) {
     author(f, () => w.place(keeper, { on: 'tile', map: 'abbey.tomb', x: k0.x, y: k0.y }))
@@ -2668,10 +2670,12 @@ req('PR1', "the Pilgrim's Road (docs/chapter-1.md §14), played through the play
   // his seal, where he fell: taken (F)
   const seal = things('abbey.tomb', 'item/valuable/order_seal')[0]
   expect(seal).toBeTruthy()
+  expect(sealTarget()).toMatchObject(w.posOf(seal)!)
   pick(seal)
   expect(ticks(f, 600, () => w.fact('ch1.order_seal') === 1 && !w.scene)).toBe(true)
   ticks(f, 2)
   expect(stage()).toBe(70)
+  expect(sealTarget()).toBeUndefined()
   // he fallen, the fog of his room lifts: down through its door to the crypt
   expect(w.fact('boss.fell.wendel')).toBe(1)
   ticks(f, 20)
@@ -4100,6 +4104,11 @@ req('V1', "Firstlight's vigil (the main line between the rescue and the night of
   talkTo(f, 'npc.ilse')
   ticks(f, 2)
   expect([qs(f, 'vigil'), w.fact('ch1.vigil')]).toEqual(['done', 1])
+  const vigil = f.eng.quests.journal().find((entry) => entry.quest === 'vigil')!
+  expect(vigil.objectives).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'oil', state: 'done', have: 2, need: 2 }),
+    expect.objectContaining({ id: 'bloom', state: 'done', have: 3, need: 3 }),
+  ]))
   ticks(f, 20)
   expect(underWay(f).map(([q]) => q)).toContain('first_seal')
 })
@@ -4320,7 +4329,12 @@ req('CH2', "Chapter 2, the Second Seal (docs/chapter-2.md), offline: the road ea
   expect(talkTo(f, 'npc.kell')).not.toBe('')
   // the dusk on the Lashmarks: the Left and the Right under one banner; Dunn sits down and does not get up
   setHour(f, 1, 18)
-  go('lashmarks', 24, 15)
+  go('lashmarks', 54, 14)
+  expect(ticks(f, 900, () => w.scene?.id === 'dusk_battle' && w.scene.line?.who === 'npc.vera')).toBe(true)
+  const viewer = w.posOf(w.player)!
+  const dunn = w.posOf(w.get('npc.dunn')!)!
+  expect(viewer.map).toBe(dunn.map)
+  expect(Math.max(Math.abs(viewer.x - dunn.x), Math.abs(viewer.y - dunn.y))).toBeLessThanOrEqual(4)
   waitFor('dusk_battle')
   expect(w.fact('ch2.dusk')).toBe(1)
   expect(w.posOf(w.get('npc.dunn')!)?.map).toBe('offstage')
@@ -4335,9 +4349,10 @@ req('CH2', "Chapter 2, the Second Seal (docs/chapter-2.md), offline: the road ea
   expect(q.stage('second_seal')).toBe(50)
   expect(lucan.some((t) => t.includes('替他受鞭'))).toBe(true)
   expect(talkTo(f, 'npc.ivo')).not.toBe('')
+  expect(cross(f, 'scourgehouse', 20, 9, 'up')).toBe('scourgehouse.hall')
   expect(onMap(f, 'fixture/light/candelabrum', 'scourgehouse.hall').length).toBe(2)
   // the undercroft: the channels run west under the wall; the grey man has been reading them
-  go('scourgehouse.undercroft', 12, 14)
+  expect(cross(f, 'scourgehouse.hall', 26, 19, 'up')).toBe('scourgehouse.undercroft')
   waitFor('undercroft')
   expect(w.fact('ch2.channels')).toBe(1)
   expect(onMap(f, 'fixture/sacred/red_channel', 'scourgehouse.undercroft').length).toBeGreaterThan(20)
@@ -4515,6 +4530,11 @@ req('CH3', "Chapter 3, the Third Seal (docs/chapter-3.md), offline: the grain ro
   // the supper at dusk, the chapter's card, the road south to the Fens
   setHour(f, 5, 17.2)
   go('fairweight', 22, 18)
+  ticks(f, 20)
+  expect(played('supper')).toBe(false)
+  expect(w.scene?.id).not.toBe('supper')
+  expect(snapshot(f.eng).night.dusk).toBe(18)
+  setHour(f, 5, 18)
   cards.length = 0
   expect(ticks(f, 1500, () => (watchCards(), played('chapter3_end') && !w.scene))).toBe(true)
   expect(cards).toEqual([expect.stringMatching(/^CHAPTER THREE · THE THIRD SEAL/)])
@@ -4564,6 +4584,14 @@ req('CH4', "Chapter 4, the Fourth Seal (docs/chapter-4.md), offline: the fen roa
   expect(onMap(f, 'fixture/sacred/grave_post', 'causeway').length).toBeGreaterThanOrEqual(8)
   // Nailgate: the sexton's nail in Piet's doorpost, Liese at the door not knowing his name
   expect(cross(f, 'causeway', FEN.road.south[0], FEN.road.h - 2, 'down')).toBe('nailgate')
+  // The camera follows the player. The family at the door must be in view while Liese speaks.
+  expect(ticks(f, 900, () => w.scene?.id === 'kept' && w.scene.line?.who === 'npc.liese')).toBe(true)
+  const viewer = w.posOf(w.player)!
+  for (const id of ['npc.barnaby', 'npc.piet', 'npc.liese']) {
+    const actor = w.posOf(w.get(id)!)!
+    expect(actor.map).toBe(viewer.map)
+    expect(Math.max(Math.abs(actor.x - viewer.x), Math.abs(actor.y - viewer.y)), id).toBeLessThanOrEqual(4)
+  }
   waitFor('kept')
   expect([w.fact(CH4.kept), q.stage('fen_road')]).toEqual([1, 30])
   expect(w.posOf(w.get('npc.liese')!)?.map).toBe('nailgate.piet')

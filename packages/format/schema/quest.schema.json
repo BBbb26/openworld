@@ -389,6 +389,10 @@
           ],
           "description": "What it points at (aliases): markers on the minimap and the world map, '?' over one to speak to."
         },
+        "pickup": {
+          "$ref": "#/definitions/Selector",
+          "description": "A loose item to point to after its original holder is gone, even when a story step confirms pickup."
+        },
         "talk": {
           "type": "boolean",
           "description": "A person to speak to (a '?' over the target)."

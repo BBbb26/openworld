@@ -518,6 +518,8 @@ export interface Entity {
   combat?: CombatState
   /** The story's script: where it stands (the scene playing) — its behaviour memory. */
   script?: SceneState
+  /** Gifts on the ground, announced after the last of a chain of scenes. */
+  pendingDrops?: Text[]
   /** An encounter's behaviour memory (its telegraph, its animation); its blows are acts. */
   boss?: BossState
   /** Set while an undefined outcome involving this entity awaits a patch (design.md §5.11). */

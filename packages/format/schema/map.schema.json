@@ -1032,6 +1032,13 @@
           "$ref": "#/definitions/SceneState",
           "description": "The story's script: where it stands (the scene playing) — its behaviour memory."
         },
+        "pendingDrops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Text"
+          },
+          "description": "Gifts on the ground, announced after the last of a chain of scenes."
+        },
         "boss": {
           "$ref": "#/definitions/BossState",
           "description": "An encounter's behaviour memory (its telegraph, its animation); its blows are acts."

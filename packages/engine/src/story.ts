@@ -205,6 +205,11 @@ export class Story {
             this.play(d)
             break
           }
+      // A second scene can follow immediately. Wait for a full check with no new scene.
+      if (now && !w.scene && w.story?.pendingDrops) {
+        for (const text of w.story.pendingDrops) w.fx.push({ t: 'log', tone: 'warn', text })
+        delete w.story.pendingDrops
+      }
       if (now) this.lessonTick()
       return
     }

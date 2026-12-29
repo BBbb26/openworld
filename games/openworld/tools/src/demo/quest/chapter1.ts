@@ -608,7 +608,7 @@ export const CHAPTER1_SCENES: StepDef[] = [
     script: [
       say('npc.rowan', 'The Crown of Thorns, here in Firstlight. ...And that heretic still has our flame.', '荆棘冠到了初原村。……可我们的圣火，还在那个异端手里。', 'angry'),
       say('npc.ilse', 'He always did carry things that were too heavy for him.', '他从小就总是背着对他来说太重的东西。', 'sad'),
-      say('npc.nessa', 'Four minutes. The sun set four minutes early tonight. I am sure it means nothing.', '四分钟。今晚太阳早落了四分钟。……我想这应该不代表什么。'),
+      say('npc.nessa', "Four minutes. My tables put today's sunset four minutes early. I am sure it means nothing.", '四分钟。照我的表算，今天的日落提前了四分钟。……我想这应该不代表什么。'),
       { fact: CH1.end, value: 1 },
       // the road on east opens: Chapter 2's (docs/chapter-2.md §12)
       { fact: CHAPTER_TWO, value: 1 },

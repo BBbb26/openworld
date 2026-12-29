@@ -1120,6 +1120,34 @@ describe('physical inventory stacks', () => {
     expect(frameSlots(eng)[target]?.count).toBe(1)
   })
 
+  it.each([false, true])('names a full-bag drop when control returns (in scene: %s)', (inScene) => {
+    const eng = world(undefined, Array.from({ length: 30 }, (_, i) => ({
+      key: `filler${i}`, type: 'item/material/stone', tags: [`unique-filler-${i}`], x: 0, y: 0, inside: 'actor',
+    })))
+    const w = eng.world
+    if (inScene) w.scene = { id: 'gift', step: 0, waiting: 'advance' }
+    const lance = eng.author(() => w.create('item/weapon/polearm/spear/holy_lance', { on: 'inside', holder: w.player.id }))
+    eng.controls.sync()
+    eng.controls.sync()
+    expect(lance.place).toMatchObject({ on: 'tile', ...w.posOf(w.player) })
+    expect(w.player.slots!.filter(Boolean)).toHaveLength(30)
+    const notices = () => snapshot(eng).fx.filter((fx) => fx.t === 'log' && textOf(fx.text, 'zh').includes('穿心圣枪'))
+    if (inScene) {
+      expect(notices()).toHaveLength(0)
+      eng.story.advance()
+      eng.tick()
+      expect(w.scene).toBeUndefined()
+      expect(notices()).toHaveLength(0)
+      w.scene = { id: 'followup', step: 0, waiting: 'advance' }
+      for (let i = 0; i < 5; i++) eng.tick()
+      expect(notices()).toHaveLength(0)
+      eng.story.advance()
+      for (let i = 0; i < 5; i++) eng.tick()
+    }
+    expect(notices()).toHaveLength(1)
+    expect(notices()).toHaveLength(0)
+  })
+
   it('leaves a full bag intact when a split has no empty destination', () => {
     const fillers: ScenarioEntity[] = Array.from({ length: 29 }, (_, i) => ({
       key: `filler${i}`,
