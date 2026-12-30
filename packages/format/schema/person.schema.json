@@ -2435,6 +2435,10 @@
           "type": "number",
           "description": "Mage: magic hits landed (every fourth echoes)."
         },
+        "attunedElement": {
+          "type": "string",
+          "description": "Last element a mage successfully cast with a staff, for unaligned staves."
+        },
         "dodgeTick": {
           "type": "number",
           "description": "Swiftness: the last dodge (Untouchable readies a critical from it), and blows pass by until this tick (Phantom Step, Phoenix)."

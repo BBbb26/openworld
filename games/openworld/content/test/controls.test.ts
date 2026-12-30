@@ -152,10 +152,12 @@ describe('the inputs: one act each', () => {
     // the engine itself holds every act to its reach, for anyone
     expect(far.act('take', 'actor', { e: 'stone' }, { instrument: null }).defined).toBe(false)
     expect(far.world.get('stone')!.place.on).toBe('tile')
-    // a bow carries: the far tile in line is within R's reach, one off the line is not
+    // A bow can target both a straight shot and a 2-by-1 oblique shot.
     const bow = world('item/weapon/ranged/bow', [{ key: 's', type: 'actor/creature/slime/green_slime', x: 2, y: 0 }, { key: 't', type: 'actor/creature/slime/green_slime', x: 4, y: 1 }])
     expect(bow.controls.plan('use', { x: 2, y: 0 })).toMatchObject({ attack: true, target: { e: 's' } })
-    expect(bow.controls.plan('use', { x: 4, y: 1 })?.target).not.toEqual({ e: 't' })
+    expect(bow.controls.plan('use', { x: 4, y: 1 })).toMatchObject({ attack: true, target: { e: 't' } })
+    const spear = world('item/weapon/polearm/spear', [{ key: 't', type: 'actor/creature/slime/green_slime', x: 4, y: 1 }])
+    expect(spear.controls.plan('use', { x: 4, y: 1 })?.target).not.toEqual({ e: 't' })
     // a bed is used from on it
     const bed = world(undefined, [{ key: 'bed', type: 'fixture/furniture/bed', x: 2, y: 1 }])
     expect(bed.controls.plan('hands', { x: 2, y: 1 })).toBeUndefined()
@@ -225,8 +227,9 @@ describe('the inputs: one act each', () => {
     const down = c.aim({ x: 2, y: 30 })!.at
     expect(down.x).toBe(2)
     expect(down.y).toBeGreaterThan(3)
-    // off the line the bow does not carry: the farthest reached spot is the next one toward the pointer
-    expect(c.aim({ x: 9, y: 7 })!.at).toMatchObject({ x: 3, y: 3 })
+    // This oblique lane ends at the eastern map edge.
+    expect(c.aim({ x: 9, y: 7 })!.at).toMatchObject({ x: 4, y: 3 })
+    expect(c.aim({ x: 9, y: 7 }, 'primary')!.at).toMatchObject({ x: 4, y: 3 })
     // and along its row the bow carries again: as far as the map goes
     expect(c.aim({ x: -5, y: 2 })!.at).toMatchObject({ x: 0, y: 2 })
     for (const at of [{ x: 2, y: 30 }, { x: 9, y: 7 }, { x: -5, y: 2 }]) {
@@ -684,6 +687,26 @@ describe('the left click: the held thing as it is meant to be used', () => {
     eng.tick()
     expect(eng.world.num(hollis, 'hp')).toBeLessThan(hp)
     expect(eng.controls.plan('primary', at)!.confirm).toBeUndefined()
+  })
+
+  it('keeps the original oblique ray when confirming a Space attack on a neighbour', () => {
+    const eng = world('item/weapon/ranged/bow', [
+      { ...npc(), x: 4, y: 3 },
+      { key: 'other', type: 'actor/creature/slime/green_slime', x: 3, y: 3 },
+    ])
+    const w = eng.world
+    eng.author(() => w.setProp(w.player, 'profession', 'ranger'))
+    const neighbour = w.get('npc.hollis')!, other = w.get('other')!
+    const hp = w.num(neighbour, 'hp'), otherHp = w.num(other, 'hp')
+    // (5, 2) first passes (1, 0). Re-aiming at (2, 1) would go through (1, 1).
+    eng.controls.strike({ x: 7, y: 4 })
+    expect(w.state.question?.plan?.target).toEqual({ e: neighbour.id })
+    eng.controls.answer(false)
+    expect(w.num(neighbour, 'hp')).toBe(hp)
+    eng.controls.strike({ x: 7, y: 4 })
+    eng.controls.answer(true)
+    expect(w.num(neighbour, 'hp')).toBeLessThan(hp)
+    expect(w.num(other, 'hp')).toBe(otherHp)
   })
 
   it('someone hostile is struck unasked, drawn or not; a creature never asks', () => {

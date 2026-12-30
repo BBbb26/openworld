@@ -141,7 +141,7 @@ export const MAGE: Record<string, Show> = {
     const tip = staff(s)
     const HOLD = 110
     k.sigil(s.feet.x, s.feet.y, { pattern: 'summon', r: 10, look: 'arcane', ms: 620 })
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.sfx('shimmer', 0.22, 1.5)
     lines.forEach((l, i) => {
       const hit = s.hits(l.n ?? i)[0]
@@ -197,7 +197,7 @@ export const MAGE: Record<string, Show> = {
     const tip = staff(s)
     k.glow(tip.x, tip.y, { look: 'storm', r: 9, ms: 200, alpha: 0.9 })
     k.spark(tip.x, tip.y, { look: 'storm', size: 11, n: 4 })
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.recoil(s.c.who, -s.dv[0] * 2, -s.dv[1] * 2)
     k.sfx('thunder', 0.4, 1.3)
     let from: P = tip
@@ -291,7 +291,7 @@ export const MAGE: Record<string, Show> = {
     const tip = staff(s)
     k.dim(0.42, HIT + 500, 0x120604)
     k.hop(s.c.who, 3, 300)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.shot(tip, { x: tip.x + 30, y: tip.y - 150 }, { art: 'needle', look: 'fire', ms: 200, trail: 3 })
     k.sfx('charge', 0.4, 0.8)
     k.sigil(p.x, p.y, { pattern: 'fire', r: Math.round(r), look: 'fire', ms: HIT + 200 })
@@ -331,7 +331,7 @@ export const MAGE: Record<string, Show> = {
     const p = s.cell(s.c.at)
     const tip = staff(s)
     const life = ((s.c.count ?? 3) - 1) * 1000 + 900
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.bolt(tip, { x: tip.x + 4, y: tip.y - 120 }, { look: 'storm', forks: 1, w: 1, ms: 180 })
     k.sfx('thunder', 0.3, 1.5)
     k.sigil(p.x, p.y, { pattern: 'storm', r: 24, look: 'storm', ms: life })
@@ -380,7 +380,7 @@ export const MAGE: Record<string, Show> = {
     const end = h !== undefined ? s.hitP(h) : lineEnd(s)
     const ms = Math.max(120, Math.hypot(end.x - tip.x, end.y - tip.y) / 0.4)
     drawn(90, 6, 'frost')(s)
-    s.after(90, () => (k.swing(s.c.who, s.c.dir), k.sfx('ice', 0.3, 1.3)))
+    s.after(90, () => (s.swing(), k.sfx('ice', 0.3, 1.3)))
     let shut = (): void => {}
     k.shot(tip, end, { art: 'snow', look: 'frost', ms, delay: 90, trail: 2, glow: 12, spin: 14, onArrive: () => shut() })
     const T0 = 90 + ms
@@ -410,7 +410,7 @@ export const MAGE: Record<string, Show> = {
     const [dx, dy] = s.dv
     const T0 = 150
     k.lunge(s.c.who, dx * 2, dy * 2)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.spark(f.x + dx * 8, f.y + dy * 6, { look: 'frost', size: 11, n: 4 })
     k.sfx('ice', 0.3, 1.4)
     for (let i = 1; i <= 3; i++) k.spike(f.x + dx * i * 9 + rnd(-2, 2), f.y + dy * i * 9 + 2, { look: 'frost', h: 6 + i * 2, w: 7, hold: 160, delay: i * 35 })
@@ -441,7 +441,7 @@ export const MAGE: Record<string, Show> = {
     if (!made.length) return
     const mid = s.cell({ x: made.reduce((n, m) => n + m.x, 0) / made.length, y: made.reduce((n, m) => n + m.y, 0) / made.length })
     const tip = staff(s)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.beam(tip, mid, { look: 'frost', w: 1, ms: 160 })
     k.sfx('ice', 0.36, 0.8)
     s.after(100, () => {
@@ -498,7 +498,7 @@ export const MAGE: Record<string, Show> = {
     const range = s.c.range ?? 5
     const STEP = 55, T0 = 140
     k.lunge(s.c.who, dx * 3, dy * 3)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.ring(s.feet.x, s.feet.y, { look: 'frost', r: 14, ms: 240 })
     k.sfx('ice', 0.4, 0.7)
     k.sfx('rumble', 0.4)
@@ -609,7 +609,7 @@ export const MAGE: Record<string, Show> = {
     const [dx, dy] = s.dv
     const made = [...(s.c.made ?? [])].sort((a, b) => depthOf(s, a) - depthOf(s, b))
     if (!made.length) return
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.lunge(s.c.who, dx * 2, dy * 2)
     k.sfx('flame', 0.4)
     const a = s.cell(made[0]), b = s.cell(made[made.length - 1])
@@ -729,7 +729,7 @@ export const MAGE: Record<string, Show> = {
     const life = ((s.c.count ?? 4) - 1) * 1000 + 900
     const tip = staff(s)
     k.dim(0.24, 700, 0x1a0804)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.hop(s.c.who, 3, 260)
     k.sfx('charge', 0.3, 1.2)
     k.shot(tip, p, { art: 'mage-fireball', look: 'fire', ms: 220, arc: 30, trail: 2, glow: 12, onArrive: () => lit() })
@@ -771,7 +771,7 @@ export const MAGE: Record<string, Show> = {
     k.sfx('charge', 0.4, 1.1)
     k.recoil(s.c.who, -dx * 1.5, -dy * 1.5)
     s.after(WIND, () => {
-      k.swing(s.c.who, s.c.dir)
+      s.swing()
       k.recoil(s.c.who, -dx * 5, -dy * 5)
       k.spark(hand.x, hand.y, { look: 'fire', size: 17, n: 8 })
       k.ring(s.feet.x, s.feet.y, { look: 'fire', r: 18, ms: 240 })
@@ -807,7 +807,7 @@ export const MAGE: Record<string, Show> = {
     const STEP = 50, T0 = 120
     k.slash(s.me.x + dx * 9, s.me.y + dy * 9 + 4, { look: 'fire', r: 17, span: 170, dir: s.deg })
     k.lunge(s.c.who, dx * 3, dy * 3)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.ring(s.feet.x, s.feet.y, { look: 'fire', r: 14, ms: 240 })
     k.sfx('flame', 0.5, 0.7)
     k.sfx('blaze', 0.4)
@@ -844,7 +844,7 @@ export const MAGE: Record<string, Show> = {
     k.dim(0.58, HIT + 900, 0x1a0604)
     k.hop(s.c.who, 5, 600)
     k.tint(s.c.who, 0xffd24a, 60)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.sfx('charge', 0.5, 0.6)
     k.sfx('blaze', 0.4, 0.7)
     k.sigil(p.x, p.y, { pattern: 'fire', r: Math.round(r * 0.95), look: 'fire', ms: HIT + 300 })
@@ -915,7 +915,7 @@ export const MAGE: Record<string, Show> = {
     const tip = staff(s)
     const end = h !== undefined ? s.hitP(h) : lineEnd(s)
     const WIND = 130
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.hop(s.c.who, 2, 160)
     k.bolt(tip, { x: tip.x, y: tip.y - 26 }, { look: 'storm', forks: 1, w: 1, ms: 120, jag: 3 })
     k.ring(end.x, end.y + 8, { look: 'storm', r: 12, ms: WIND, inward: true })
@@ -985,7 +985,7 @@ export const MAGE: Record<string, Show> = {
     k.recoil(s.c.who, -dx * 3, -dy * 3)
     k.sfx('charge', 0.3, 1.8)
     s.after(WIND, () => {
-      k.swing(s.c.who, s.c.dir)
+      s.swing()
       k.lunge(s.c.who, dx * 4, dy * 4)
       k.spark(hand.x, hand.y, { look: 'storm', size: 15, n: 6 })
       k.sfx('thunder', 0.45, 1.4)
@@ -1063,7 +1063,7 @@ export const MAGE: Record<string, Show> = {
     const WIND = 380
     k.dim(0.5, WIND + 420, 0x080a20)
     k.hop(s.c.who, 4, WIND)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.sfx('charge', 0.45, 0.9)
     k.sfx('toll', 0.35, 1.2)
     k.sigil(g0.x, g0.y, { pattern: 'storm', r: 20, look: 'storm', ms: WIND + 500 })
@@ -1105,7 +1105,7 @@ export const MAGE: Record<string, Show> = {
     const life = ((s.c.count ?? 5) - 1) * 1000 + 900
     const tip = staff(s)
     k.dim(0.24, 700, 0x080a20)
-    k.swing(s.c.who, s.c.dir)
+    s.swing()
     k.hop(s.c.who, 3, 260)
     k.bolt(tip, { x: tip.x, y: tip.y - 130 }, { look: 'storm', forks: 1, w: 1, ms: 160 })
     k.sfx('thunder', 0.4, 1.2)
