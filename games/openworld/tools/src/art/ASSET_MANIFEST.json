@@ -15,10 +15,34 @@
       "sha256": "27114455a55735eb32701e8041f08f4118fea0dd9dfd1bfa28fa50e268338d7c"
     },
     {
+      "path": "games/openworld/public/assets/lsw/Buildings/Barrow.png",
+      "kind": "game asset",
+      "relatedScript": "barrow.py",
+      "sha256": "093eddfbe3e700fab86783df9d7e12efbaf29d01afb3d22a07c18cab910cb05c"
+    },
+    {
       "path": "games/openworld/public/assets/lsw/Buildings/BeneathAltar.png",
       "kind": "game asset",
       "relatedScript": "beneath-altar.py",
       "sha256": "223fd7010007a7289e72de5e1f042f544eed879bd951326f491469aae64a8b2b"
+    },
+    {
+      "path": "games/openworld/public/assets/lsw/Buildings/Boneisle.png",
+      "kind": "game asset",
+      "relatedScript": "boneisle.py",
+      "sha256": "e12b7e8f252b9d226a75c69e5dbaa8b0530e3443005abcc6afddd946642b63d2"
+    },
+    {
+      "path": "games/openworld/public/assets/lsw/Buildings/BoneisleChapel.png",
+      "kind": "game asset",
+      "relatedScript": "boneisle.py",
+      "sha256": "03ab261ff6a36a0b8119f550f38a331b284c1926f80b79eac7163ad4cc6ee8dc"
+    },
+    {
+      "path": "games/openworld/public/assets/lsw/Buildings/Catacombs.png",
+      "kind": "game asset",
+      "relatedScript": "catacombs.py",
+      "sha256": "6453724fefbd64506cefc19dbb188d2120fa20915888138f833ebb31e472d8b9"
     },
     {
       "path": "games/openworld/public/assets/lsw/Buildings/FairweightChapelWalls.png",
@@ -60,7 +84,7 @@
       "path": "games/openworld/public/assets/lsw/Buildings/Ossuary.png",
       "kind": "game asset",
       "relatedScript": "ossuary.py",
-      "sha256": "3b3ff17117727accbc045c082d8fa891ce1e038403e877feb61fd79c5ea61245"
+      "sha256": "2c0a59327dae4f1cfecd8902f4eb1180180c4c7450f0aaf4c03b1beec07c5ca1"
     },
     {
       "path": "games/openworld/public/assets/lsw/Buildings/ReliquaryWalls.png",
@@ -296,10 +320,28 @@
       "sha256": "540638cf7808e02f968923969af676445dfad1e1c997e40cbfafc421f8765d54"
     },
     {
+      "path": "games/openworld/public/assets/lsw/Fixtures/Barrow.png",
+      "kind": "game asset",
+      "relatedScript": "barrow.py",
+      "sha256": "8cf5b7a568ff9a6a9e93d83f25608cac280adff47cb5a0121acffe03fff52a44"
+    },
+    {
       "path": "games/openworld/public/assets/lsw/Fixtures/BeneathAltar.png",
       "kind": "game asset",
       "relatedScript": "beneath-altar.py",
       "sha256": "181ea93f3ed6c45e5f846dbb8c505b8328ef9b5a046579314c6df39787e8f92b"
+    },
+    {
+      "path": "games/openworld/public/assets/lsw/Fixtures/Boneisle.png",
+      "kind": "game asset",
+      "relatedScript": "boneisle.py",
+      "sha256": "e2c52c95e2b33b1099d7cdf9ba426c9faa8317abee10902e8246d7ef8949ef6d"
+    },
+    {
+      "path": "games/openworld/public/assets/lsw/Fixtures/Catacombs.png",
+      "kind": "game asset",
+      "relatedScript": "catacombs.py",
+      "sha256": "5fd9dcd3588f3e23e424f07bac3f7337ba182fffe77d40856ad6e28f5c2565c1"
     },
     {
       "path": "games/openworld/public/assets/lsw/Fixtures/ChapelAltars.png",
@@ -692,6 +734,42 @@
       "sha256": "4c202a29463d0d9de7807c6d5280c1ccfef661a9f888e1773d2a757dffd64827"
     },
     {
+      "path": "games/openworld/tools/src/art/barrow/boulder.png",
+      "kind": "source artwork",
+      "relatedScript": "barrow.py",
+      "sha256": "126fe141d13e55db638ed4cc4cb0a8ebff0b290ad06c9faaf3339f0cd49ad866"
+    },
+    {
+      "path": "games/openworld/tools/src/art/barrow/chain.png",
+      "kind": "source artwork",
+      "relatedScript": "barrow.py",
+      "sha256": "87e9b64d83d9a7dfddb4eb8e848240199f428f7070329fe99d91515e63aeb28c"
+    },
+    {
+      "path": "games/openworld/tools/src/art/barrow/gate.png",
+      "kind": "source artwork",
+      "relatedScript": "barrow.py",
+      "sha256": "f45759b29c526397719de63b5f28fda82313047770496393288cfccb46493031"
+    },
+    {
+      "path": "games/openworld/tools/src/art/barrow/mat.png",
+      "kind": "source artwork",
+      "relatedScript": "barrow.py",
+      "sha256": "be0043f499b4ea42c7fb12262e63e5e604536722359a89c32ff48a567802923c"
+    },
+    {
+      "path": "games/openworld/tools/src/art/barrow/ref.png",
+      "kind": "layout mock-up",
+      "relatedScript": "barrow.py",
+      "sha256": "0e98624f2147dc01eadb54a60514bb7be04efbe07d071e7880303eee44115a82"
+    },
+    {
+      "path": "games/openworld/tools/src/art/barrow/stones.png",
+      "kind": "source artwork",
+      "relatedScript": "barrow.py",
+      "sha256": "7aaa147b8c2af35b5cb29ac3ae532db43e6d5b0233e637b37c27779e640d799f"
+    },
+    {
       "path": "games/openworld/tools/src/art/beneath-altar/arcade.png",
       "kind": "source artwork",
       "relatedScript": "beneath-altar.py",
@@ -726,6 +804,42 @@
       "kind": "source artwork",
       "relatedScript": "boneisle-reliquary.py",
       "sha256": "cef9ecb8844be03df703ce65d06a8b1ca7351b570d93acdbe771425de5ff53fc"
+    },
+    {
+      "path": "games/openworld/tools/src/art/boneisle/ref.png",
+      "kind": "layout mock-up",
+      "relatedScript": "boneisle.py",
+      "sha256": "77598c03efc0beeef2318446fab2ea4c2e9b6eb3381f5d742a6ad6f859870680"
+    },
+    {
+      "path": "games/openworld/tools/src/art/boneisle/sheet.png",
+      "kind": "source artwork",
+      "relatedScript": "boneisle.py",
+      "sha256": "44f49cb136b80784eda4afd75971ba16e5bf1b87b006bc7e682934bd665a094e"
+    },
+    {
+      "path": "games/openworld/tools/src/art/boneisle/shore.png",
+      "kind": "source artwork",
+      "relatedScript": "boneisle.py",
+      "sha256": "53d23b2bc70dea76b9a3ee0c67a3ee2fbd6d2da72712226019a6da05f3578c46"
+    },
+    {
+      "path": "games/openworld/tools/src/art/catacombs/arch.png",
+      "kind": "source artwork",
+      "relatedScript": "catacombs.py",
+      "sha256": "54720a673e7fa0b272a0f3c44e930a350c420c07ff0efdab6255414468c5ca50"
+    },
+    {
+      "path": "games/openworld/tools/src/art/catacombs/ref.png",
+      "kind": "layout mock-up",
+      "relatedScript": "catacombs.py",
+      "sha256": "fa1a80612d8a4ea57e110e983af89284011f55b5ccac529e3b5a0c025219bf40"
+    },
+    {
+      "path": "games/openworld/tools/src/art/catacombs/sheet.png",
+      "kind": "source artwork",
+      "relatedScript": "catacombs.py",
+      "sha256": "5b50014bf380ad5885002b562a6cfda87fb4a1b929b280d46777f41887b7c38c"
     },
     {
       "path": "games/openworld/tools/src/art/containers/sheet.png",

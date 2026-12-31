@@ -124,7 +124,15 @@ export function buildBarrow(): MapBuilder {
   const m = new MapBuilder('barrow', L('Longsleep Barrow', '长眠冢'), 'dungeon', BARROW.w, BARROW.h, 'cave_wall', 'barrow_floors', 'dark', 'frostfang')
   m.gearLevel = 2
   m.paint('barrow')
+  // the crypt drawn as one picture laid as ground (tools/src/art/barrow.py, the user's pieces and mock-up): its walls and
+  // floors, the niches and what lies in each, the inner door, the chain and the mat of Lina's cell, the stair's frame
+  m.building('barrow_crypt', 0, 0)
   for (const [x, y] of [[9, 4], [20, 4], [11, 16], [18, 16]] as const) brazier(m, x, y)
+  for (const [x, y] of [[9, 4], [20, 4], [11, 16], [18, 16], [26, 18]] as const) {
+    // (a light is drawn at its cell's middle: the flame over it, over the scenery; its warmth on the floor round it)
+    m.lights.push({ x, y: y - 0.6, w: 2.2, h: 1.8, color: '#ffb35a', shape: 'glow', when: 'always', strength: 0.4, aboveScenery: true })
+    m.lights.push({ x, y, w: 4, h: 3.2, color: '#ffa850', shape: 'glow', when: 'always', strength: 0.32 })
+  }
   // the dead that keep the barrow
   for (const [x, y] of [[14, 6], [15, 12], [23, 19]] as const) m.creature('undead/skeleton', x, y, HUNT(4))
   m.creature('beast/bat', 21, 12, HUNT(5))
@@ -137,18 +145,26 @@ export function buildBarrow(): MapBuilder {
   m.portal(dx, dy, 'ossuary', OSSUARY.up[0], OSSUARY.up[1] + 1, L('The Ossuary of the Thorn', '荆棘骸骨堂'))
   m.appear = [hunters('actor/creature/undead/skeleton', 2, 2400, ['floor_stone'])]
   const { put, strew } = dresser(m)
-  // the antechamber's columns, and the gallery's
-  for (const [x, y] of [[11, 4], [18, 4], [11, 6], [18, 6], [12, 9], [17, 9], [12, 13], [17, 13]] as const) m.scenery('pillar', x, y)
+  // the antechamber's columns, and the gallery's (the floors' below, drawn in their row's depth)
+  const columns = [[11, 5], [18, 5], [11, 7], [18, 7], [12, 10], [17, 10], [12, 14], [17, 14]] as const
+  for (const [x, y] of columns) m.building('barrow_pillar', x, y)
   // the barrow's own dead, in the niches cut round the antechamber and the west chamber
   for (const [x, y] of [[7, 5], [7, 7], [22, 5], [22, 7], [2, 11], [2, 13], [4, 9], [6, 9], [4, 15], [6, 15], [8, 15]] as const) put('fixture/remains/bones', x, y)
   // the inner hall: a knight of the Order in stone at its end, his back to the wall; more light
-  m.scenery('statue_knight', 14, 19)
+  m.building('barrow_knight', 14, 19)
   brazier(m, 26, 18)
   put('fixture/light/candles', 3, 17, { statuses: { lit: -1 } })
+  m.lights.push({ x: 3, y: 17 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
   // the east passage, where the roof came down: the boulders it dropped, and the stones
   for (const [x, y] of [[25, 11], [26, 12], [27, 12], [24, 10], [22, 13]] as const) put('fixture/nature/boulder', x, y)
   strew('fixture/nature/pebbles', 0.55, (x, y, t) => (t === 'cave_floor' || t === 'gravel') && m.near(x, y, (_, i, j) => m.entities.some((e) => e.type === 'fixture/nature/boulder' && e.place.on === 'tile' && e.place.x === i && e.place.y === j)), [18, 9, 10, 7])
-  wildFloor(m, 1, () => false, undefined, 'barrow')
+  // what lies about, kept where it lay before the crypt was drawn (nothing behind a column's shaft): the cracks the floor's
+  // own picture has, the fallen stones the user's
+  const drawn = m.stamps
+  m.stamps = []
+  wildFloor(m, 1, (x, y) => columns.some(([cx, cy]) => cx === x && cy === y + 1), undefined, 'barrow')
+  const about = m.stamps.filter((s) => !s.key.startsWith('decor_cracks')).map((s) => (s.key.startsWith('decor_stones') ? { ...s, key: 'barrow_stones@0' } : s))
+  m.stamps = [...drawn, ...about]
   return m
 }
 
@@ -216,13 +232,13 @@ export function buildOssuary(): MapBuilder {
   const { put, strew } = dresser(m)
   // the hall's columns, two rows of them either side of the roll (the sanctum's, drawn in their row's depth)
   for (const [x, y] of [[11, 9], [19, 9], [11, 14], [19, 14]] as const) m.building('ossuary_pillar', x, y)
-  // in every niche but the named ones, the Order's dead; Fennick's, empty, has a candle someone keeps lit
+  // in every niche but the named ones, the Order's dead; beside Fennick's, empty, a candle someone keeps lit
   const named = new Set(NICHES.map(([x, y]) => `${x},${y}`))
   for (let x = 9; x <= 21; x += 2) if (!named.has(`${x},7`)) put('fixture/remains/bones', x, 7)
   for (let x = 14; x <= 18; x += 2) put('fixture/remains/bones', x, 16)
   put('fixture/remains/bones', 22, 11)
-  put('fixture/light/candles', 20, 15, { statuses: { lit: -1 } })
-  m.lights.push({ x: 20, y: 15 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
+  put('fixture/light/candles', 21, 15, { statuses: { lit: -1 } })
+  m.lights.push({ x: 21, y: 15 - 0.4, w: 2, h: 1.8, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
   // (and the candle in the deep niche in the middle of the hall's north wall, drawn by the crypt's picture)
   m.lights.push({ x: 15, y: 6.8, w: 1.6, h: 1.5, color: '#ffc070', shape: 'glow', when: 'always', strength: 0.3, aboveScenery: true })
   // the charnel room: bones heaped along its walls, in its alcoves

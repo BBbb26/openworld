@@ -208,6 +208,21 @@ class Crypt:
         C[edge, :3] = [34, 33, 30]
         return face
 
+    def alcoves(self, cells: list[tuple[int, int]]) -> None:
+        """The wall carried round alcoves cut outward through it: the coursed stone behind each cell, and on every
+        half-cell about it still black a capstone, so the wall goes round it unbroken (after `walls`)."""
+        bt = self.tiled(size(BRICK, BRICK.shape[1] * SK, P))
+        blocks = [size(c, U, U) for c in CAPS]
+        for x, y in cells:
+            self.C[y * P:(y + 1) * P, x * P:(x + 1) * P, :3] = bt[y * P:(y + 1) * P, x * P:(x + 1) * P, :3]
+        for x, y in cells:
+            for by in range(2 * y - 1, 2 * y + 3):
+                for bx in range(2 * x - 1, 2 * x + 3):
+                    at_ = slice(by * U, (by + 1) * U), slice(bx * U, (bx + 1) * U)
+                    if not self.C[at_][..., :3].any():
+                        self.C[at_] = blocks[int(hsh(bx, by, 910) * len(blocks))]
+                        self.C[at_][..., 3] = 255
+
     def front(self, x0: float, x1: float, top: float, foot: float) -> None:
         """A low wall's front between x0 and x1 (cells), from `top` to its `foot`: the coursed stone on its plinth."""
         ys, xs = slice(round(top * P), round(foot * P)), slice(round(x0 * P), round(x1 * P))

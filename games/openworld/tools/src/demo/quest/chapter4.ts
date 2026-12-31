@@ -324,6 +324,7 @@ const ISLE = { reliquary: [16, 8] as Cell, arch: [33, 15] as Cell }
  * The Ossuary of the Holy Wood: Nacht's seat, a low island in the fen. The boardwalk comes over from the west to a chapel of
  * bones, its reliquary under the altar; round it the graves of three hundred years, crosses, the bones of the dead who keep
  * it standing at their posts. At the island's east end an old arch stands alone on the shore, and under it the fog.
+ * In the user's sheet and mock-up of 2026-12-31 (tools/src/art/boneisle.py): the ground one picture, the water the game's.
  */
 export function buildBoneIsle(): MapBuilder {
   const P = FEN.isle
@@ -334,13 +335,14 @@ export function buildBoneIsle(): MapBuilder {
   m.rect(0, 16, 7, 2, 'bridge')
   // the reliquary chapel and the path to it
   const [rx, ry] = ISLE.reliquary
-  m.building('fen_ossuary', rx, ry, ['reliquary'], true)
+  m.building('boneisle_ground', 0, 0)
+  m.building('boneisle_chapel', rx, ry, ['reliquary'], true)
   const [dx, dy] = m.doors.reliquary
   m.path([[6, 16], [dx, 16], [dx, dy + 1]], 'flags', 2)
   // the arch on the east shore, the fog under it
   const [ax, ay] = ISLE.arch
   m.path([[dx, 17], [ax + 1, 17], [ax + 1, ay + 1]], 'flags', 2)
-  m.building('ruin_arch', ax, ay)
+  m.building('boneisle_arch', ax, ay)
   const fogs: Cell[] = [[ax + 1, ay + 1], [ax + 1, ay + 2]]
   fogs.forEach(([x, y], i) => {
     m.set(x, y, 'flags')

@@ -33,6 +33,9 @@ import BENEATH_JSON from './beneath-altar.json'
 import HOLIEST_JSON from './holiest.json'
 import SANCTUM_JSON from './sanctum.json'
 import OSSUARY_JSON from './ossuary.json'
+import BARROW_JSON from './barrow.json'
+import CATACOMBS_JSON from './catacombs.json'
+import BONEISLE_JSON from './boneisle.json'
 import FAIRWEIGHT_CHAPEL_JSON from './fairweight-chapel.json'
 import WHITEVEIL_CHURCH_JSON from './whiteveil-church.json'
 import HOLY_NAVE_JSON from './holyhall-nave.json'
@@ -288,8 +291,28 @@ const INTERIOR_THEMES: NonNullable<Catalog['fixtureThemes']> = (() => {
   looks['fixture:bones'].ossuary = ossuary('nothing')
   looks['fixture:candles'].ossuary = looks['fixture:candles'].sanctum
   looks['fixture:brazier'].ossuary = looks['fixture:brazier'].sanctum
+  // Longsleep Barrow (tools/src/art/barrow.py): the user's boulder (the ossuary's fallen passage's too), Pell's drawing
+  // and the bones in their niches drawn by the crypt's picture; the candle the library's #01, the braziers as below
+  const barrow = (piece: string) => ({ sprite: packPiece(BARROW_JSON, piece), scale: BARROW_JSON.scale })
+  ;(looks['fixture:boulder'] ??= {}).barrow = barrow('boulder')
+  looks['fixture:boulder'].ossuary = barrow('boulder')
+  ;(looks['fixture:chalk_door'] ??= {}).barrow = barrow('nothing')
+  looks['fixture:bones'].barrow = barrow('nothing')
+  looks['fixture:candles'].barrow = candles('candles_plain')
+  looks['fixture:brazier'].barrow = looks['fixture:brazier'].sanctum
+  // the Catacombs of the Witnesses (tools/src/art/catacombs.py): the user's sarcophagus and robed bones, the
+  // candles the library's #11; the niches drawn by the crypt's picture (the oldest, its candles and
+  // the fog by their ids: placedSprites)
+  const catacombs = (piece: string) => ({ sprite: packPiece(CATACOMBS_JSON, piece), lit: packPiece(CATACOMBS_JSON, piece), scale: CATACOMBS_JSON.scale })
+  for (const [key, piece] of [['tomb', 'sarcophagus'], ['bones', 'bones'], ['candles', 'candles'], ['niche', 'nothing'], ['niche_empty', 'nothing']] as const)
+    (looks[`fixture:${key}`] ??= {}).catacombs = catacombs(piece)
+  // the Isle of Bones (tools/src/art/boneisle.py): the user's gravestone with its nail and leaning cross, the braziers as
+  // above (the bones and the fog by their ids: placedSprites)
+  for (const [key, piece] of [['gravestone', 'gravestone'], ['standing_cross', 'cross']] as const)
+    (looks[`fixture:${key}`] ??= {}).boneisle = { sprite: packPiece(BONEISLE_JSON, piece), scale: BONEISLE_JSON.scale }
+  looks['fixture:brazier'].boneisle = looks['fixture:brazier'].sanctum
   return {
-    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^sanctum$', theme: 'sanctum' }, { match: '^ossuary$', theme: 'ossuary' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
+    rules: [{ match: '^meadow\\.church$', theme: 'chapel' }, { match: '^abbey\\.crypt$', theme: 'abcrypt' }, { match: '^abbey\\.tomb$', theme: 'abtomb' }, { match: '^boneisle\\.reliquary$', theme: 'fenreliq' }, { match: '^beneathaltar$', theme: 'beneath' }, { match: '^holiest$', theme: 'holiest' }, { match: '^sanctum$', theme: 'sanctum' }, { match: '^ossuary$', theme: 'ossuary' }, { match: '^barrow$', theme: 'barrow' }, { match: '^catacombs$', theme: 'catacombs' }, { match: '^boneisle$', theme: 'boneisle' }, { match: '^scourgehouse\\.hall$', theme: 'scourge' }, { match: '^scourgehouse\\.undercroft$', theme: 'undercroft' }, { match: '^fairweight\\.chapel$', theme: 'fairweight' }, { match: '^whiteveil\\.church$', theme: 'whiteveil' }, { match: '^holy\\.sunwell-abbey\\.nave$', theme: 'sunwell' }, { match: '^fairweight\\.(poorhouse|miller|home-\\d+)$', theme: 'poor' }, { match: '^holy\\.quarter-5\\.home-\\d+$', theme: 'poor' }, ...j.rules],
     looks,
   }
 })()
@@ -460,6 +483,18 @@ export const BUILDINGS: typeof generatedBuildings = {
   ossuary_crypt: OSSUARY_JSON.crypt,
   ossuary_pillar: OSSUARY_JSON.pillar,
   ossuary_knight: OSSUARY_JSON.knight,
+  // Longsleep Barrow the same, and the stones that lie about it (tools/src/art/barrow.py)
+  barrow_crypt: BARROW_JSON.crypt,
+  // the Catacombs of the Witnesses drawn as ground over the whole map (tools/src/art/catacombs.py)
+  catacombs_crypt: CATACOMBS_JSON.crypt,
+  // the Isle of Bones: its ground over the whole map, the chapel (what its roof hides, as the old one's), the arch
+  // (tools/src/art/boneisle.py)
+  boneisle_ground: BONEISLE_JSON.ground,
+  boneisle_chapel: { ...BONEISLE_JSON.chapel, doors: [[3, 5]], cover: generatedBuildings.fen_ossuary.cover },
+  boneisle_arch: BONEISLE_JSON.arch,
+  barrow_pillar: BARROW_JSON.pillar,
+  barrow_knight: BARROW_JSON.knight,
+  barrow_stones: BARROW_JSON.stones,
   // Fairweight's Chapel of the Measure's walls with their windows, banners, niches and the bread's tablet
   // (tools/src/art/fairweight-chapel.py)
   fwchapel_shell: { ...generatedBuildings.fwchapel_shell, ...FAIRWEIGHT_CHAPEL_JSON.walls },
@@ -571,6 +606,13 @@ export const CATALOG: Catalog = {
     // the keeper's fog in the Abbey Crypt's arch, drawn taller to fill its opening (tools/src/art/abbey-crypt.py)
     // Beneath the Altar's kneeling white-robed, each turned toward the vault's middle (tools/src/art/beneath-altar.py)
     ...Object.fromEntries(Object.entries(BENEATH_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'beneathaltar', x: x as number, y: y as number, sprite: packPiece(BENEATH_JSON, piece as string), scale: BENEATH_JSON.scale }])),
+    // the catacombs' oldest niche, the candles by it, the fog in its arch (tools/src/art/catacombs.py)
+    ...Object.fromEntries(Object.entries(CATACOMBS_JSON.placed).map(([id, [x, y, piece]]) => {
+      const sprite = packPiece(CATACOMBS_JSON, piece as string)
+      return [id, { map: 'catacombs', x: x as number, y: y as number, sprite, statuses: { lit: sprite }, scale: CATACOMBS_JSON.scale }]
+    })),
+    // the Isle of Bones' dead lying where they fell, the fog in its arch (tools/src/art/boneisle.py)
+    ...Object.fromEntries(Object.entries(BONEISLE_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'boneisle', x: x as number, y: y as number, sprite: packPiece(BONEISLE_JSON, piece as string), scale: BONEISLE_JSON.scale }])),
     // the Reliquary's keepers lying where they fell and their chest (tools/src/art/boneisle-reliquary.py)
     ...Object.fromEntries(Object.entries(RELIQUARY_JSON.placed).map(([id, [x, y, piece]]) => [id, { map: 'boneisle.reliquary', x: x as number, y: y as number, sprite: packPiece(RELIQUARY_JSON, piece as string), scale: RELIQUARY_JSON.scale }])),
     ...Object.fromEntries(Object.entries(ABBEY_CRYPT_JSON.fogs).map(([piece, [x, y]]) => [`abbey.crypt.${piece}`, { map: 'abbey.crypt', x, y, sprite: packPiece(ABBEY_CRYPT_JSON, piece), scale: ABBEY_CRYPT_JSON.scale }])),

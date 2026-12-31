@@ -254,6 +254,14 @@ export function buildCatacombs(): MapBuilder {
   const { m, P } = altarHall('catacombs', 'catacombs', 'The Catacombs of the Witnesses', '万证墓窟', 'floor_stone', { music: 'crypt', light: 'dark', outside: false, floors: [['tombW', 'marble'], ['tombE', 'marble']] })
   m.gearLevel = 18
   m.zone = 'combat'
+  // the crypt's own picture, drawn as ground (tools/src/art/catacombs.py, the user's sheet and mock-up) in place of the
+  // hall's walls: no wall stands higher than its own rows, so nothing hides the galleries or the tombs
+  m.stamps = m.stamps.filter((s) => !s.key.startsWith('catacombs_shell'))
+  m.building('catacombs_crypt', 0, 0)
+  const candle = (x: number, y: number, up: number) => {
+    m.lights.push({ x, y: y - up, w: 2, h: 1.8, color: '#ffc46b', shape: 'glow', when: 'always', strength: 0.35, aboveScenery: true })
+    glow(m, x, y + 0.1, 3.6, 2.8, '#ffb35c', 0.32)
+  }
   const No = P.north
   const So = P.south
   const We = P.west
@@ -275,12 +283,17 @@ export function buildCatacombs(): MapBuilder {
     id: 'catacombs.second',
     props: { for: 'second', text: 'The oldest niche, its chalk gone yellow. It is empty. The plate is worn almost smooth: LU—, THE SECOND. SHE TOOK UP THE FIVE IN THE FOURTH YEAR OF THE FIVE AND BORE THEM A NIGHT AND A DAY. THE NIGHT WENT OUT OF HER, AND SHE WENT SMALL.', text_zh: '最古老的一个壁龛，白垩已经发黄。龛里是空的。铭牌几乎磨平了：露——，第二位。她于五苦四年承受五苦，承受了一夜一日。原夜从她身上退去，她变小了。' },
   })
-  for (const x of [T.x, T.x + 4]) m.fixture('fixture/light/candles', x, T.y, lit)
-  glow(m, T.x + 2.5, T.y + 1.5, 5, 3, '#ffe2a0', 0.45)
+  for (const x of [T.x, T.x + 4]) {
+    m.fixture('fixture/light/candles', x, T.y, lit)
+    candle(x, T.y, 0.9)
+  }
+  glow(m, T.x + 2, T.y + 1, 5, 3, '#ffe2a0', 0.35)
+  // (the oldest niche and the sarcophagus are three cells across)
+  for (const x of [T.x + 1, T.x + 3, P.tombW.x + 1, P.tombW.x + 3]) m.set(x, T.y, 'wall')
   m.fixture('fixture/sacred/tomb', P.tombW.x + 2, P.tombW.y, { props: { text: 'A plain stone box. Carved on it: THE FIRST OF WHITEVEIL, WHO WAS TOLD TO KEEP THEM.', text_zh: '一具素面石棺。上面刻着：白纱修道院的第一人，受命看守他们。' } })
   for (const [x, y] of [[No.x, No.y + 1], [No.x + No.w - 1, No.y + 1], [So.x, So.y], [So.x + So.w - 1, So.y]] as Cell[]) {
     m.fixture('fixture/light/candles', x, y, lit)
-    glow(m, x + 0.5, y + 0.5, 4, 3, '#ffb35c', 0.35)
+    candle(x, y, 0.5)
   }
   // the fog at the head of the north gallery: beneath the altar
   const fogs: Cell[] = [[No.x + 11, No.y], [No.x + 12, No.y]]
