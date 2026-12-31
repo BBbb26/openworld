@@ -1952,8 +1952,8 @@ export class WorldScene extends Phaser.Scene {
     // lights glow at night
     const lit = e.statuses.includes('lit') || e.statuses.includes('burning') || e.statuses.includes('attuned') || (e.id === this.playerId && e.heldTags?.includes('light'))
     // (a thing's glow at its flame, the top of its picture: a tall candelabrum's, a lamp post's, not their foot; one who
-    // carries a light, a little above their feet)
-    const glowAt = e.tags.includes('agent') ? 8 : Math.max(8, v.body.displayOriginY - 6)
+    // carries a light, a little above their feet; the picture as large as it is drawn, not as it was cut)
+    const glowAt = e.tags.includes('agent') ? 8 : Math.max(8, v.body.displayOriginY * v.body.scaleY - 6)
     if (lit && !v.glow) v.glow = this.add.image(px, py - glowAt, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(1e7 + 1).setTint(0xffb050)
     if (!lit && v.glow) (v.glow.destroy(), (v.glow = undefined))
     this.drawHp(v)
